@@ -1,4 +1,6 @@
-import { Search, Plus, Filter } from 'lucide-react'
+import { ArrowRightLeft, Filter, Search } from 'lucide-react'
+
+import { WarehouseStatusTabs } from './WarehouseStatusTabs'
 import type { StockStatus } from '../../types/warehouse'
 
 interface WarehouseFilterTabsProps {
@@ -15,6 +17,7 @@ interface WarehouseFilterTabsProps {
     restock: number
     habis: number
   }
+  onOpenTransfer: () => void
 }
 
 export function WarehouseFilterTabs({
@@ -26,19 +29,11 @@ export function WarehouseFilterTabs({
   onCategoryChange,
   categories,
   counts,
+  onOpenTransfer,
 }: WarehouseFilterTabsProps) {
-  const tabs = [
-    { id: 'all' as const, label: 'Semua', count: counts.all },
-    { id: 'aman' as const, label: 'Aman', count: counts.aman },
-    { id: 'restock' as const, label: 'Perlu Restock', count: counts.restock },
-    { id: 'habis' as const, label: 'Habis', count: counts.habis },
-  ]
-
   return (
     <div className="space-y-4">
-      {/* Baris Atas: Search Bar + Filter Kategori + Tombol Tambah Item */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        {/* Search Input dengan Ikon Kaca Pembesar */}
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -50,7 +45,6 @@ export function WarehouseFilterTabs({
           />
         </div>
 
-        {/* Dropdown Kategori & Tombol Tambah */}
         <div className="flex items-center gap-2.5">
           <div className="relative flex items-center">
             <Filter className="w-3.5 h-3.5 text-stone-500 absolute left-2.5 pointer-events-none" />
@@ -70,45 +64,20 @@ export function WarehouseFilterTabs({
 
           <button
             type="button"
-            onClick={() => alert('Mode Demo: Tambah item akan dihubungkan ke form Master Data di fase berikutnya.')}
+            onClick={onOpenTransfer}
             className="flex items-center gap-1.5 px-3 py-2 bg-coffee-950 hover:bg-coffee-900 text-cream-50 rounded-lg text-xs font-semibold shadow-xs cursor-pointer transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Tambah Item</span>
+            <ArrowRightLeft className="w-3.5 h-3.5" />
+            <span>Ambil ke Bar</span>
           </button>
         </div>
       </div>
 
-      {/* Baris Bawah: Tabs Filter Status (Semua, Aman, Perlu Restock, Habis) */}
-      <div className="flex items-center gap-2 border-b border-stone-200/80 pb-2 overflow-x-auto scrollbar-thin">
-        {tabs.map((tab) => {
-          const isActive = activeStatus === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onSelectStatus(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
-                isActive
-                  ? 'bg-coffee-900 text-white shadow-2xs font-semibold'
-                  : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                  isActive
-                    ? 'bg-coffee-950 text-amber-300'
-                    : 'bg-stone-200/70 text-stone-600'
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      <WarehouseStatusTabs
+        activeStatus={activeStatus}
+        onSelectStatus={onSelectStatus}
+        counts={counts}
+      />
     </div>
   )
 }
-

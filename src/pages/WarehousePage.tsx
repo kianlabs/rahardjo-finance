@@ -1,75 +1,53 @@
-import { useState, useMemo } from 'react'
-import type { StockStatus } from '../types/warehouse'
-import { DUMMY_WAREHOUSE_ITEMS, DUMMY_STOCK_SUMMARY } from '../data/warehouseDummy'
-import { WarehouseSummaryCards } from '../components/warehouse/WarehouseSummaryCards'
+import { useMemo, useState } from 'react'
+
+import { WarehouseAlertBanner } from '../components/warehouse/WarehouseAlertBanner'
 import { WarehouseFilterTabs } from '../components/warehouse/WarehouseFilterTabs'
+import {
+  WarehouseEmptyState,
+  WarehouseErrorBanner,
+  WarehouseLoadingState,
+} from '../components/warehouse/WarehouseStates'
+import { WarehouseSummaryCards } from '../components/warehouse/WarehouseSummaryCards'
 import { WarehouseTable } from '../components/warehouse/WarehouseTable'
-import { Info } from 'lucide-react'
+import { WarehouseTransferModal } from '../components/warehouse/WarehouseTransferModal'
+import { useWarehouseStock } from '../components/warehouse/useWarehouseStock'
+import { filterStockItems } from '../lib/warehouse/mapStock'
+import type { GroupedStockItem, StockStatus } from '../types/warehouse'
 
-export function WarehousePage() {
-  // 1. State pencarian teks (pencarian nama / kode)
+export interface WarehousePageProps {
+  showCosts?: boolean
+}
+
+export function WarehousePage({ showCosts = false }: WarehousePageProps) {
+  const { loading, error, groupedItems, summary, categories, reload } =
+    useWarehouseStock(showCosts)
+
   const [searchQuery, setSearchQuery] = useState('')
-
-  // 2. State filter tab status ('all' | 'aman' | 'restock' | 'habis')
   const [activeStatus, setActiveStatus] = useState<'all' | StockStatus>('all')
-
-  // 3. State filter kategori dropdown
   const [selectedCategory, setSelectedCategory] = useState('all')
+  const [isTransferOpen, setIsTransferOpen] = useState(false)
+  const [transferTarget, setTransferTarget] = useState<GroupedStockItem | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
-  // Ekstrak daftar kategori unik untuk dropdown
-  const categories = useMemo(() => {
-    return Array.from(new Set(DUMMY_WAREHOUSE_ITEMS.map((item) => item.category)))
-  }, [])
-
-  // Logika Filter Data Reaktif (Search + Status + Category)
   const filteredItems = useMemo(() => {
-    return DUMMY_WAREHOUSE_ITEMS.filter((item) => {
-      // Filter Status
-      if (activeStatus !== 'all' && item.status !== activeStatus) {
-        return false
-      }
+    return filterStockItems(groupedItems, searchQuery, selectedCategory, activeStatus)
+  }, [groupedItems, searchQuery, selectedCategory, activeStatus])
 
-      // Filter Kategori
-      if (selectedCategory !== 'all' && item.category !== selectedCategory) {
-        return false
-      }
-
-      // Filter Pencarian Teks (Case Insensitive)
-      if (searchQuery.trim() !== '') {
-        const query = searchQuery.toLowerCase()
-        const matchName = item.name.toLowerCase().includes(query)
-        const matchCode = item.code.toLowerCase().includes(query)
-        if (!matchName && !matchCode) {
-          return false
-        }
-      }
-
-      return true
-    })
-  }, [searchQuery, activeStatus, selectedCategory])
-
-  // Hitungan jumlah item per status untuk badge tab filter
-  const counts = {
-    all: DUMMY_STOCK_SUMMARY.totalItems,
-    aman: DUMMY_STOCK_SUMMARY.safeCount,
-    restock: DUMMY_STOCK_SUMMARY.needRestockCount,
-    habis: DUMMY_STOCK_SUMMARY.outOfStockCount,
+  if (loading && groupedItems.length === 0) return <WarehouseLoadingState />
+  if (error && groupedItems.length === 0) {
+    return <WarehouseErrorBanner message={error} onRetry={reload} />
   }
+  if (!loading && !error && groupedItems.length === 0) return <WarehouseEmptyState />
 
   return (
     <div className="space-y-6 text-stone-900">
-      {/* Disclaimer Banner: Mode Demo / Dummy Data */}
-      <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900">
-        <Info className="w-4 h-4 text-amber-700 shrink-0" />
-        <span>
-          <strong>Simulasi UI Gudang:</strong> Data stok dan harga di bawah ini merupakan data dummy lokal untuk perancangan antarmuka (Siklus 4). Integrasi database dan mutasi stok riil akan dibangun pada fase inventaris berikutnya.
-        </span>
-      </div>
-
-      {/* 1. Baris 4 Kartu Ringkasan Stok (Total Item, Total Nilai, Restock, Habis) */}
-      <WarehouseSummaryCards summary={DUMMY_STOCK_SUMMARY} />
-
-      {/* 2. Kontrol Pencarian, Filter Kategori, dan Tab Status */}
+      <WarehouseAlertBanner
+        successMessage={successMessage}
+        onClearSuccess={() => setSuccessMessage(null)}
+        error={error}
+        onRetry={reload}
+      />
+      <WarehouseSummaryCards summary={summary} showCosts={showCosts} />
       <WarehouseFilterTabs
         activeStatus={activeStatus}
         onSelectStatus={setActiveStatus}
@@ -78,13 +56,37 @@ export function WarehousePage() {
         selectedCategory={selectedCategory}
         onCategoryChange={setSelectedCategory}
         categories={categories}
-        counts={counts}
+        counts={{
+          all: summary.totalItems,
+          aman: summary.safeCount,
+          restock: summary.needRestockCount,
+          habis: summary.outOfStockCount,
+        }}
+        onOpenTransfer={() => {
+          setTransferTarget(null)
+          setIsTransferOpen(true)
+        }}
       />
-
-      {/* 3. Tabel Inventaris Bahan Baku */}
       <WarehouseTable
         items={filteredItems}
-        totalItemsCount={DUMMY_STOCK_SUMMARY.totalItems}
+        totalItemsCount={summary.totalItems}
+        showCosts={showCosts}
+        onTransferItem={(item) => {
+          setTransferTarget(item)
+          setIsTransferOpen(true)
+        }}
+      />
+      <WarehouseTransferModal
+        isOpen={isTransferOpen}
+        onClose={() => setIsTransferOpen(false)}
+        items={groupedItems}
+        preselectedItemId={transferTarget?.itemId}
+        onSuccess={(msg) => {
+          setIsTransferOpen(false)
+          setTransferTarget(null)
+          setSuccessMessage(msg)
+          reload()
+        }}
       />
     </div>
   )
