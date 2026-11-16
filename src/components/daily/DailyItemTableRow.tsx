@@ -25,7 +25,14 @@ export function DailyItemTableRow({ row, index }: DailyItemTableRowProps) {
       <td className="px-3 py-2.5 text-right font-mono text-coffee-900">{row.incoming2Qty}</td>
       <td className="px-3 py-2.5 text-right font-mono text-coffee-900">{row.soldQty}</td>
       <td className="px-3 py-2.5 text-right font-mono text-coffee-900">{row.calibrationQty}</td>
-      <td className="px-3 py-2.5 text-right font-mono text-coffee-900">{row.wasteQty}</td>
+      <td className="px-3 py-2.5 text-right font-mono text-coffee-900">
+        <div>{row.wasteQty}</div>
+        {row.wasteReasons.map((reason) => (
+          <div key={reason} className="text-[10px] text-coffee-700 font-sans">
+            {reason}
+          </div>
+        ))}
+      </td>
       <td className="px-3 py-2.5 text-right font-mono font-semibold text-coffee-950">{row.closingQty}</td>
       <td className="px-3 py-2.5 text-center">
         {row.hasMismatch ? (

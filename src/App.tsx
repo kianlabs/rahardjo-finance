@@ -27,7 +27,7 @@ function renderPageContent(
     case 'warehouse':
       return <WarehousePage showCosts={isAdmin} />
     case 'daily':
-      return <DailyReportPage />
+      return <DailyReportPage showRevenue={isAdmin} />
     case 'shift':
       return <ShiftPage />
     case 'monthly':

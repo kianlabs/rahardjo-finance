@@ -60,6 +60,7 @@ describe('aggregateDailyReport', () => {
     wasteQty: 5,
     closingQty: 885,
     ...p,
+    wasteReason: p.wasteReason ?? null,
   });
 
   it('mengagregasi data saat kedua shift SUBMITTED', () => {
@@ -129,5 +130,36 @@ describe('aggregateDailyReport', () => {
     expect(res.items[0].soldQty).toBe(0.3);
     expect(res.items[0].calibrationQty).toBe(0.009);
     expect(res.items[0].wasteQty).toBe(3.001);
+  });
+
+  it('menggabungkan alasan rusak dari Shift 1 dan Shift 2 dengan prefiks shift', () => {
+    const shifts = { SHIFT_1: mkShift('SHIFT_1', 'SUBMITTED'), SHIFT_2: mkShift('SHIFT_2', 'LOCKED') };
+    const l1 = mkLine('SHIFT_1', { wasteQty: 2, wasteReason: 'Jatuh saat cuci' });
+    const l2 = mkLine('SHIFT_2', { wasteQty: 1, wasteReason: 'Kadaluarsa' });
+    const res = aggregateDailyReport({ date: '2026-11-16', shifts, items: [item], lines: [l1, l2] });
+    expect(res.items[0].wasteReasons).toEqual(['Shift 1: Jatuh saat cuci', 'Shift 2: Kadaluarsa']);
+  });
+
+  it('mengabaikan alasan rusak dari shift DRAFT', () => {
+    const shifts = { SHIFT_1: mkShift('SHIFT_1', 'SUBMITTED'), SHIFT_2: mkShift('SHIFT_2', 'DRAFT') };
+    const l1 = mkLine('SHIFT_1', { wasteQty: 0, wasteReason: null });
+    const l2 = mkLine('SHIFT_2', { wasteQty: 4, wasteReason: 'Tumpah' });
+    const res = aggregateDailyReport({ date: '2026-11-16', shifts, items: [item], lines: [l1, l2] });
+    expect(res.items[0].wasteReasons).toEqual([]);
+  });
+
+  it('mengabaikan alasan kosong, spasi saja, atau wasteQty nol', () => {
+    const shifts = { SHIFT_1: mkShift('SHIFT_1', 'SUBMITTED'), SHIFT_2: mkShift('SHIFT_2', 'SUBMITTED') };
+    const l1 = mkLine('SHIFT_1', { wasteQty: 3, wasteReason: '   ' });
+    const l2 = mkLine('SHIFT_2', { wasteQty: 0, wasteReason: 'Tidak ada rusak' });
+    const res = aggregateDailyReport({ date: '2026-11-16', shifts, items: [item], lines: [l1, l2] });
+    expect(res.items[0].wasteReasons).toEqual([]);
+  });
+
+  it('menghapus spasi di awal dan akhir alasan rusak', () => {
+    const shifts = { SHIFT_1: mkShift('SHIFT_1', 'LOCKED'), SHIFT_2: mkShift('SHIFT_2', 'NOT_CREATED') };
+    const l1 = mkLine('SHIFT_1', { wasteQty: 1, wasteReason: '  Botol pecah  ' });
+    const res = aggregateDailyReport({ date: '2026-11-16', shifts, items: [item], lines: [l1] });
+    expect(res.items[0].wasteReasons).toEqual(['Shift 1: Botol pecah']);
   });
 });

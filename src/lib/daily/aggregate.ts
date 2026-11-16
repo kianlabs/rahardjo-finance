@@ -29,6 +29,7 @@ export interface ShiftLineInput {
   soldQty: number;
   calibrationQty: number;
   wasteQty: number;
+  wasteReason: string | null;
   closingQty: number;
 }
 
@@ -43,6 +44,7 @@ export interface DailyItemRow {
   soldQty: number;
   calibrationQty: number;
   wasteQty: number;
+  wasteReasons: string[];
   closingQty: number;
   hasMismatch: boolean;
   mismatchMessage: string | null;
@@ -100,6 +102,19 @@ function checkMismatch(
   return { hasMismatch: false, mismatchMessage: null, s1Closing, s2Opening };
 }
 
+const SHIFT_LABELS: Record<ShiftCode, string> = { SHIFT_1: 'Shift 1', SHIFT_2: 'Shift 2' };
+
+function formatWasteReason(
+  shiftCode: ShiftCode,
+  line: ShiftLineInput | undefined,
+  included: boolean,
+): string | null {
+  if (!included || !line || line.wasteQty <= 0) return null;
+  const reason = line.wasteReason?.trim() ?? '';
+  if (reason === '') return null;
+  return `${SHIFT_LABELS[shiftCode]}: ${reason}`;
+}
+
 function computeItemRow(
   item: ItemMeta,
   s1: ShiftLineInput | undefined,
@@ -133,6 +148,10 @@ function computeItemRow(
     soldQty: roundTo3Decimals(s1Sold + s2Sold),
     calibrationQty: roundTo3Decimals(s1Cal + s2Cal),
     wasteQty: roundTo3Decimals(s1Wst + s2Wst),
+    wasteReasons: [
+      formatWasteReason('SHIFT_1', s1, s1Included),
+      formatWasteReason('SHIFT_2', s2, s2Included),
+    ].filter((reason): reason is string => reason !== null),
     closingQty,
     hasMismatch: mismatch.hasMismatch,
     mismatchMessage: mismatch.mismatchMessage,
