@@ -50,10 +50,9 @@ CREATE OR REPLACE FUNCTION auth.uid() RETURNS UUID AS $$
     SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid;
 $$ LANGUAGE sql STABLE;
 
--- Pastikan standard Supabase roles memiliki grant yang dibutuhkan untuk RLS testing
+-- Table grants come from 00_local_bootstrap.sql (default privileges, as on Supabase)
+-- and from the migrations. Do not GRANT ALL here: it would undo column-level revokes.
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
-GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated, anon, service_role;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated, anon, service_role;
 
 DO $$
 DECLARE
@@ -609,6 +608,189 @@ BEGIN
             RAISE EXCEPTION 'UJI 12 GAGAL: Saldo akhir tidak sesuai (Gudang: %, Bar: %)', v_final_wh_stock, v_final_bar_stock;
         END IF;
     END;
+
+    -- --------------------------------------------------------------------------
+    -- UJI 13: Restriksi Data Finansial & Valuasi Persediaan (Slice 1)
+    -- --------------------------------------------------------------------------
+    RAISE NOTICE '-------------------------------------------------------';
+    RAISE NOTICE 'UJI 13: VERIFIKASI PEMBATASAN DATA FINANSIAL (ADMIN ONLY)';
+    RAISE NOTICE '-------------------------------------------------------';
+
+    -- 13A: BARISTA dilarang membaca goods_receipts (RLS receipts_select)
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
+    IF (SELECT count(*) FROM public.goods_receipts) != 0 THEN
+        RESET ROLE;
+        RAISE EXCEPTION 'UJI 13A GAGAL: BARISTA dapat membaca data goods_receipts!';
+    END IF;
+    RESET ROLE;
+    RAISE NOTICE 'UJI 13A LULUS: BARISTA diblokir membaca goods_receipts oleh RLS (0 baris).';
+
+    -- 13B: ADMIN dapat membaca goods_receipts (RLS receipts_select)
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
+    IF (SELECT count(*) FROM public.goods_receipts) = 0 THEN
+        RESET ROLE;
+        RAISE EXCEPTION 'UJI 13B GAGAL: ADMIN tidak dapat membaca data goods_receipts!';
+    END IF;
+    RESET ROLE;
+    RAISE NOTICE 'UJI 13B LULUS: ADMIN berhasil membaca goods_receipts.';
+
+    -- 13C: BARISTA dilarang membaca goods_receipt_lines (RLS receipt_lines_select)
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
+    IF (SELECT count(*) FROM public.goods_receipt_lines) != 0 THEN
+        RESET ROLE;
+        RAISE EXCEPTION 'UJI 13C GAGAL: BARISTA dapat membaca data goods_receipt_lines!';
+    END IF;
+    RESET ROLE;
+    RAISE NOTICE 'UJI 13C LULUS: BARISTA diblokir membaca goods_receipt_lines oleh RLS (0 baris).';
+
+    -- 13D: ADMIN dapat membaca goods_receipt_lines (RLS receipt_lines_select)
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
+    IF (SELECT count(*) FROM public.goods_receipt_lines) = 0 THEN
+        RESET ROLE;
+        RAISE EXCEPTION 'UJI 13D GAGAL: ADMIN tidak dapat membaca data goods_receipt_lines!';
+    END IF;
+    RESET ROLE;
+    RAISE NOTICE 'UJI 13D LULUS: ADMIN berhasil membaca goods_receipt_lines.';
+
+    -- 13E: BARISTA dilarang membaca kolom items.default_unit_cost (Column Privilege)
+    v_op_succeeded := false; v_error_caught := false;
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
+    BEGIN
+        PERFORM default_unit_cost FROM public.items LIMIT 1;
+        v_op_succeeded := true;
+    EXCEPTION WHEN insufficient_privilege THEN
+        v_error_caught := true; v_error_msg := SQLERRM; v_error_code := SQLSTATE;
+    END;
+    RESET ROLE;
+    IF v_op_succeeded OR NOT v_error_caught THEN
+        RAISE EXCEPTION 'UJI 13E GAGAL: BARISTA berhasil membaca kolom items.default_unit_cost!';
+    END IF;
+    RAISE NOTICE 'UJI 13E LULUS: BARISTA ditolak membaca items.default_unit_cost (Code: %, Pesan: %).', v_error_code, v_error_msg;
+
+    -- 13F: BARISTA tetap dapat membaca kolom operasional items (id, code, name, min_stock_alert, dll)
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
+    IF (SELECT count(*) FROM public.items WHERE id = v_item_id) = 0 THEN
+        RESET ROLE;
+        RAISE EXCEPTION 'UJI 13F GAGAL: BARISTA tidak dapat membaca kolom operasional items!';
+    END IF;
+    RESET ROLE;
+    RAISE NOTICE 'UJI 13F LULUS: BARISTA dapat membaca kolom operasional non-biaya pada items.';
+
+    -- 13G: BARISTA dilarang membaca kolom inventory_movement_lines.unit_cost_snapshot (Column Privilege)
+    v_op_succeeded := false; v_error_caught := false;
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
+    BEGIN
+        PERFORM unit_cost_snapshot FROM public.inventory_movement_lines LIMIT 1;
+        v_op_succeeded := true;
+    EXCEPTION WHEN insufficient_privilege THEN
+        v_error_caught := true; v_error_msg := SQLERRM; v_error_code := SQLSTATE;
+    END;
+    RESET ROLE;
+    IF v_op_succeeded OR NOT v_error_caught THEN
+        RAISE EXCEPTION 'UJI 13G GAGAL: BARISTA berhasil membaca kolom inventory_movement_lines.unit_cost_snapshot!';
+    END IF;
+    RAISE NOTICE 'UJI 13G LULUS: BARISTA ditolak membaca inventory_movement_lines.unit_cost_snapshot (Code: %, Pesan: %).', v_error_code, v_error_msg;
+
+    -- 13H: BARISTA tetap dapat membaca kolom operasional inventory_movement_lines
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
+    IF (SELECT count(*) FROM public.inventory_movement_lines WHERE item_id = v_item_id) = 0 THEN
+        RESET ROLE;
+        RAISE EXCEPTION 'UJI 13H GAGAL: BARISTA tidak dapat membaca kolom operasional inventory_movement_lines!';
+    END IF;
+    RESET ROLE;
+    RAISE NOTICE 'UJI 13H LULUS: BARISTA dapat membaca kolom operasional non-biaya pada inventory_movement_lines.';
+
+    -- 13I: BARISTA dilarang memanggil get_stock_valuation()
+    v_op_succeeded := false; v_error_caught := false;
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
+    BEGIN
+        PERFORM * FROM public.get_stock_valuation();
+        v_op_succeeded := true;
+    EXCEPTION WHEN OTHERS THEN
+        v_error_caught := true; v_error_msg := SQLERRM; v_error_code := SQLSTATE;
+    END;
+    RESET ROLE;
+    IF v_op_succeeded OR NOT v_error_caught OR v_error_code != '42501' THEN
+        RAISE EXCEPTION 'UJI 13I GAGAL: BARISTA diizinkan memanggil get_stock_valuation() atau error code bukan 42501 (Code: %)!', v_error_code;
+    END IF;
+    RAISE NOTICE 'UJI 13I LULUS: BARISTA ditolak memanggil get_stock_valuation() (Code: %, Pesan: %).', v_error_code, v_error_msg;
+
+    -- 13J: BARISTA dilarang memanggil get_item_costs()
+    v_op_succeeded := false; v_error_caught := false;
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
+    BEGIN
+        PERFORM * FROM public.get_item_costs();
+        v_op_succeeded := true;
+    EXCEPTION WHEN OTHERS THEN
+        v_error_caught := true; v_error_msg := SQLERRM; v_error_code := SQLSTATE;
+    END;
+    RESET ROLE;
+    IF v_op_succeeded OR NOT v_error_caught OR v_error_code != '42501' THEN
+        RAISE EXCEPTION 'UJI 13J GAGAL: BARISTA diizinkan memanggil get_item_costs() atau error code bukan 42501 (Code: %)!', v_error_code;
+    END IF;
+    RAISE NOTICE 'UJI 13J LULUS: BARISTA ditolak memanggil get_item_costs() (Code: %, Pesan: %).', v_error_code, v_error_msg;
+
+    -- 13K: ADMIN berhasil memanggil get_stock_valuation() dan mendapatkan angka valuasi valid
+    DECLARE
+        v_val_qty NUMERIC;
+        v_val_cost NUMERIC;
+        v_val_est NUMERIC;
+    BEGIN
+        SET ROLE authenticated;
+        PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
+
+        SELECT stock_quantity, default_unit_cost, estimated_stock_value
+        INTO v_val_qty, v_val_cost, v_val_est
+        FROM public.get_stock_valuation()
+        WHERE item_id = v_item_id;
+
+        RESET ROLE;
+
+        -- Saldo Gudang: 7000, Saldo Bar: 700 -> Total: 7700. Cost: 220 -> Est: 1,694,000
+        IF v_val_qty != 7700 OR v_val_cost != 220 OR v_val_est != 1694000 THEN
+            RAISE EXCEPTION 'UJI 13K GAGAL: Nilai valuasi tidak sesuai (Qty: %, Cost: %, Est: %)', v_val_qty, v_val_cost, v_val_est;
+        END IF;
+        RAISE NOTICE 'UJI 13K LULUS: ADMIN berhasil memanggil get_stock_valuation() (Total Qty: %, Cost: %, Valuasi: %).', v_val_qty, v_val_cost, v_val_est;
+    END;
+
+    -- 13L: ADMIN berhasil memanggil get_item_costs()
+    DECLARE
+        v_admin_cost NUMERIC;
+    BEGIN
+        SET ROLE authenticated;
+        PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
+
+        SELECT default_unit_cost INTO v_admin_cost
+        FROM public.get_item_costs()
+        WHERE item_id = v_item_id;
+
+        RESET ROLE;
+
+        IF v_admin_cost != 220 THEN
+            RAISE EXCEPTION 'UJI 13L GAGAL: ADMIN membaca biaya tidak sesuai (Cost: %)', v_admin_cost;
+        END IF;
+        RAISE NOTICE 'UJI 13L LULUS: ADMIN berhasil membaca biaya barang via get_item_costs() (Cost: %).', v_admin_cost;
+    END;
+
+    -- 13M: BARISTA tetap dapat membaca v_stock_balances (tanpa kolom biaya/valuasi)
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
+    IF (SELECT count(*) FROM public.v_stock_balances WHERE item_id = v_item_id) = 0 THEN
+        RESET ROLE;
+        RAISE EXCEPTION 'UJI 13M GAGAL: BARISTA tidak dapat membaca v_stock_balances!';
+    END IF;
+    RESET ROLE;
+    RAISE NOTICE 'UJI 13M LULUS: BARISTA berhasil membaca v_stock_balances operasional secara normal.';
 
     RAISE NOTICE '=======================================================';
     RAISE NOTICE 'HASIL AKHIR: SELURUH SKENARIO P0 REMEDIATION LULUS 100%%';
