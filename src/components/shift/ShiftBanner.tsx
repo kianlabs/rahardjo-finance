@@ -53,13 +53,6 @@ export function ShiftBanner({
           </div>
         </div>
       )}
-
-      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-cream-100 border border-cream-200 text-coffee-700 text-xs">
-        <Info className="w-4 h-4 shrink-0 text-coffee-600" />
-        <span>
-          Catatan per-item rusak/kedaluwarsa dan data pendapatan belum tersedia pada skema database. Gunakan kolom catatan umum jika diperlukan.
-        </span>
-      </div>
     </div>
   )
 }

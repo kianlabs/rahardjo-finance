@@ -1,73 +1,29 @@
 import { z } from 'zod'
+import { MAX_REVENUE, parseRevenueInput, revenueSchema, type RevenueParseResult } from './revenue'
+import type {
+  ActiveItemWithUnit,
+  CalcLineInput,
+  LineValidationResult,
+  ShiftCode,
+  ShiftLineInput,
+  ShiftReportLineRow,
+  ShiftReportRow,
+  ShiftReportStatus,
+  ShiftRow,
+} from './types'
 
-export type ShiftCode = 'SHIFT_1' | 'SHIFT_2'
-export type ShiftReportStatus = 'DRAFT' | 'SUBMITTED' | 'LOCKED'
-
-export interface ShiftRow {
-  id: string
-  code: ShiftCode
-  name: string
-  start_time: string
-  end_time: string
-}
-
-export interface ShiftReportRow {
-  id: string
-  report_date: string
-  shift_id: string
-  incharge_id: string
-  status: ShiftReportStatus
-  submitted_at: string | null
-  notes: string | null
-  created_at: string
-  updated_at: string
-}
-
-export interface ShiftReportLineRow {
-  id: string
-  shift_report_id: string
-  item_id: string
-  opening_qty: number
-  incoming_1_qty: number
-  incoming_2_qty: number
-  sold_qty: number
-  calibration_qty: number
-  waste_qty: number
-  closing_qty: number
-  closing_calculated?: number
-}
-
-export interface ActiveItemWithUnit {
-  id: string
-  code: string
-  name: string
-  base_unit_id: string
-  unit_symbol: string
-}
-
-export interface CalcLineInput {
-  opening_qty: number
-  incoming_1_qty: number
-  incoming_2_qty: number
-  sold_qty: number
-  calibration_qty: number
-  waste_qty: number
-}
-
-export interface ShiftLineInput extends CalcLineInput {
-  id?: string
-  shift_report_id?: string
-  item_id: string
-  item_code?: string
-  item_name?: string
-  unit_symbol?: string
-  closing_qty: number
-}
-
-export interface LineValidationResult {
-  isValid: boolean
-  errorsByItem: Record<string, string>
-  generalError?: string
+export { MAX_REVENUE, parseRevenueInput, revenueSchema }
+export type {
+  ActiveItemWithUnit,
+  CalcLineInput,
+  LineValidationResult,
+  RevenueParseResult,
+  ShiftCode,
+  ShiftLineInput,
+  ShiftReportLineRow,
+  ShiftReportRow,
+  ShiftReportStatus,
+  ShiftRow,
 }
 
 export function roundQty(num: number): number {
@@ -87,7 +43,16 @@ export function calcClosing(line: CalcLineInput): number {
 export function buildInitialLines(
   items: ActiveItemWithUnit[],
   reportId: string,
-  existingLines: { item_id: string; opening_qty: number; incoming_1_qty: number; incoming_2_qty: number; sold_qty: number; calibration_qty: number; waste_qty: number }[]
+  existingLines: {
+    item_id: string
+    opening_qty: number
+    incoming_1_qty: number
+    incoming_2_qty: number
+    sold_qty: number
+    calibration_qty: number
+    waste_qty: number
+    waste_reason?: string | null
+  }[]
 ): ShiftLineInput[] {
   const lineMap = new Map(existingLines.map((l) => [l.item_id, l]))
   return items.map((item) => {
@@ -104,6 +69,7 @@ export function buildInitialLines(
       sold_qty: existing?.sold_qty ?? 0,
       calibration_qty: existing?.calibration_qty ?? 0,
       waste_qty: existing?.waste_qty ?? 0,
+      waste_reason: existing?.waste_reason ?? '',
       closing_qty: 0,
     }
     line.closing_qty = calcClosing(line)
@@ -129,6 +95,8 @@ export const qtySchema = z
 
 export const notesSchema = z.string().max(500, 'Catatan maksimal 500 karakter').nullable().optional()
 
+export const wasteReasonSchema = z.string().max(200, 'Alasan rusak maksimal 200 karakter').nullable().optional()
+
 export const shiftLineSchema = z
   .object({
     id: z.string().uuid().optional(),
@@ -140,6 +108,7 @@ export const shiftLineSchema = z
     sold_qty: qtySchema,
     calibration_qty: qtySchema,
     waste_qty: qtySchema,
+    waste_reason: wasteReasonSchema,
     closing_qty: z.number(),
   })
   .refine((l) => Math.abs(l.closing_qty - calcClosing(l)) < 1e-5, {
@@ -149,6 +118,24 @@ export const shiftLineSchema = z
   .refine((l) => l.closing_qty >= 0, {
     message: 'Stok akhir tidak boleh negatif (pemakaian melebihi stok yang tersedia)',
     path: ['closing_qty'],
+  })
+  .superRefine((l, ctx) => {
+    if (l.waste_qty > 0) {
+      const trimmed = (l.waste_reason ?? '').trim()
+      if (trimmed.length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Alasan rusak/kedaluwarsa wajib diisi jika ada barang rusak',
+          path: ['waste_reason'],
+        })
+      } else if (trimmed.length > 200) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Alasan rusak maksimal 200 karakter',
+          path: ['waste_reason'],
+        })
+      }
+    }
   })
 
 export function validateShiftLines(lines: ShiftLineInput[]): LineValidationResult {
@@ -167,7 +154,7 @@ export function validateShiftLines(lines: ShiftLineInput[]): LineValidationResul
   return {
     isValid: !hasError,
     errorsByItem,
-    generalError: hasError ? 'Terdapat baris dengan input tidak valid atau stok akhir negatif' : undefined,
+    generalError: hasError ? 'Terdapat baris dengan input tidak valid atau alasan rusak belum diisi' : undefined,
   }
 }
 

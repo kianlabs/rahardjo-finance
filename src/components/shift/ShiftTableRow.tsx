@@ -5,16 +5,10 @@ interface ShiftTableRowProps {
   line: ShiftLineInput
   isReadOnly: boolean
   error?: string
-  onChange: (itemId: string, field: keyof ShiftLineInput, value: number) => void
+  onChange: (itemId: string, field: keyof ShiftLineInput, value: number | string) => void
 }
 
-type NumericField =
-  | 'opening_qty'
-  | 'incoming_1_qty'
-  | 'incoming_2_qty'
-  | 'sold_qty'
-  | 'calibration_qty'
-  | 'waste_qty'
+type NumericField = 'opening_qty' | 'incoming_1_qty' | 'incoming_2_qty' | 'sold_qty' | 'calibration_qty' | 'waste_qty'
 
 const FIELDS: { field: NumericField; label: string }[] = [
   { field: 'opening_qty', label: 'Awal' },
@@ -27,10 +21,15 @@ const FIELDS: { field: NumericField; label: string }[] = [
 
 export function ShiftTableRow({ line, isReadOnly, error, onChange }: ShiftTableRowProps) {
   const isNegative = line.closing_qty < 0
+  const isWasteMissing = line.waste_qty > 0 && !(line.waste_reason || '').trim()
 
-  const handleInputChange = (field: NumericField) => (e: ChangeEvent<HTMLInputElement>) => {
+  const handleNumChange = (field: NumericField) => (e: ChangeEvent<HTMLInputElement>) => {
     const val = parseFloat(e.target.value)
     onChange(line.item_id, field, Number.isNaN(val) ? 0 : val)
+  }
+
+  const handleReasonChange = (e: ChangeEvent<HTMLInputElement>) => {
+    onChange(line.item_id, 'waste_reason', e.target.value)
   }
 
   return (
@@ -55,11 +54,25 @@ export function ShiftTableRow({ line, isReadOnly, error, onChange }: ShiftTableR
             disabled={isReadOnly}
             value={line[field] === 0 ? '' : line[field]}
             placeholder="0"
-            onChange={handleInputChange(field)}
+            onChange={handleNumChange(field)}
             className="w-18 text-right text-xs px-2 py-1.5 rounded border border-cream-300 bg-white text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-600"
           />
         </td>
       ))}
+
+      <td className="py-2 px-2">
+        <input
+          type="text"
+          disabled={isReadOnly}
+          value={line.waste_reason || ''}
+          placeholder="Alasan rusak/kedaluwarsa"
+          maxLength={200}
+          onChange={handleReasonChange}
+          className={`w-44 text-xs px-2 py-1.5 rounded border ${
+            isWasteMissing ? 'border-red-400 bg-red-50/70' : 'border-cream-300 bg-white'
+          } text-coffee-950 placeholder:text-coffee-600/50 focus:outline-none focus:ring-1 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-600`}
+        />
+      </td>
 
       <td className="py-2 px-3 text-right">
         <span

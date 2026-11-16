@@ -4,6 +4,7 @@ import {
   fetchActiveItems,
   fetchShiftReport,
   fetchShiftReportLines,
+  fetchShiftRevenueEntered,
   fetchShifts,
   saveShiftReportDraft,
   submitShiftReport,
@@ -27,6 +28,7 @@ export function useShiftReport(userId: string) {
   const [report, setReport] = useState<ShiftReportRow | null>(null)
   const [lines, setLines] = useState<ShiftLineInput[]>([])
   const [notes, setNotes] = useState<string>('')
+  const [revenueEntered, setRevenueEntered] = useState<boolean>(false)
   const [errorsByItem, setErrorsByItem] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
@@ -40,7 +42,7 @@ export function useShiftReport(userId: string) {
     async function loadMeta() {
       const [shiftsRes, itemsRes] = await Promise.all([fetchShifts(), fetchActiveItems()])
       if (!active) return
-      if (shiftsRes.data && shiftsRes.data.length > 0) {
+      if (shiftsRes.data?.length) {
         setShifts(shiftsRes.data)
         setSelectedShiftId((prev) => prev || shiftsRes.data![0].id)
       }
@@ -65,51 +67,52 @@ export function useShiftReport(userId: string) {
       setReport(repData)
       setNotes(repData?.notes || '')
       if (repData) {
-        const { data: lData } = await fetchShiftReportLines(repData.id)
-        if (active) setLines(buildInitialLines(activeItems, repData.id, lData || []))
+        const [lRes, revRes] = await Promise.all([
+          fetchShiftReportLines(repData.id),
+          repData.incharge_id === userId ? fetchShiftRevenueEntered(repData.id) : Promise.resolve({ data: false, error: null }),
+        ])
+        if (active) {
+          setLines(buildInitialLines(activeItems, repData.id, lRes.data || []))
+          setRevenueEntered(Boolean(revRes.data))
+        }
       } else {
         setLines([])
+        setRevenueEntered(false)
       }
       setIsLoading(false)
     }
     void fetchReportData()
     return () => { active = false }
-  }, [selectedDate, selectedShiftId, activeItems, refreshIndex])
+  }, [selectedDate, selectedShiftId, activeItems, refreshIndex, userId])
 
-  const handleLineChange = (itemId: string, field: keyof ShiftLineInput, value: number) => {
+  const reloadRevenueStatus = async () => {
+    if (!report || report.incharge_id !== userId) return
+    const res = await fetchShiftRevenueEntered(report.id)
+    if (res.data !== null) setRevenueEntered(res.data)
+  }
+
+  const handleLineChange = (itemId: string, field: keyof ShiftLineInput, value: number | string) => {
     setLines((prev) =>
       prev.map((l) => {
         if (l.item_id !== itemId) return l
         const updated = { ...l, [field]: value }
-        updated.closing_qty = calcClosing(updated)
+        if (field !== 'waste_reason') updated.closing_qty = calcClosing(updated)
         return updated
       })
     )
   }
 
   const handleCreateDraft = async () => {
-    if (!userId) {
-      setError('ID pengguna tidak valid. Silakan login kembali.')
-      return
-    }
+    if (!userId) return setError('ID pengguna tidak valid. Silakan login kembali.')
     setIsSaving(true)
     setError(null)
     setSuccessMsg(null)
-
-    const res = await createShiftReportDraft({
-      reportDate: selectedDate,
-      shiftId: selectedShiftId,
-      userId,
-      activeItems,
-      notes,
-    })
+    const res = await createShiftReportDraft({ reportDate: selectedDate, shiftId: selectedShiftId, userId, activeItems, notes })
     setIsSaving(false)
-    if (res.error || !res.data) {
-      setError(res.error || 'Gagal membuat draft laporan')
-      return
-    }
+    if (res.error || !res.data) return setError(res.error || 'Gagal membuat draft laporan')
     setReport(res.data)
     setLines(buildInitialLines(activeItems, res.data.id, []))
+    setRevenueEntered(false)
     setSuccessMsg('Draft laporan shift berhasil dibuat.')
   }
 
@@ -118,7 +121,6 @@ export function useShiftReport(userId: string) {
     setIsSaving(true)
     setError(null)
     setSuccessMsg(null)
-
     const val = validateShiftLines(lines)
     if (!val.isValid) {
       setErrorsByItem(val.errorsByItem)
@@ -126,13 +128,9 @@ export function useShiftReport(userId: string) {
       setIsSaving(false)
       return
     }
-
     const res = await saveShiftReportDraft({ reportId: report.id, notes, lines })
     setIsSaving(false)
-    if (res.error) {
-      setError(res.error)
-      return
-    }
+    if (res.error) return setError(res.error)
     setErrorsByItem({})
     setSuccessMsg('Draft laporan berhasil disimpan.')
   }
@@ -142,7 +140,6 @@ export function useShiftReport(userId: string) {
     setIsSubmitting(true)
     setError(null)
     setSuccessMsg(null)
-
     const val = validateShiftLines(lines)
     if (!val.isValid) {
       setErrorsByItem(val.errorsByItem)
@@ -150,44 +147,23 @@ export function useShiftReport(userId: string) {
       setIsSubmitting(false)
       return
     }
-
     const saveRes = await saveShiftReportDraft({ reportId: report.id, notes, lines })
     if (saveRes.error) {
       setError(saveRes.error)
       setIsSubmitting(false)
       return
     }
-
     const submitRes = await submitShiftReport(report.id)
     setIsSubmitting(false)
-    if (submitRes.error) {
-      setError(submitRes.error)
-      return
-    }
-
+    if (submitRes.error) return setError(submitRes.error)
     setSuccessMsg('Laporan shift berhasil disubmit!')
     setRefreshIndex((prev) => prev + 1)
   }
 
   return {
-    selectedDate,
-    setSelectedDate,
-    selectedShiftId,
-    setSelectedShiftId,
-    shifts,
-    report,
-    lines,
-    notes,
-    setNotes,
-    errorsByItem,
-    error,
-    successMsg,
-    isLoading,
-    isSaving,
-    isSubmitting,
-    handleLineChange,
-    handleCreateDraft,
-    handleSaveDraft,
-    handleSubmitReport,
+    selectedDate, setSelectedDate, selectedShiftId, setSelectedShiftId,
+    shifts, report, lines, notes, setNotes, revenueEntered,
+    errorsByItem, error, successMsg, isLoading, isSaving, isSubmitting,
+    handleLineChange, handleCreateDraft, handleSaveDraft, handleSubmitReport, reloadRevenueStatus,
   }
 }

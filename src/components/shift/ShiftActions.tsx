@@ -7,6 +7,7 @@ interface ShiftActionsProps {
   isOwner: boolean
   isSaving: boolean
   isSubmitting: boolean
+  revenueEntered: boolean
   onCreateDraft: () => void
   onSaveDraft: () => void
   onSubmitReport: () => void
@@ -14,17 +15,25 @@ interface ShiftActionsProps {
 
 interface ConfirmPromptProps {
   isSubmitting: boolean
+  revenueEntered: boolean
   onCancel: () => void
   onConfirm: () => void
 }
 
-function ConfirmPrompt({ isSubmitting, onCancel, onConfirm }: ConfirmPromptProps) {
+function ConfirmPrompt({ isSubmitting, revenueEntered, onCancel, onConfirm }: ConfirmPromptProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-xl bg-amber-50 border border-amber-300">
-      <p className="text-xs sm:text-sm text-amber-950 font-medium">
-        Yakin ingin submit laporan ini? Setelah disubmit, data tidak dapat diubah lagi.
-      </p>
-      <div className="flex items-center gap-2 self-end sm:self-auto">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-amber-50 border border-amber-300">
+      <div className="text-xs sm:text-sm text-amber-950">
+        {!revenueEntered && (
+          <p className="font-semibold text-amber-900 mb-1">
+            Omzet shift belum diisi. Setelah submit, omzet tidak bisa diisi lagi.
+          </p>
+        )}
+        <p className="font-medium">
+          Yakin ingin submit laporan ini? Setelah disubmit, data tidak dapat diubah lagi.
+        </p>
+      </div>
+      <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
         <button
           type="button"
           onClick={onCancel}
@@ -53,6 +62,7 @@ export function ShiftActions({
   isOwner,
   isSaving,
   isSubmitting,
+  revenueEntered,
   onCreateDraft,
   onSaveDraft,
   onSubmitReport,
@@ -76,10 +86,12 @@ export function ShiftActions({
   }
 
   if (!isDraft || !isOwner) return null
+
   if (showConfirm) {
     return (
       <ConfirmPrompt
         isSubmitting={isSubmitting}
+        revenueEntered={revenueEntered}
         onCancel={() => setShowConfirm(false)}
         onConfirm={() => {
           setShowConfirm(false)

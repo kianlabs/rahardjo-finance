@@ -5,7 +5,7 @@ interface ShiftTableProps {
   lines: ShiftLineInput[]
   isReadOnly: boolean
   errorsByItem: Record<string, string>
-  onChangeLine: (itemId: string, field: keyof ShiftLineInput, value: number) => void
+  onChangeLine: (itemId: string, field: keyof ShiftLineInput, value: number | string) => void
 }
 
 const TABLE_HEADERS = [
@@ -16,6 +16,7 @@ const TABLE_HEADERS = [
   { label: 'Terjual', align: 'text-right' },
   { label: 'Kalibrasi', align: 'text-right' },
   { label: 'Rusak', align: 'text-right' },
+  { label: 'Alasan Rusak/Kedaluwarsa', align: 'text-left' },
   { label: 'Stok Akhir', align: 'text-right' },
 ]
 

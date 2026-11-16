@@ -32,7 +32,7 @@ export function ShiftNotes({ notes, onChangeNotes, isReadOnly, error }: ShiftNot
         disabled={isReadOnly}
         value={notes}
         onChange={handleChange}
-        placeholder="Tuliskan catatan kejadian shift, alasan barang rusak/kedaluwarsa, atau catatan transaksi kas di sini..."
+        placeholder="Tuliskan catatan kejadian operasional shift di sini..."
         className="w-full text-sm p-3 rounded-lg border border-cream-300 bg-white text-coffee-950 placeholder:text-coffee-600/50 focus:outline-none focus:ring-1 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-600"
       />
       {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
