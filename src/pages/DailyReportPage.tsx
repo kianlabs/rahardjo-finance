@@ -1,51 +1,86 @@
-import { Card } from '../components/common/Card'
-import { CalendarCheck, Clock, AlertCircle } from 'lucide-react'
+import { useEffect, useState } from 'react';
+import { AlertCircle } from 'lucide-react';
+
+import { DailyDatePicker } from '../components/daily/DailyDatePicker';
+import { ShiftStatusCard } from '../components/daily/ShiftStatusCard';
+import { DailyDraftAlert } from '../components/daily/DailyDraftAlert';
+import { DailyItemTable } from '../components/daily/DailyItemTable';
+import { DailyShiftNotesCard } from '../components/daily/DailyShiftNotesCard';
+import { DailyRevenueCard } from '../components/daily/DailyRevenueCard';
+import { fetchDailyReportData } from '../lib/data/dailyReport';
+import { getTodayDateString, type DailyReportAggregate } from '../lib/daily/aggregate';
 
 export function DailyReportPage() {
+  const [selectedDate, setSelectedDate] = useState<string>(getTodayDateString);
+  const [reportData, setReportData] = useState<DailyReportAggregate | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function loadData() {
+      setIsLoading(true);
+      setErrorMessage(null);
+      const res = await fetchDailyReportData(selectedDate);
+      if (isCancelled) return;
+
+      if (!res.success) {
+        setErrorMessage(res.error);
+        setReportData(null);
+      } else {
+        setReportData(res.data);
+      }
+      setIsLoading(false);
+    }
+
+    void loadData();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [selectedDate]);
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card title="Shift 1 (Pagi)" subtitle="07:00 - 15:00 WIB • Incharge: Siti A.">
-          <div className="flex items-center justify-between pt-2">
-            <div>
-              <p className="text-xs text-coffee-700">Status Harian</p>
-              <p className="text-sm font-semibold text-emerald-700">Selesai & Tersimpan</p>
-            </div>
-            <span className="px-2.5 py-1 text-xs rounded-md bg-emerald-100 text-emerald-800 font-medium">
-              Tersimpan
-            </span>
-          </div>
-        </Card>
+      <header>
+        <h1 className="text-xl md:text-2xl font-bold text-coffee-950">Laporan Harian</h1>
+        <p className="text-xs md:text-sm text-coffee-700 mt-1">
+          Rekapitulasi inventaris dan status operasional gabungan Shift 1 &amp; Shift 2.
+        </p>
+      </header>
 
-        <Card title="Shift 2 (Sore - Malam)" subtitle="15:00 - 23:00 WIB • Incharge: Belum dimulai">
-          <div className="flex items-center justify-between pt-2">
-            <div>
-              <p className="text-xs text-coffee-700">Status Harian</p>
-              <p className="text-sm font-semibold text-stone-500">Menunggu Shift</p>
-            </div>
-            <span className="px-2.5 py-1 text-xs rounded-md bg-stone-100 text-stone-700 font-medium flex items-center gap-1">
-              <Clock className="w-3 h-3" /> Menunggu
-            </span>
-          </div>
-        </Card>
-      </div>
+      <DailyDatePicker value={selectedDate} onChange={setSelectedDate} disabled={isLoading} />
 
-      <Card
-        title="Daily Beverage Inventory (Laporan Harian)"
-        subtitle="Struktur modul laporan harian gabungan (Akan dibangun pada Siklus Layar 3 sesuai Mockup)"
-      >
-        <div className="py-8 text-center border-2 border-dashed border-cream-200 rounded-lg">
-          <CalendarCheck className="w-10 h-10 text-coffee-600 mx-auto mb-2 opacity-50" />
-          <h3 className="text-sm font-semibold text-coffee-950">Laporan Harian Gabungan Shift</h3>
-          <p className="text-xs text-coffee-600 max-w-md mx-auto mt-1">
-            Modul ini mencatat inventaris harian kedai: Open + Incoming 1 + Incoming 2 - Sold - Pemakaian Kalibrasi = Close.
-          </p>
-          <div className="mt-4 inline-flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 px-3 py-1.5 rounded-md border border-amber-200">
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span>Placeholder Laporan Harian terpisah dari Laporan Shift mandiri</span>
-          </div>
+      {errorMessage && (
+        <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs md:text-sm">
+          <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+          <span>{errorMessage}</span>
         </div>
-      </Card>
+      )}
+
+      {isLoading && (
+        <div className="p-8 text-center bg-cream-50 border border-cream-200 rounded-xl text-coffee-700 text-xs">
+          Memuat rekapitulasi harian...
+        </div>
+      )}
+
+      {!isLoading && reportData && (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <ShiftStatusCard summary={reportData.shifts.SHIFT_1} />
+            <ShiftStatusCard summary={reportData.shifts.SHIFT_2} />
+          </div>
+
+          <DailyDraftAlert draftShiftCodes={reportData.draftShiftCodes} />
+
+          <DailyItemTable items={reportData.items} />
+
+          <DailyShiftNotesCard shifts={reportData.shifts} />
+
+          <DailyRevenueCard />
+        </>
+      )}
     </div>
-  )
+  );
 }
