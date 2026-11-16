@@ -543,7 +543,7 @@ BEGIN
 
     -- Koreksi ke angka transfer riil (3.000 gr)
     UPDATE public.shift_report_lines 
-    SET incoming_1_qty = 3000, sold_qty = 2000, calibration_qty = 200, waste_qty = 100, closing_qty = 700
+    SET incoming_1_qty = 3000, sold_qty = 2000, calibration_qty = 200, waste_qty = 100, closing_qty = 700, waste_reason = 'Tumpah saat penyajian'
     WHERE shift_report_id = v_shift_report_id;
 
     -- 11B: Direct update status shift ke SUBMITTED & GUC Spoofing
