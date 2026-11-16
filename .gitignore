@@ -29,3 +29,25 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# AI agents and orchestration artifacts (local only)
+.kiro/
+.gemini/
+.agy/
+.antigravity/
+.claude/
+.cursor/
+.windsurf/
+.codex/
+.aider*
+.continue/
+.copilot/
+.cursorrules
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+*.err
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
