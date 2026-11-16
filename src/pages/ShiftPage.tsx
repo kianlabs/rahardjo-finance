@@ -1,52 +1,90 @@
+import { useAuth } from '../lib/auth/useAuth'
 import { Card } from '../components/common/Card'
-import { ClipboardList, Clock, AlertCircle } from 'lucide-react'
+import { ShiftActions } from '../components/shift/ShiftActions'
+import { ShiftBanner } from '../components/shift/ShiftBanner'
+import { ShiftNotes } from '../components/shift/ShiftNotes'
+import { ShiftSelector } from '../components/shift/ShiftSelector'
+import { ShiftTable } from '../components/shift/ShiftTable'
+import { useShiftReport } from '../components/shift/useShiftReport'
 
-export function ShiftPage() {
+export interface ShiftPageProps {
+  userId?: string
+}
+
+export function ShiftPage({ userId }: ShiftPageProps) {
+  const { profile } = useAuth()
+  const activeUserId = userId || profile?.id || ''
+  const shift = useShiftReport(activeUserId)
+
+  const isDraft = shift.report?.status === 'DRAFT'
+  const isOwner = !shift.report || shift.report.incharge_id === activeUserId
+  const isReadOnly = !isDraft || !isOwner
+  const isOtherUser = !!(shift.report && shift.report.incharge_id !== activeUserId)
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card title="Shift 1 (Pagi)" subtitle="08:00 - 16:00 WIB">
-          <div className="flex items-center justify-between pt-2">
-            <div>
-              <p className="text-xs text-coffee-700">Status Laporan</p>
-              <p className="text-sm font-semibold text-emerald-700">Sudah Selesai</p>
-            </div>
-            <span className="px-2.5 py-1 text-xs rounded-md bg-emerald-100 text-emerald-800 font-medium">
-              Tersubmit
-            </span>
-          </div>
-        </Card>
-
-        <Card title="Shift 2 (Sore - Malam)" subtitle="16:00 - 23:00 WIB">
-          <div className="flex items-center justify-between pt-2">
-            <div>
-              <p className="text-xs text-coffee-700">Status Laporan</p>
-              <p className="text-sm font-semibold text-amber-700">Sedang Berjalan</p>
-            </div>
-            <span className="px-2.5 py-1 text-xs rounded-md bg-amber-100 text-amber-800 font-medium flex items-center gap-1">
-              <Clock className="w-3 h-3" /> Aktif
-            </span>
-          </div>
-        </Card>
-      </div>
-
       <Card
-        title="Formulir Laporan Shift"
-        subtitle="Struktur antarmuka laporan shift operasional (Akan terhubung di Phase 4)"
+        title="Laporan Shift Operasional"
+        subtitle="Pencatatan pemakaian bahan baku, hasil kalibrasi mesin, dan penjualan per shift"
       >
-        <div className="py-8 text-center border-2 border-dashed border-cream-200 rounded-lg">
-          <ClipboardList className="w-10 h-10 text-coffee-600 mx-auto mb-2 opacity-50" />
-          <h3 className="text-sm font-semibold text-coffee-950">Pencatatan Pemakaian Shift</h3>
-          <p className="text-xs text-coffee-600 max-w-sm mx-auto mt-1">
-            Mencatat stok awal, barang masuk, pemakaian penjualan (Sold), dan kalibrasi (Calibration) mesin secara terpisah.
-          </p>
-          <div className="mt-4 inline-flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 px-3 py-1.5 rounded-md border border-amber-200">
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span>Rumus: Closing = Opening + Incoming - Sold - Calibration</span>
-          </div>
+        <div className="space-y-5">
+          <ShiftBanner
+            status={shift.report?.status}
+            submittedAt={shift.report?.submitted_at}
+            isOtherUser={isOtherUser}
+            error={shift.error}
+            successMessage={shift.successMsg}
+          />
+
+          <ShiftSelector
+            selectedDate={shift.selectedDate}
+            onChangeDate={shift.setSelectedDate}
+            shifts={shift.shifts}
+            selectedShiftId={shift.selectedShiftId}
+            onSelectShiftId={shift.setSelectedShiftId}
+            status={shift.report?.status ?? null}
+            hasReport={!!shift.report}
+          />
+
+          {shift.isLoading ? (
+            <div className="py-12 text-center text-xs text-coffee-600 animate-pulse">
+              Memuat data laporan shift...
+            </div>
+          ) : shift.report ? (
+            <>
+              <ShiftTable
+                lines={shift.lines}
+                isReadOnly={isReadOnly}
+                errorsByItem={shift.errorsByItem}
+                onChangeLine={shift.handleLineChange}
+              />
+              <ShiftNotes
+                notes={shift.notes}
+                onChangeNotes={shift.setNotes}
+                isReadOnly={isReadOnly}
+              />
+            </>
+          ) : (
+            <div className="py-10 text-center rounded-xl border border-dashed border-cream-300 bg-cream-50/50">
+              <p className="text-sm font-medium text-coffee-900">Belum ada laporan untuk shift ini</p>
+              <p className="text-xs text-coffee-600 mt-1">
+                Klik tombol di bawah untuk membuat draf laporan shift baru dengan stok awal.
+              </p>
+            </div>
+          )}
+
+          <ShiftActions
+            hasReport={!!shift.report}
+            isDraft={isDraft}
+            isOwner={isOwner}
+            isSaving={shift.isSaving}
+            isSubmitting={shift.isSubmitting}
+            onCreateDraft={shift.handleCreateDraft}
+            onSaveDraft={shift.handleSaveDraft}
+            onSubmitReport={shift.handleSubmitReport}
+          />
         </div>
       </Card>
     </div>
   )
 }
-
