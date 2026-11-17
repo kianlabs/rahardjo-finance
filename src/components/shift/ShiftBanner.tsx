@@ -48,7 +48,9 @@ export function ShiftBanner({
               Laporan telah disubmit{submittedAt ? ` pada ${new Date(submittedAt).toLocaleString('id-ID')}` : ''}.
             </p>
             <p className="text-xs text-amber-800 mt-0.5">
-              Koreksi laporan yang sudah disubmit belum tersedia.
+              {status === 'LOCKED'
+                ? 'Laporan terkunci dan tidak dapat dikoreksi.'
+                : 'Perubahan setelah submit hanya lewat koreksi admin dan tetap tercatat.'}
             </p>
           </div>
         </div>

@@ -15,14 +15,14 @@ describe('role-based access control', () => {
       }
     })
 
-    it('mengizinkan role BARISTA mengakses seluruh modul operasional (warehouse, daily, shift)', () => {
-      expect(operationalPages).toEqual(['warehouse', 'daily', 'shift'])
+    it('mengizinkan role BARISTA mengakses modul operasional Notion', () => {
+      expect(operationalPages).toEqual(['dashboard', 'master', 'monthly', 'warehouse', 'daily', 'shift'])
       for (const pageId of operationalPages) {
         expect(canAccess('BARISTA', pageId)).toBe(true)
       }
     })
 
-    it('memblokir role BARISTA dari setiap halaman modul main (dashboard, monthly, budget, finance, expense, hpp, reports, settings)', () => {
+    it('memblokir role BARISTA dari modul keuangan dan pengaturan', () => {
       expect(mainPages.length).toBeGreaterThan(0)
       for (const pageId of mainPages) {
         expect(canAccess('BARISTA', pageId)).toBe(false)
@@ -40,8 +40,11 @@ describe('role-based access control', () => {
     it('hanya mengembalikan modul ber-section operational untuk BARISTA', () => {
       const pages = allowedPages('BARISTA')
       expect(pages).toEqual(operationalPages)
-      expect(pages).not.toContain('dashboard')
+      expect(pages).toContain('dashboard')
+      expect(pages).toContain('master')
+      expect(pages).toContain('monthly')
       expect(pages).not.toContain('settings')
+      expect(pages).not.toContain('finance')
     })
   })
 
@@ -50,8 +53,8 @@ describe('role-based access control', () => {
       expect(defaultPageFor('ADMIN')).toBe('dashboard')
     })
 
-    it('mengembalikan daily sebagai landing page untuk BARISTA', () => {
-      expect(defaultPageFor('BARISTA')).toBe('daily')
+    it('mengembalikan beranda operasional sebagai landing page untuk BARISTA', () => {
+      expect(defaultPageFor('BARISTA')).toBe('dashboard')
     })
   })
 })

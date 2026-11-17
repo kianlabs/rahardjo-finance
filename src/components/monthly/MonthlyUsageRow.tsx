@@ -4,7 +4,7 @@ import { MonthlyStatusBadge } from './MonthlyStatusBadge'
 
 interface MonthlyUsageRowProps {
   item: MonthlyItemUsage
-  onEdit: (item: MonthlyItemUsage) => void
+  onEdit?: (item: MonthlyItemUsage) => void
 }
 
 export function MonthlyUsageRow({ item, onEdit }: MonthlyUsageRowProps) {
@@ -31,6 +31,7 @@ export function MonthlyUsageRow({ item, onEdit }: MonthlyUsageRowProps) {
       <td className="py-3 px-3 text-center">
         <MonthlyStatusBadge status={item.status} />
       </td>
+      {onEdit && (
       <td className="py-3 px-3 text-center">
         <button
           type="button"
@@ -42,6 +43,7 @@ export function MonthlyUsageRow({ item, onEdit }: MonthlyUsageRowProps) {
           <span>Atur</span>
         </button>
       </td>
+      )}
     </tr>
   )
 }

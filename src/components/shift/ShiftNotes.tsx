@@ -5,9 +5,10 @@ interface ShiftNotesProps {
   onChangeNotes: (notes: string) => void
   isReadOnly: boolean
   error?: string
+  inputId?: string
 }
 
-export function ShiftNotes({ notes, onChangeNotes, isReadOnly, error }: ShiftNotesProps) {
+export function ShiftNotes({ notes, onChangeNotes, isReadOnly, error, inputId = 'shift-notes' }: ShiftNotesProps) {
   const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     onChangeNotes(e.target.value)
   }
@@ -15,7 +16,7 @@ export function ShiftNotes({ notes, onChangeNotes, isReadOnly, error }: ShiftNot
   return (
     <div className="bg-cream-50 p-4 rounded-xl border border-cream-200">
       <div className="flex items-center justify-between mb-1.5">
-        <label htmlFor="shift-notes" className="text-xs font-semibold text-coffee-950">
+        <label htmlFor={inputId} className="text-xs font-semibold text-coffee-950">
           Catatan Operasional Shift
         </label>
         <span
@@ -27,7 +28,7 @@ export function ShiftNotes({ notes, onChangeNotes, isReadOnly, error }: ShiftNot
         </span>
       </div>
       <textarea
-        id="shift-notes"
+        id={inputId}
         rows={3}
         disabled={isReadOnly}
         value={notes}

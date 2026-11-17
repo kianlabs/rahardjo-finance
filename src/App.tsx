@@ -6,11 +6,16 @@ import { Card } from './components/common/Card'
 import { canAccess, defaultPageFor } from './lib/auth/access'
 import { useAuth } from './lib/auth/useAuth'
 import type { UserProfile } from './lib/auth/types'
+import { MasterDataPanel } from './components/master/MasterDataPanel'
+import { BudgetPage } from './pages/BudgetPage'
 import { DailyReportPage } from './pages/DailyReportPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { ExpensePage } from './pages/ExpensePage'
 import { FinancePage } from './pages/FinancePage'
 import { LoginPage } from './pages/LoginPage'
 import { MonthlyPage } from './pages/MonthlyPage'
+import { PurchasePage } from './pages/PurchasePage'
+import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { ShiftPage } from './pages/ShiftPage'
 import { WarehousePage } from './pages/WarehousePage'
@@ -23,7 +28,9 @@ function renderPageContent(
 ) {
   switch (page) {
     case 'dashboard':
-      return <DashboardPage onNavigate={onNavigate} />
+      return <DashboardPage onNavigate={onNavigate} showFinance={isAdmin} />
+    case 'master':
+      return <MasterDataPanel canEdit={isAdmin} />
     case 'warehouse':
       return <WarehousePage showCosts={isAdmin} />
     case 'daily':
@@ -31,13 +38,19 @@ function renderPageContent(
     case 'shift':
       return <ShiftPage />
     case 'monthly':
+      return <MonthlyPage canEditLimits={isAdmin} />
     case 'hpp':
-      return <MonthlyPage />
+      return <MonthlyPage canEditLimits={isAdmin} />
     case 'finance':
-    case 'budget':
-    case 'expense':
-    case 'reports':
       return <FinancePage />
+    case 'budget':
+      return <BudgetPage />
+    case 'purchase':
+      return <PurchasePage />
+    case 'expense':
+      return <ExpensePage />
+    case 'reports':
+      return <ReportsPage />
     case 'settings':
       return <SettingsPage />
     default:

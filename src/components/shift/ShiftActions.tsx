@@ -30,7 +30,7 @@ function ConfirmPrompt({ isSubmitting, revenueEntered, onCancel, onConfirm }: Co
           </p>
         )}
         <p className="font-medium">
-          Yakin ingin submit laporan ini? Setelah disubmit, data tidak dapat diubah lagi.
+          Yakin ingin submit laporan ini? Setelah disubmit, perubahan hanya bisa dilakukan admin lewat koreksi yang tercatat.
         </p>
       </div>
       <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">

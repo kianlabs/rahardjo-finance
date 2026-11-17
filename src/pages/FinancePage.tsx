@@ -1,60 +1,87 @@
+import { useState, type FormEvent } from 'react'
+
 import { Card } from '../components/common/Card'
-import { TrendingUp, DollarSign, PieChart } from 'lucide-react'
+import { updateRateSetting } from '../lib/finance/api'
+import { formatPercentFromRate } from '../lib/finance/money'
+import { ratePercentSchema } from '../lib/finance/schema'
+import { buttonClass, currentYearMonth, inputClass } from '../lib/finance/presentation'
+import { Field, FinanceSummary, FormError } from '../lib/finance/ui'
+import { useMonthClose } from '../lib/finance/useMonthClose'
+import { formatMonthIndonesian } from '../lib/monthly/dateUtils'
 
 export function FinancePage() {
+  const yearMonth = currentYearMonth()
+  const monthLabel = formatMonthIndonesian(yearMonth)
+  const { data, error, isLoading, reload } = useMonthClose(yearMonth)
+  const [incentivePercent, setIncentivePercent] = useState('')
+  const [taxPercent, setTaxPercent] = useState('')
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
+
+  async function saveRate(event: FormEvent, key: 'incentive_rate' | 'tax_rate', raw: string) {
+    event.preventDefault()
+    const parsed = ratePercentSchema.safeParse(Number(raw))
+    if (!parsed.success) {
+      setSaveError(parsed.error.issues[0]?.message || 'Tarif tidak valid.')
+      return
+    }
+    setIsSaving(true)
+    const result = await updateRateSetting(key, parsed.data)
+    setIsSaving(false)
+    if (!result.success) {
+      setSaveError(result.error)
+      return
+    }
+    setSaveError(null)
+    reload()
+  }
+
+  const incentiveRate = data?.pnl.incentiveRate
+  const taxRate = data?.pnl.taxRate
+
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-emerald-500/10 text-emerald-700 rounded-lg">
-              <DollarSign className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-coffee-700 font-medium">Pendapatan Kotor</p>
-              <p className="text-lg font-bold text-coffee-950">Mode Simulasi</p>
-            </div>
-          </div>
-        </Card>
+      <Card title="Laba rugi bulan ini" subtitle={monthLabel}>
+        {isLoading && <p className="text-xs text-coffee-600">Memuat laba rugi...</p>}
+        <FormError message={error} />
+        {data && <FinanceSummary pnl={data.pnl} monthLabel={monthLabel} />}
+      </Card>
 
-        <Card>
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-amber-500/10 text-amber-700 rounded-lg">
-              <PieChart className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-coffee-700 font-medium">HPP Aktual</p>
-              <p className="text-lg font-bold text-coffee-950">Mode Simulasi</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card>
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-coffee-800/10 text-coffee-800 rounded-lg">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-coffee-700 font-medium">Laba Bersih</p>
-              <p className="text-lg font-bold text-coffee-950">Mode Simulasi</p>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      <Card
-        title="Laporan Laba & Rugi (P&L)"
-        subtitle="Struktur modul keuangan (Akan terhubung di Phase 7)"
-      >
-        <div className="py-8 text-center border-2 border-dashed border-cream-200 rounded-lg">
-          <TrendingUp className="w-10 h-10 text-coffee-600 mx-auto mb-2 opacity-50" />
-          <h3 className="text-sm font-semibold text-coffee-950">Ikhtisar Finansial & HPP</h3>
-          <p className="text-xs text-coffee-600 max-w-sm mx-auto mt-1">
-            Menghitung Laba Kotor dan Laba Bersih berdasarkan HPP riil bahan terpakai, serta membandingkannya dengan skenario patokan 40%.
-          </p>
+      <Card title="Tarif insentif dan pajak" subtitle="Persentase dari laba kotor. Nilai awal 5% dan 10% dapat diubah admin.">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={(event) => saveRate(event, 'incentive_rate', incentivePercent)} className="space-y-2">
+            <Field label={`Insentif saat ini: ${incentiveRate === null || incentiveRate === undefined ? 'belum ada' : formatPercentFromRate(incentiveRate)}`}>
+              <input
+                inputMode="decimal"
+                value={incentivePercent}
+                onChange={(event) => setIncentivePercent(event.target.value)}
+                className={inputClass}
+                placeholder="5"
+              />
+            </Field>
+            <button type="submit" className={buttonClass} disabled={isSaving}>
+              Simpan insentif
+            </button>
+          </form>
+          <form onSubmit={(event) => saveRate(event, 'tax_rate', taxPercent)} className="space-y-2">
+            <Field label={`Pajak saat ini: ${taxRate === null || taxRate === undefined ? 'belum ada' : formatPercentFromRate(taxRate)}`}>
+              <input
+                inputMode="decimal"
+                value={taxPercent}
+                onChange={(event) => setTaxPercent(event.target.value)}
+                className={inputClass}
+                placeholder="10"
+              />
+            </Field>
+            <button type="submit" className={buttonClass} disabled={isSaving}>
+              Simpan pajak
+            </button>
+          </form>
+        </div>
+        <div className="mt-3">
+          <FormError message={saveError} />
         </div>
       </Card>
     </div>
   )
 }
-

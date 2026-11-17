@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 
+import { ReceiptPanel } from '../components/warehouse/receiptPanel'
+import { StocktakePanel } from '../components/warehouse/StocktakePanel'
 import { WarehouseAlertBanner } from '../components/warehouse/WarehouseAlertBanner'
 import { WarehouseFilterTabs } from '../components/warehouse/WarehouseFilterTabs'
 import {
@@ -33,61 +35,69 @@ export function WarehousePage({ showCosts = false }: WarehousePageProps) {
     return filterStockItems(groupedItems, searchQuery, selectedCategory, activeStatus)
   }, [groupedItems, searchQuery, selectedCategory, activeStatus])
 
-  if (loading && groupedItems.length === 0) return <WarehouseLoadingState />
-  if (error && groupedItems.length === 0) {
-    return <WarehouseErrorBanner message={error} onRetry={reload} />
-  }
-  if (!loading && !error && groupedItems.length === 0) return <WarehouseEmptyState />
+  const stockBlocked = groupedItems.length === 0
 
   return (
     <div className="space-y-6 text-stone-900">
-      <WarehouseAlertBanner
-        successMessage={successMessage}
-        onClearSuccess={() => setSuccessMessage(null)}
-        error={error}
-        onRetry={reload}
-      />
-      <WarehouseSummaryCards summary={summary} showCosts={showCosts} />
-      <WarehouseFilterTabs
-        activeStatus={activeStatus}
-        onSelectStatus={setActiveStatus}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        selectedCategory={selectedCategory}
-        onCategoryChange={setSelectedCategory}
-        categories={categories}
-        counts={{
-          all: summary.totalItems,
-          aman: summary.safeCount,
-          restock: summary.needRestockCount,
-          habis: summary.outOfStockCount,
-        }}
-        onOpenTransfer={() => {
-          setTransferTarget(null)
-          setIsTransferOpen(true)
-        }}
-      />
-      <WarehouseTable
-        items={filteredItems}
-        totalItemsCount={summary.totalItems}
-        showCosts={showCosts}
-        onTransferItem={(item) => {
-          setTransferTarget(item)
-          setIsTransferOpen(true)
-        }}
-      />
-      <WarehouseTransferModal
-        isOpen={isTransferOpen}
-        onClose={() => setIsTransferOpen(false)}
-        items={groupedItems}
-        preselectedItemId={transferTarget?.itemId}
-        onSuccess={(msg) => {
-          setIsTransferOpen(false)
-          setTransferTarget(null)
-          setSuccessMessage(msg)
-          reload()
-        }}
-      />
+      <ReceiptPanel onPosted={reload} />
+      <StocktakePanel showCosts={showCosts} onPosted={reload} />
+      {stockBlocked && loading ? (
+        <WarehouseLoadingState />
+      ) : stockBlocked && error ? (
+        <WarehouseErrorBanner message={error} onRetry={reload} />
+      ) : stockBlocked ? (
+        <WarehouseEmptyState />
+      ) : (
+        <>
+          <WarehouseAlertBanner
+            successMessage={successMessage}
+            onClearSuccess={() => setSuccessMessage(null)}
+            error={error}
+            onRetry={reload}
+          />
+          <WarehouseSummaryCards summary={summary} showCosts={showCosts} />
+          <WarehouseFilterTabs
+            activeStatus={activeStatus}
+            onSelectStatus={setActiveStatus}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+            categories={categories}
+            counts={{
+              all: summary.totalItems,
+              aman: summary.safeCount,
+              restock: summary.needRestockCount,
+              habis: summary.outOfStockCount,
+            }}
+            onOpenTransfer={() => {
+              setTransferTarget(null)
+              setIsTransferOpen(true)
+            }}
+          />
+          <WarehouseTable
+            items={filteredItems}
+            totalItemsCount={summary.totalItems}
+            showCosts={showCosts}
+            onTransferItem={(item) => {
+              setTransferTarget(item)
+              setIsTransferOpen(true)
+            }}
+          />
+          <WarehouseTransferModal
+            isOpen={isTransferOpen}
+            onClose={() => setIsTransferOpen(false)}
+            items={groupedItems}
+            preselectedItemId={transferTarget?.itemId}
+            onSuccess={(msg) => {
+              setIsTransferOpen(false)
+              setTransferTarget(null)
+              setSuccessMessage(msg)
+              reload()
+            }}
+          />
+        </>
+      )}
     </div>
   )
 }

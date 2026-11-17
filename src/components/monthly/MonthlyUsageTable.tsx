@@ -3,7 +3,7 @@ import { MonthlyUsageRow } from './MonthlyUsageRow'
 
 interface MonthlyUsageTableProps {
   items: MonthlyItemUsage[]
-  onEdit: (item: MonthlyItemUsage) => void
+  onEdit?: (item: MonthlyItemUsage) => void
 }
 
 export function MonthlyUsageTable({ items, onEdit }: MonthlyUsageTableProps) {
@@ -32,7 +32,7 @@ export function MonthlyUsageTable({ items, onEdit }: MonthlyUsageTableProps) {
             <th className="py-3 px-3 text-right">Ambang Peringatan</th>
             <th className="py-3 px-3 text-right">% Batas</th>
             <th className="py-3 px-3 text-center">Status</th>
-            <th className="py-3 px-3 text-center">Aksi</th>
+            {onEdit && <th className="py-3 px-3 text-center">Aksi</th>}
           </tr>
         </thead>
         <tbody>

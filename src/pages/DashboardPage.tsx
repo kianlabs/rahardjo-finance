@@ -14,6 +14,7 @@ import { formatRupiah } from '../lib/daily/revenue'
 
 interface DashboardPageProps {
   onNavigate?: (page: PageId) => void
+  showFinance?: boolean
 }
 
 const RING = 2 * Math.PI * 38
@@ -27,7 +28,7 @@ function sliceLength(count: number, total: number): number {
   return (count / total) * RING
 }
 
-export function DashboardPage({ onNavigate }: DashboardPageProps) {
+export function DashboardPage({ onNavigate, showFinance = false }: DashboardPageProps) {
   const [model, setModel] = useState<DashboardModel | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -62,6 +63,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
 
   return (
     <div className="space-y-5 text-stone-900">
+      {showFinance && (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Pendapatan Kotor"
@@ -84,6 +86,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           detail="Pengeluaran belum dicatat."
         />
       </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <section className="lg:col-span-7 bg-white rounded-xl p-5 border border-stone-200/90 shadow-2xs">
@@ -159,6 +162,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         </section>
       </div>
 
+      {showFinance && (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <section className="lg:col-span-7 bg-white rounded-xl p-5 border border-stone-200/90 shadow-2xs">
           <h2 className="text-sm font-bold text-stone-900">Tren Pendapatan & Laba Bersih</h2>
@@ -169,17 +173,18 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </p>
           </div>
         </section>
-
-        <section className="lg:col-span-5 bg-white rounded-xl p-5 border border-stone-200/90 shadow-2xs">
-          <h2 className="text-sm font-bold text-stone-900 mb-3">Akses Cepat</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <QuickLink icon={<CalendarCheck className="w-4 h-4" />} tone="bg-amber-500/10 text-amber-800" title="Laporan Harian" subtitle="Hari ini" onClick={() => onNavigate?.('daily')} />
-            <QuickLink icon={<CalendarDays className="w-4 h-4" />} tone="bg-blue-500/10 text-blue-800" title="Rekap Bulanan" subtitle={model.monthLabel} onClick={() => onNavigate?.('monthly')} />
-            <QuickLink icon={<Wallet className="w-4 h-4" />} tone="bg-emerald-500/10 text-emerald-800" title="Budget" subtitle="Belum tersedia" onClick={() => onNavigate?.('budget')} />
-            <QuickLink icon={<TrendingUp className="w-4 h-4" />} tone="bg-purple-500/10 text-purple-800" title="Laba Rugi" subtitle="Belum tersedia" onClick={() => onNavigate?.('finance')} />
-          </div>
-        </section>
       </div>
+      )}
+
+      <section className="bg-white rounded-xl p-5 border border-stone-200/90 shadow-2xs">
+        <h2 className="text-sm font-bold text-stone-900 mb-3">Akses Cepat</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <QuickLink icon={<CalendarCheck className="w-4 h-4" />} tone="bg-amber-500/10 text-amber-800" title="Laporan Harian" subtitle="Hari ini" onClick={() => onNavigate?.('daily')} />
+          <QuickLink icon={<CalendarDays className="w-4 h-4" />} tone="bg-blue-500/10 text-blue-800" title="Rekap Bulanan" subtitle={model.monthLabel} onClick={() => onNavigate?.('monthly')} />
+          {showFinance && <QuickLink icon={<Wallet className="w-4 h-4" />} tone="bg-emerald-500/10 text-emerald-800" title="Budget" subtitle="Belum tersedia" onClick={() => onNavigate?.('budget')} />}
+          {showFinance && <QuickLink icon={<TrendingUp className="w-4 h-4" />} tone="bg-purple-500/10 text-purple-800" title="Laba Rugi" subtitle="Belum tersedia" onClick={() => onNavigate?.('finance')} />}
+        </div>
+      </section>
     </div>
   )
 }

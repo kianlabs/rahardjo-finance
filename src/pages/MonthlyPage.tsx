@@ -7,8 +7,9 @@ import { MonthlyMonthPicker } from '../components/monthly/MonthlyMonthPicker'
 import { MonthlySummaryCards } from '../components/monthly/MonthlySummaryCards'
 import { MonthlyUsageTable } from '../components/monthly/MonthlyUsageTable'
 import { MonthlyEditModal } from '../components/monthly/MonthlyEditModal'
+import { HppComparisonBlock } from '../lib/finance/ui'
 
-export function MonthlyPage() {
+export function MonthlyPage({ canEditLimits = false }: { canEditLimits?: boolean }) {
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentYearMonth())
   const [editingItem, setEditingItem] = useState<MonthlyItemUsage | null>(null)
   const { items, summary, isLoading, error, reload } = useMonthlyRecap(selectedMonth)
@@ -44,10 +45,12 @@ export function MonthlyPage() {
           Memuat data pemakaian bulanan...
         </div>
       ) : (
-        <MonthlyUsageTable items={items} onEdit={(item) => setEditingItem(item)} />
+        <MonthlyUsageTable items={items} onEdit={canEditLimits ? (item) => setEditingItem(item) : undefined} />
       )}
 
-      {editingItem && (
+      {canEditLimits && <HppComparisonBlock yearMonth={selectedMonth} />}
+
+      {canEditLimits && editingItem && (
         <MonthlyEditModal
           key={editingItem.itemId}
           item={editingItem}

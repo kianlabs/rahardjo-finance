@@ -1,7 +1,9 @@
 export type PageId =
   | 'dashboard'
+  | 'master'
   | 'monthly'
   | 'budget'
+  | 'purchase'
   | 'finance'
   | 'expense'
   | 'hpp'
@@ -24,21 +26,35 @@ export const PAGES: Record<PageId, PageMeta> = {
     id: 'dashboard',
     label: 'Beranda',
     title: 'Beranda',
-    subtitle: 'Ringkasan kinerja Rahardjo Coffee',
-    section: 'main',
+    subtitle: 'Ringkasan operasional Rahardjo Coffee',
+    section: 'operational',
+  },
+  master: {
+    id: 'master',
+    label: 'Master Data',
+    title: 'Master Data',
+    subtitle: 'Kategori, satuan, vendor, item, dan konversi',
+    section: 'operational',
   },
   monthly: {
     id: 'monthly',
     label: 'Rekap Bulanan',
     title: 'Rekap Bulanan',
     subtitle: 'Data akumulasi pemakaian bahan dan perbandingan batas toleransi',
-    section: 'main',
+    section: 'operational',
   },
   budget: {
     id: 'budget',
     label: 'Budget',
     title: 'Budget & Anggaran',
     subtitle: 'Perencanaan dan alokasi anggaran operasional tahun 2026',
+    section: 'main',
+  },
+  purchase: {
+    id: 'purchase',
+    label: 'Pembelian',
+    title: 'Pembelian',
+    subtitle: 'Pesanan ke vendor. Bukan HPP dan tidak menambah stok.',
     section: 'main',
   },
   finance: {
@@ -73,7 +89,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     id: 'settings',
     label: 'Pengaturan',
     title: 'Pengaturan',
-    subtitle: 'Konfigurasi master data, profil pengguna, dan audit log',
+    subtitle: 'Audit log dan cadangan data',
     section: 'main',
   },
   warehouse: {

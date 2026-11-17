@@ -160,10 +160,12 @@ export function useShiftReport(userId: string) {
     setRefreshIndex((prev) => prev + 1)
   }
 
+  const reload = () => setRefreshIndex((prev) => prev + 1)
+
   return {
     selectedDate, setSelectedDate, selectedShiftId, setSelectedShiftId,
     shifts, report, lines, notes, setNotes, revenueEntered,
     errorsByItem, error, successMsg, isLoading, isSaving, isSubmitting,
-    handleLineChange, handleCreateDraft, handleSaveDraft, handleSubmitReport, reloadRevenueStatus,
+    handleLineChange, handleCreateDraft, handleSaveDraft, handleSubmitReport, reloadRevenueStatus, reload,
   }
 }

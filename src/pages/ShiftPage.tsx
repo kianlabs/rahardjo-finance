@@ -2,6 +2,7 @@ import { useAuth } from '../lib/auth/useAuth'
 import { Card } from '../components/common/Card'
 import { ShiftActions } from '../components/shift/ShiftActions'
 import { ShiftBanner } from '../components/shift/ShiftBanner'
+import { ShiftCorrectionPanel } from '../components/shift/ShiftCorrectionPanel'
 import { ShiftNotes } from '../components/shift/ShiftNotes'
 import { ShiftRevenueCard } from '../components/shift/ShiftRevenueCard'
 import { ShiftSelector } from '../components/shift/ShiftSelector'
@@ -17,10 +18,11 @@ export function ShiftPage({ userId }: ShiftPageProps) {
   const activeUserId = userId || profile?.id || ''
   const shift = useShiftReport(activeUserId)
 
+  const isAdmin = profile?.role === 'ADMIN'
   const isDraft = shift.report?.status === 'DRAFT'
   const isOwner = !shift.report || shift.report.incharge_id === activeUserId
   const isReadOnly = !isDraft || !isOwner
-  const isOther = Boolean(shift.report && shift.report.incharge_id !== activeUserId)
+  const isOther = Boolean(shift.report && shift.report.incharge_id !== activeUserId && !isAdmin)
 
   return (
     <div className="space-y-6">
@@ -48,6 +50,14 @@ export function ShiftPage({ userId }: ShiftPageProps) {
             <>
               <ShiftTable lines={shift.lines} isReadOnly={isReadOnly} errorsByItem={shift.errorsByItem} onChangeLine={shift.handleLineChange} />
               <ShiftNotes notes={shift.notes} onChangeNotes={shift.setNotes} isReadOnly={isReadOnly} />
+              {shift.report.status === 'SUBMITTED' && isAdmin && (
+                <ShiftCorrectionPanel
+                  reportId={shift.report.id}
+                  lines={shift.lines}
+                  notes={shift.notes}
+                  onCorrected={shift.reload}
+                />
+              )}
               <ShiftRevenueCard
                 reportId={shift.report.id}
                 isDraft={isDraft}

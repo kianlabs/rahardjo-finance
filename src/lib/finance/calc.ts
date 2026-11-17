@@ -1,0 +1,94 @@
+export interface HppItemView {
+  itemId: string
+  itemName: string
+  consumedBaseQty: number
+  weightedAverageCost: number | null
+  actualHpp: number | null
+}
+
+export type HppStatus = 'empty' | 'missing_cost' | 'ready'
+
+export interface PnlView {
+  recordedRevenue: number
+  comparison40: number
+  items: HppItemView[]
+  hppStatus: HppStatus
+  missingItemIds: string[]
+  actualHpp: number | null
+  grossProfit: number | null
+  incentiveRate: number | null
+  taxRate: number | null
+  incentive: number | null
+  tax: number | null
+  profitAfterIncentiveAndTax: number | null
+  otherExpenses: number
+}
+
+export function budgetRemaining(plannedAmount: number, actualAmount: number): number {
+  return plannedAmount - actualAmount
+}
+
+export function sumAmounts(amounts: number[]): number {
+  return amounts.reduce((total, amount) => total + amount, 0)
+}
+
+export function lineAmount(quantity: number, unitPrice: number): number {
+  return quantity * unitPrice
+}
+
+export function purchaseSettlement(lineTotal: number, paidTotal: number): {
+  outstanding: number
+  overpaid: number
+} {
+  const gap = lineTotal - paidTotal
+  if (gap >= 0) {
+    return { outstanding: gap, overpaid: 0 }
+  }
+  return { outstanding: 0, overpaid: -gap }
+}
+
+export function buildPnlView(input: {
+  recordedRevenue: number
+  comparison40: number
+  items: HppItemView[]
+  incentiveRate: number | null
+  taxRate: number | null
+  otherExpenses: number
+}): PnlView {
+  const missingItemIds = input.items
+    .filter((item) => item.weightedAverageCost === null || item.actualHpp === null)
+    .map((item) => item.itemId)
+
+  let hppStatus: HppStatus = 'ready'
+  let actualHpp: number | null = null
+  if (input.items.length === 0) {
+    hppStatus = 'empty'
+  } else if (missingItemIds.length > 0) {
+    hppStatus = 'missing_cost'
+  } else {
+    actualHpp = input.items.reduce((total, item) => total + (item.actualHpp ?? 0), 0)
+  }
+
+  const grossProfit = actualHpp === null ? null : input.recordedRevenue - actualHpp
+  const incentive =
+    grossProfit === null || input.incentiveRate === null ? null : grossProfit * input.incentiveRate
+  const tax = grossProfit === null || input.taxRate === null ? null : grossProfit * input.taxRate
+  const profitAfterIncentiveAndTax =
+    grossProfit === null || incentive === null || tax === null ? null : grossProfit - incentive - tax
+
+  return {
+    recordedRevenue: input.recordedRevenue,
+    comparison40: input.comparison40,
+    items: input.items,
+    hppStatus,
+    missingItemIds,
+    actualHpp,
+    grossProfit,
+    incentiveRate: input.incentiveRate,
+    taxRate: input.taxRate,
+    incentive,
+    tax,
+    profitAfterIncentiveAndTax,
+    otherExpenses: input.otherExpenses,
+  }
+}

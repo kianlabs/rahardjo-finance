@@ -1,4 +1,5 @@
 import {
+  Boxes,
   CalendarCheck,
   CalendarDays,
   Clock,
@@ -8,6 +9,7 @@ import {
   PieChart,
   Receipt,
   Settings,
+  ShoppingCart,
   TrendingUp,
   Wallet,
   type LucideIcon,
@@ -32,9 +34,8 @@ interface NavItemConfig {
 }
 
 const mainNavItems: NavItemConfig[] = [
-  { id: 'dashboard', label: 'Beranda', icon: LayoutDashboard },
-  { id: 'monthly', label: 'Rekap Bulanan', icon: CalendarDays },
   { id: 'budget', label: 'Budget', icon: Wallet },
+  { id: 'purchase', label: 'Pembelian', icon: ShoppingCart },
   { id: 'finance', label: 'Laba Rugi', icon: TrendingUp },
   { id: 'expense', label: 'Pengeluaran', icon: Receipt },
   { id: 'hpp', label: 'HPP & Pemakaian', icon: PieChart },
@@ -43,9 +44,12 @@ const mainNavItems: NavItemConfig[] = [
 ]
 
 const operationalNavItems: NavItemConfig[] = [
+  { id: 'dashboard', label: 'Beranda', icon: LayoutDashboard },
+  { id: 'master', label: 'Master Data', icon: Boxes },
   { id: 'warehouse', label: 'Gudang & Stok', icon: Package },
-  { id: 'daily', label: 'Laporan Harian', icon: CalendarCheck },
   { id: 'shift', label: 'Laporan Shift', icon: Clock },
+  { id: 'daily', label: 'Laporan Harian', icon: CalendarCheck },
+  { id: 'monthly', label: 'Rekap Bulanan', icon: CalendarDays },
 ]
 
 interface NavSectionProps {

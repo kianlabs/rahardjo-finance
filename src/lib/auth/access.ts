@@ -8,7 +8,7 @@ const ALL_PAGES = Object.keys(PAGES) as PageId[]
 
 export function canAccess(role: UserRole, pageId: PageId): boolean {
   if (role === 'ADMIN') {
-    return true
+    return pageId in PAGES
   }
 
   if (role === 'BARISTA') {
@@ -32,7 +32,7 @@ export function allowedPages(role: UserRole): PageId[] {
 
 export function defaultPageFor(role: UserRole): PageId {
   if (role === 'BARISTA') {
-    return 'daily'
+    return 'dashboard'
   }
 
   return 'dashboard'
