@@ -35,3 +35,34 @@ export async function fetchUserProfile(
     return null
   }
 }
+
+export async function updateUserFullName(
+  userId: string,
+  newFullName: string
+): Promise<{ success: boolean; error: string | null }> {
+  try {
+    const trimmed = newFullName.trim()
+    if (!trimmed || trimmed.length < 2) {
+      return { success: false, error: 'Nama minimal 2 karakter' }
+    }
+    if (trimmed.length > 50) {
+      return { success: false, error: 'Nama maksimal 50 karakter' }
+    }
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ full_name: trimmed })
+      .eq('id', userId)
+
+    if (error) {
+      return { success: false, error: error.message }
+    }
+
+    return { success: true, error: null }
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Gagal memperbarui nama',
+    }
+  }
+}

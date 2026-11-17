@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import {
   Boxes,
   CalendarCheck,
   CalendarDays,
   Clock,
   Coffee,
+  Edit2,
   FileText,
   LayoutDashboard,
   Package,
@@ -20,6 +22,7 @@ import {
 import { canAccess } from '../../lib/auth/access'
 import { useAuth } from '../../lib/auth/useAuth'
 import type { PageId } from '../../types/navigation'
+import { EditNameModal } from '../auth/EditNameModal'
 import { SidebarFooter } from './SidebarFooter'
 import { SidebarHeader } from './SidebarHeader'
 
@@ -110,15 +113,16 @@ function getInitials(name?: string | null): string {
 
 export function Sidebar({ activePage, onNavigate, onClose }: SidebarProps) {
   const { profile } = useAuth()
+  const [isEditNameOpen, setIsEditNameOpen] = useState(false)
+  const [localName, setLocalName] = useState<string | null>(null)
   const role = profile?.role ?? 'BARISTA'
   const isAdmin = role === 'ADMIN'
+  const displayName = localName ?? profile?.fullName ?? (isAdmin ? 'Admin Rahardjo' : 'Barista Rahardjo')
 
   const visibleOperational = operationalNavItems.filter((item) =>
     canAccess(role, item.id)
   )
   const visibleManagement = managementNavItems.filter((item) => {
-    // Sembunyikan Master Data untuk Barista (hanya Admin yang berwenang)
-    if (item.id === 'master' && !isAdmin) return false
     return canAccess(role, item.id)
   })
 
@@ -137,7 +141,7 @@ export function Sidebar({ activePage, onNavigate, onClose }: SidebarProps) {
           <div className="flex items-center gap-3">
             <div className="relative shrink-0">
               <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-600 to-amber-900 border border-amber-400/50 flex items-center justify-center text-amber-100 font-bold text-xs shadow-xs">
-                {getInitials(profile?.fullName)}
+                {getInitials(displayName)}
               </div>
               <span
                 className="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#20150F] absolute -bottom-0.5 -right-0.5"
@@ -145,8 +149,18 @@ export function Sidebar({ activePage, onNavigate, onClose }: SidebarProps) {
               />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-[#FDFBF7] truncate">
-                {profile?.fullName ?? (isAdmin ? 'Admin Rahardjo' : 'Barista Rahardjo')}
+              <div className="flex items-center justify-between gap-1">
+                <div className="text-xs font-bold text-[#FDFBF7] truncate">
+                  {displayName}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsEditNameOpen(true)}
+                  className="p-1 rounded text-stone-400 hover:text-amber-200 hover:bg-[#3E2B20]/60 transition-colors cursor-pointer shrink-0"
+                  title="Ubah Nama Tampilan"
+                >
+                  <Edit2 className="w-3 h-3" />
+                </button>
               </div>
               <div className="mt-1">
                 {isAdmin ? (
@@ -183,6 +197,16 @@ export function Sidebar({ activePage, onNavigate, onClose }: SidebarProps) {
       </nav>
 
       <SidebarFooter />
+
+      {profile && (
+        <EditNameModal
+          isOpen={isEditNameOpen}
+          onClose={() => setIsEditNameOpen(false)}
+          currentName={displayName}
+          userId={profile.id}
+          onNameUpdated={(newName) => setLocalName(newName)}
+        />
+      )}
     </aside>
   )
 }

@@ -45,7 +45,8 @@ function statusClass(status: string): string {
 }
 
 export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelProps) {
-  const canManage = showCosts
+  const canManage = true
+  void showCosts
   const [rows, setRows] = useState<StocktakeSummary[]>([])
   const [options, setOptions] = useState<StocktakeFormOptions | null>(null)
   const [loading, setLoading] = useState(true)
