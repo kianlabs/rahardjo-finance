@@ -26,7 +26,7 @@ export function WarehouseTransferModal({
         <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-stone-900">Ambil dari Gudang ke Bar</h2>
-            <p className="text-[11px] text-stone-500">Mutasi internal WH_MAIN &rarr; BAR_OPS</p>
+            <p className="text-[11px] text-stone-500">Gudang Utama &rarr; Meja Bar</p>
           </div>
           <button
             type="button"

@@ -39,8 +39,12 @@ export function WarehousePage({ showCosts = false }: WarehousePageProps) {
 
   return (
     <div className="space-y-6 text-stone-900">
-      <ReceiptPanel onPosted={reload} />
-      <StocktakePanel showCosts={showCosts} onPosted={reload} />
+      {showCosts && (
+        <>
+          <ReceiptPanel onPosted={reload} />
+          <StocktakePanel showCosts={showCosts} onPosted={reload} />
+        </>
+      )}
       {stockBlocked && loading ? (
         <WarehouseLoadingState />
       ) : stockBlocked && error ? (

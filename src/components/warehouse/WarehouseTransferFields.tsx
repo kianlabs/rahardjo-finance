@@ -63,7 +63,7 @@ export function WarehouseTransferFields({
           step="any"
           value={quantity}
           onChange={(e) => onQuantityChange(e.target.value)}
-          placeholder="Contoh: 1.5"
+          placeholder="Contoh: 500 atau 1000"
           disabled={disabled}
           className="w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-stone-900 focus:outline-none focus:ring-1 focus:ring-coffee-800"
         />

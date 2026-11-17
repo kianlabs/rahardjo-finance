@@ -3,12 +3,14 @@ import {
   CalendarCheck,
   CalendarDays,
   Clock,
+  Coffee,
   FileText,
   LayoutDashboard,
   Package,
   PieChart,
   Receipt,
   Settings,
+  ShieldCheck,
   ShoppingCart,
   TrendingUp,
   Wallet,
@@ -33,23 +35,23 @@ interface NavItemConfig {
   icon: LucideIcon
 }
 
-const mainNavItems: NavItemConfig[] = [
-  { id: 'budget', label: 'Budget', icon: Wallet },
-  { id: 'purchase', label: 'Pembelian', icon: ShoppingCart },
-  { id: 'finance', label: 'Laba Rugi', icon: TrendingUp },
-  { id: 'expense', label: 'Pengeluaran', icon: Receipt },
-  { id: 'hpp', label: 'HPP & Pemakaian', icon: PieChart },
-  { id: 'reports', label: 'Laporan', icon: FileText },
-  { id: 'settings', label: 'Pengaturan', icon: Settings },
-]
-
 const operationalNavItems: NavItemConfig[] = [
   { id: 'dashboard', label: 'Beranda', icon: LayoutDashboard },
-  { id: 'master', label: 'Master Data', icon: Boxes },
-  { id: 'warehouse', label: 'Gudang & Stok', icon: Package },
-  { id: 'shift', label: 'Laporan Shift', icon: Clock },
-  { id: 'daily', label: 'Laporan Harian', icon: CalendarCheck },
+  { id: 'shift', label: 'Input Shift', icon: Clock },
+  { id: 'warehouse', label: 'Stok Gudang & Bar', icon: Package },
+  { id: 'daily', label: 'Rekap Harian', icon: CalendarCheck },
   { id: 'monthly', label: 'Rekap Bulanan', icon: CalendarDays },
+]
+
+const managementNavItems: NavItemConfig[] = [
+  { id: 'finance', label: 'Laba Rugi', icon: TrendingUp },
+  { id: 'budget', label: 'Anggaran', icon: Wallet },
+  { id: 'expense', label: 'Pengeluaran', icon: Receipt },
+  { id: 'purchase', label: 'Pembelian', icon: ShoppingCart },
+  { id: 'hpp', label: 'HPP & Pemakaian', icon: PieChart },
+  { id: 'reports', label: 'Laporan', icon: FileText },
+  { id: 'master', label: 'Master Data', icon: Boxes },
+  { id: 'settings', label: 'Pengaturan', icon: Settings },
 ]
 
 interface NavSectionProps {
@@ -63,11 +65,11 @@ function NavSection({ title, items, activePage, onSelect }: NavSectionProps) {
   if (items.length === 0) return null
 
   return (
-    <div>
-      <div className="px-3 pb-1.5 text-[10px] font-bold tracking-wider text-stone-400 uppercase">
+    <div className="space-y-1">
+      <div className="px-3 pb-1 text-[10px] font-bold tracking-wider text-amber-200/50 uppercase">
         {title}
       </div>
-      <div className="space-y-0.5">
+      <div className="space-y-1">
         {items.map((item) => {
           const Icon = item.icon
           const isActive = item.id === activePage
@@ -76,18 +78,21 @@ function NavSection({ title, items, activePage, onSelect }: NavSectionProps) {
               key={item.id}
               type="button"
               onClick={() => onSelect(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-all text-left cursor-pointer ${
+              className={`group w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all text-left cursor-pointer ${
                 isActive
-                  ? 'bg-[#2E2017] text-white font-semibold shadow-xs border border-[#443024]'
+                  ? 'bg-gradient-to-r from-[#382419] to-[#261710] text-amber-200 font-semibold shadow-xs border border-amber-700/40'
                   : 'text-stone-300 hover:bg-[#251A13] hover:text-white'
               }`}
             >
               <Icon
-                className={`w-4 h-4 shrink-0 ${
-                  isActive ? 'text-amber-400' : 'text-stone-400'
+                className={`w-4 h-4 shrink-0 transition-colors ${
+                  isActive ? 'text-amber-400' : 'text-stone-400 group-hover:text-amber-300'
                 }`}
               />
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
+              {isActive && (
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 ml-auto shadow-[0_0_6px_rgba(251,191,36,0.8)] shrink-0" />
+              )}
             </button>
           )
         })}
@@ -96,14 +101,26 @@ function NavSection({ title, items, activePage, onSelect }: NavSectionProps) {
   )
 }
 
+function getInitials(name?: string | null): string {
+  if (!name) return 'RC'
+  const parts = name.trim().split(/\s+/)
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[1][0]).toUpperCase()
+}
+
 export function Sidebar({ activePage, onNavigate, onClose }: SidebarProps) {
   const { profile } = useAuth()
   const role = profile?.role ?? 'BARISTA'
+  const isAdmin = role === 'ADMIN'
 
-  const visibleMain = mainNavItems.filter((item) => canAccess(role, item.id))
   const visibleOperational = operationalNavItems.filter((item) =>
     canAccess(role, item.id)
   )
+  const visibleManagement = managementNavItems.filter((item) => {
+    // Sembunyikan Master Data untuk Barista (hanya Admin yang berwenang)
+    if (item.id === 'master' && !isAdmin) return false
+    return canAccess(role, item.id)
+  })
 
   function handleSelect(pageId: PageId) {
     onNavigate(pageId)
@@ -113,20 +130,58 @@ export function Sidebar({ activePage, onNavigate, onClose }: SidebarProps) {
   return (
     <aside className="w-64 h-full bg-[#1A120E] text-cream-50 flex flex-col border-r border-[#2C1F18] select-none text-xs">
       <SidebarHeader onClose={onClose} />
-      <nav className="flex-1 px-3 py-3 space-y-4 overflow-y-auto scrollbar-thin">
+
+      {/* Prominent Active User Avatar & Role Badge */}
+      <div className="px-3 pt-3 pb-2 shrink-0">
+        <div className="p-2.5 rounded-xl bg-gradient-to-b from-[#2A1D16] to-[#20150F] border border-[#3E291F] shadow-inner">
+          <div className="flex items-center gap-3">
+            <div className="relative shrink-0">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-600 to-amber-900 border border-amber-400/50 flex items-center justify-center text-amber-100 font-bold text-xs shadow-xs">
+                {getInitials(profile?.fullName)}
+              </div>
+              <span
+                className="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#20150F] absolute -bottom-0.5 -right-0.5"
+                title="Aktif"
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-bold text-[#FDFBF7] truncate">
+                {profile?.fullName ?? (isAdmin ? 'Admin Rahardjo' : 'Barista Rahardjo')}
+              </div>
+              <div className="mt-1">
+                {isAdmin ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    <ShieldCheck className="w-3 h-3 text-amber-400" />
+                    Owner / Admin
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    <Coffee className="w-3 h-3 text-emerald-400" />
+                    Barista On-Duty
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Sections */}
+      <nav className="flex-1 px-3 py-2 space-y-4 overflow-y-auto scrollbar-thin">
         <NavSection
-          title="Main Dashboard"
-          items={visibleMain}
-          activePage={activePage}
-          onSelect={handleSelect}
-        />
-        <NavSection
-          title="Operational Dashboard"
+          title="OPERASIONAL KEDAI"
           items={visibleOperational}
           activePage={activePage}
           onSelect={handleSelect}
         />
+        <NavSection
+          title="KEUANGAN & MANAJEMEN"
+          items={visibleManagement}
+          activePage={activePage}
+          onSelect={handleSelect}
+        />
       </nav>
+
       <SidebarFooter />
     </aside>
   )

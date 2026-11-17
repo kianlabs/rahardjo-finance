@@ -9,24 +9,24 @@ interface DailyItemTableProps {
 export function DailyItemTable({ items }: DailyItemTableProps) {
   return (
     <Card
-      title="Rekapitulasi Stok Bahan Baku"
-      subtitle="Kalkulasi stok dari shift final: Awal + Masuk 1 + Masuk 2 - Terjual - Kalibrasi - Rusak = Akhir"
+      title="Rekapitulasi Stok Bahan Baku Harian"
+      subtitle="Kalkulasi stok dari shift final: Stok Awal + Tambahan Gudang - Pemakaian Terjual - Kalibrasi Mesin - Tumpah/Basi = Sisa Fisik Akhir"
     >
       <div className="overflow-x-auto -mx-5 md:-mx-6">
-        <table className="w-full text-left border-collapse min-w-[760px]">
+        <table className="w-full text-left border-collapse min-w-[820px]">
           <thead>
-            <tr className="bg-cream-100 text-coffee-800 text-xs font-semibold border-y border-cream-200">
-              <th className="px-3 py-2 text-center w-10">No</th>
-              <th className="px-3 py-2">Bahan Baku</th>
-              <th className="px-3 py-2 text-center">Satuan</th>
-              <th className="px-3 py-2 text-right">Awal</th>
-              <th className="px-3 py-2 text-right">Masuk 1</th>
-              <th className="px-3 py-2 text-right">Masuk 2</th>
-              <th className="px-3 py-2 text-right">Terjual</th>
-              <th className="px-3 py-2 text-right">Kalibrasi</th>
-              <th className="px-3 py-2 text-right">Rusak</th>
-              <th className="px-3 py-2 text-right">Akhir</th>
-              <th className="px-3 py-2 text-center">Validasi Shift</th>
+            <tr className="bg-cream-100 text-coffee-900 text-xs font-bold border-y border-cream-200">
+              <th className="px-3 py-2.5 text-center w-10">No</th>
+              <th className="px-3 py-2.5">Bahan Baku</th>
+              <th className="px-3 py-2.5 text-center">Satuan</th>
+              <th className="px-3 py-2.5 text-right">Stok Awal</th>
+              <th className="px-3 py-2.5 text-right">Tambahan Gudang 1</th>
+              <th className="px-3 py-2.5 text-right">Tambahan Gudang 2</th>
+              <th className="px-3 py-2.5 text-right">Pemakaian Terjual</th>
+              <th className="px-3 py-2.5 text-right">Kalibrasi Mesin</th>
+              <th className="px-3 py-2.5 text-right">Tumpah / Basi</th>
+              <th className="px-3 py-2.5 text-right">Sisa Fisik Akhir</th>
+              <th className="px-3 py-2.5 text-center">Serah Terima Shift</th>
             </tr>
           </thead>
           <tbody>
