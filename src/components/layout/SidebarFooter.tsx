@@ -10,7 +10,7 @@ export function SidebarFooter() {
       <div className="flex items-center justify-between gap-2 px-1 py-1">
         <div className="flex items-center gap-2 text-[11px] text-stone-400">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-medium text-stone-400">POS Online</span>
+          <span className="font-medium text-stone-300">Sistem Terhubung</span>
         </div>
         <button
           type="button"
