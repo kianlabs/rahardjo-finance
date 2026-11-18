@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 export const ADMIN_STATE = 'tests/e2e/.auth/admin.json'
 export const BARISTA_STATE = 'tests/e2e/.auth/barista.json'
+export const PIN_STATE = 'tests/e2e/.auth/pin.json'
 
 /** Opens a page and waits until its heading and first data load have settled. */
 export async function openPage(page: Page, path: string): Promise<void> {

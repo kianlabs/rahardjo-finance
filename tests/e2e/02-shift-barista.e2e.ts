@@ -103,6 +103,8 @@ test.describe('Hasil shift terlihat oleh ADMIN', () => {
   test('laba rugi dan HPP memuat tanpa error', async ({ page }) => {
     await openPage(page, '/laba-rugi')
     await expect(page.locator('main')).toContainText('1.500.000')
+    await expect(page.locator('main')).toContainText('34.500')
+    await expect(page.locator('main')).toContainText('1.465.500')
     await openPage(page, '/hpp')
     await expect(page.locator('h1')).toContainText('HPP')
     await expect(page.getByRole('alert').filter({ hasText: /Gagal/ })).toHaveCount(0)

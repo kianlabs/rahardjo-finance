@@ -3,6 +3,7 @@ import { loadE2eEnv, type E2eEnv } from './env.ts'
 const ACCOUNTS = [
   { username: 'e2eadmin', fullName: 'E2E Admin' },
   { username: 'e2ebarista', fullName: 'E2E Barista' },
+  { username: 'e2epin', fullName: 'E2E PIN' },
 ]
 
 function headers(env: E2eEnv): Record<string, string> {

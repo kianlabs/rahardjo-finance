@@ -65,9 +65,11 @@ test.describe('Master data dan gudang (ADMIN)', () => {
     await selectOption(page, '#receipt-vendor', /Kopi Nusantara/)
     await selectOption(page, '#receipt-item-0', /ESP01/)
     await page.fill('#receipt-qty-0', '5000')
+    await page.fill('#receipt-price-0', '150')
     await page.getByRole('button', { name: 'Tambah baris' }).click()
     await selectOption(page, '#receipt-item-1', /MLK01/)
     await page.fill('#receipt-qty-1', '10000')
+    await page.fill('#receipt-price-1', '20')
     await page.getByRole('button', { name: 'Simpan draf' }).click()
 
     await page.getByRole('button', { name: /^Posting$/ }).first().click()
