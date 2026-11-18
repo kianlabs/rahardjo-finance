@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { History, Loader2, Save } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -86,7 +87,10 @@ export function ShiftCorrectionPanel({ reportId, lines, notes, onCorrected }: Sh
       setError(res.error)
       return
     }
-    setSuccess('Koreksi tersimpan. Nilai sebelumnya tetap ada di riwayat koreksi.')
+    const message = 'Koreksi tersimpan. Nilai sebelumnya tetap ada di riwayat koreksi.'
+    setSuccess(message)
+    // The page reloads after a correction and remounts this panel, so a toast keeps the confirmation visible.
+    toast.success(message)
     onCorrected()
   }
 

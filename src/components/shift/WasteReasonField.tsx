@@ -46,18 +46,20 @@ export function WasteReasonField({ idPrefix, reason, disabled, missing, onReason
           <SelectItem value={OTHER_REASON}>Lainnya (tulis sendiri)</SelectItem>
         </SelectContent>
       </Select>
-      <Input
-        id={`${idPrefix}-reason-text`}
-        type="text"
-        disabled={disabled}
-        value={reason}
-        maxLength={200}
-        aria-label="Keterangan alasan rusak atau kedaluwarsa"
-        aria-invalid={missing || undefined}
-        placeholder="Atau tulis keterangan alasan"
-        onChange={(e) => onReasonChange(e.target.value)}
-        className="h-11 text-base md:text-sm"
-      />
+      {selectValue === OTHER_REASON && (
+        <Input
+          id={`${idPrefix}-reason-text`}
+          type="text"
+          disabled={disabled}
+          value={reason}
+          maxLength={200}
+          aria-label="Keterangan alasan rusak atau kedaluwarsa"
+          aria-invalid={missing || undefined}
+          placeholder="Tulis keterangan alasan"
+          onChange={(e) => onReasonChange(e.target.value)}
+          className="h-11 text-base md:text-sm"
+        />
+      )}
       {missing && <p className="text-sm text-danger-foreground">Alasan wajib diisi jika ada bahan rusak.</p>}
     </div>
   )
