@@ -50,7 +50,7 @@ for migration in "$REPO_DIR"/supabase/migrations/*.sql; do
 done
 
 if [ "$#" -eq 0 ]; then
-  TESTS="01 02 03 04 05 06"
+  TESTS="01 02 03 04 05 06 07"
 else
   TESTS="$*"
 fi

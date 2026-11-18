@@ -32,7 +32,7 @@ function renderPageContent(
     case 'dashboard':
       return <DashboardPage onNavigate={onNavigate} showFinance={isAdmin} />
     case 'master':
-      return <MasterDataPanel canEdit={isAdmin} />
+      return <MasterDataPanel isAdmin={isAdmin} />
     case 'warehouse':
       return <WarehousePage showCosts={isAdmin} onNavigate={onNavigate} />
     case 'daily':

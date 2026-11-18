@@ -61,8 +61,17 @@ export const conversionInputSchema = z
     path: ['fromUnitId'],
   })
 
+// Input item versi barista: tanpa harga acuan + batas pemakaian (keduanya
+// Finance/ADMIN-only, doc 03). Dipakai create/update item oleh barista; kolom
+// keuangan dijaga juga oleh trigger DB trg_item_barista_restricted_columns.
+export const itemBasicInputSchema = itemInputSchema.omit({
+  defaultUnitCost: true,
+  monthlyUsageLimit: true,
+})
+
 export type CategoryInput = z.infer<typeof categoryInputSchema>
 export type UnitInput = z.infer<typeof unitInputSchema>
 export type VendorInput = z.infer<typeof vendorInputSchema>
 export type ItemInput = z.infer<typeof itemInputSchema>
+export type ItemBasicInput = z.infer<typeof itemBasicInputSchema>
 export type ConversionInput = z.infer<typeof conversionInputSchema>

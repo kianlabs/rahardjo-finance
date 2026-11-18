@@ -2,15 +2,19 @@ import { supabase } from '../supabase'
 import {
   categoryInputSchema,
   conversionInputSchema,
+  itemBasicInputSchema,
   itemInputSchema,
   unitInputSchema,
   vendorInputSchema,
   type CategoryInput,
   type ConversionInput,
+  type ItemBasicInput,
   type ItemInput,
   type UnitInput,
   type VendorInput,
 } from './schema'
+
+export type { ItemBasicInput, ItemInput } from './schema'
 
 export interface CategoryRow {
   id: string
@@ -94,7 +98,7 @@ function formatDbError(error: DbError | null, fallback: string): string {
     return 'Pilihan kategori, satuan, atau item tidak ditemukan.'
   }
   if (/row-level security/i.test(message)) {
-    return 'Akses ditolak: hanya ADMIN yang berhak mengubah master data.'
+    return 'Akses ditolak: perubahan ini tidak diizinkan untuk peran Anda.'
   }
   return message || fallback
 }
@@ -115,10 +119,16 @@ export async function fetchMasterCatalog(): Promise<MasterResult<MasterCatalog>>
     supabase.rpc('get_item_costs'),
   ])
 
-  const failed = [categories.error, units.error, vendors.error, items.error, conversions.error, costs.error].find(Boolean)
+  // get_item_costs() khusus ADMIN — untuk barista RPC ini gagal 42501.
+  // Harga acuan memang disembunyikan dari barista, jadi kegagalan ini bukan
+  // kegagalan muat katalog: pakai 0 untuk semua harga.
+  const failed = [categories.error, units.error, vendors.error, items.error, conversions.error].find(Boolean)
   if (failed) {
     return { data: null, error: formatDbError(failed, 'Gagal memuat master data.') }
   }
+  const costRows = costs.error
+    ? []
+    : ((costs.data ?? []) as Array<{ item_id: string; default_unit_cost: number }>)
 
   return {
     data: {
@@ -160,9 +170,7 @@ export async function fetchMasterCatalog(): Promise<MasterResult<MasterCatalog>>
         baseUnitSymbol: relationName(row.units, 'symbol'),
         minStockAlert: Number(row.min_stock_alert),
         defaultUnitCost: Number(
-          ((costs.data ?? []) as Array<{ item_id: string; default_unit_cost: number }>).find(
-            (cost) => cost.item_id === row.id
-          )?.default_unit_cost ?? 0
+          costRows.find((cost) => cost.item_id === row.id)?.default_unit_cost ?? 0
         ),
         monthlyUsageLimit: row.monthly_usage_limit == null ? null : Number(row.monthly_usage_limit),
         isActive: row.is_active,
@@ -212,6 +220,17 @@ export async function createCategory(input: CategoryInput): Promise<MasterMutati
   return { success: true, error: null }
 }
 
+export async function updateCategory(id: string, input: CategoryInput): Promise<MasterMutation> {
+  const parsed = categoryInputSchema.safeParse(input)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Kategori tidak valid' }
+  const { error } = await supabase.from('categories').update({
+    name: parsed.data.name,
+    description: blankToNull(parsed.data.description),
+  }).eq('id', id)
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan kategori.') }
+  return { success: true, error: null }
+}
+
 export async function createUnit(input: UnitInput): Promise<MasterMutation> {
   const parsed = unitInputSchema.safeParse(input)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Satuan tidak valid' }
@@ -219,6 +238,17 @@ export async function createUnit(input: UnitInput): Promise<MasterMutation> {
     name: parsed.data.name,
     symbol: parsed.data.symbol,
   })
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan satuan.') }
+  return { success: true, error: null }
+}
+
+export async function updateUnit(id: string, input: UnitInput): Promise<MasterMutation> {
+  const parsed = unitInputSchema.safeParse(input)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Satuan tidak valid' }
+  const { error } = await supabase.from('units').update({
+    name: parsed.data.name,
+    symbol: parsed.data.symbol,
+  }).eq('id', id)
   if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan satuan.') }
   return { success: true, error: null }
 }
@@ -232,6 +262,19 @@ export async function createVendor(input: VendorInput): Promise<MasterMutation> 
     phone: blankToNull(parsed.data.phone),
     address: blankToNull(parsed.data.address),
   })
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan vendor.') }
+  return { success: true, error: null }
+}
+
+export async function updateVendor(id: string, input: VendorInput): Promise<MasterMutation> {
+  const parsed = vendorInputSchema.safeParse(input)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Vendor tidak valid' }
+  const { error } = await supabase.from('vendors').update({
+    name: parsed.data.name,
+    contact_person: blankToNull(parsed.data.contactPerson),
+    phone: blankToNull(parsed.data.phone),
+    address: blankToNull(parsed.data.address),
+  }).eq('id', id)
   if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan vendor.') }
   return { success: true, error: null }
 }
@@ -254,6 +297,56 @@ export async function createItem(input: ItemInput): Promise<MasterMutation> {
     default_unit_cost: parsed.data.defaultUnitCost,
     monthly_usage_limit: parsed.data.monthlyUsageLimit,
   })
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan item.') }
+  return { success: true, error: null }
+}
+
+// Buat item versi barista: tanpa harga acuan (default 0) dan tanpa batas
+// pemakaian (NULL). Kedua kolom itu Finance/ADMIN-only (doc 03) dan dijaga
+// trigger DB trg_item_barista_restricted_columns.
+export async function createItemBasic(input: ItemBasicInput): Promise<MasterMutation> {
+  const parsed = itemBasicInputSchema.safeParse(input)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Item tidak valid' }
+  const { error } = await supabase.from('items').insert({
+    code: parsed.data.code.toUpperCase(),
+    name: parsed.data.name,
+    category_id: parsed.data.categoryId,
+    base_unit_id: parsed.data.baseUnitId,
+    min_stock_alert: parsed.data.minStockAlert,
+  })
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan item.') }
+  return { success: true, error: null }
+}
+
+export async function updateItem(id: string, input: ItemInput): Promise<MasterMutation> {
+  const parsed = itemInputSchema.safeParse(input)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Item tidak valid' }
+  const { error } = await supabase.from('items').update({
+    code: parsed.data.code.toUpperCase(),
+    name: parsed.data.name,
+    category_id: parsed.data.categoryId,
+    base_unit_id: parsed.data.baseUnitId,
+    min_stock_alert: parsed.data.minStockAlert,
+    default_unit_cost: parsed.data.defaultUnitCost,
+    monthly_usage_limit: parsed.data.monthlyUsageLimit,
+  }).eq('id', id)
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan item.') }
+  return { success: true, error: null }
+}
+
+// Ubah item versi barista: hanya kolom non-keuangan. Harga acuan dan batas
+// pemakaian TIDAK dikirim sama sekali (nilai lama tetap), dan trigger DB
+// menolak bila ada yang mencoba mengubahnya lewat API langsung.
+export async function updateItemBasic(id: string, input: ItemBasicInput): Promise<MasterMutation> {
+  const parsed = itemBasicInputSchema.safeParse(input)
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Item tidak valid' }
+  const { error } = await supabase.from('items').update({
+    code: parsed.data.code.toUpperCase(),
+    name: parsed.data.name,
+    category_id: parsed.data.categoryId,
+    base_unit_id: parsed.data.baseUnitId,
+    min_stock_alert: parsed.data.minStockAlert,
+  }).eq('id', id)
   if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan item.') }
   return { success: true, error: null }
 }

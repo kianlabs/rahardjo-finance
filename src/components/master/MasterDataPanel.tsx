@@ -5,11 +5,19 @@ import {
   createCategory,
   createConversion,
   createItem,
+  createItemBasic,
   createUnit,
   createVendor,
   fetchMasterCatalog,
   setItemActive,
   setVendorActive,
+  updateCategory,
+  updateItem,
+  updateItemBasic,
+  updateUnit,
+  updateVendor,
+  type ItemBasicInput,
+  type ItemInput,
   type MasterCatalog,
 } from '../../lib/master/data'
 
@@ -23,12 +31,20 @@ function parseAmount(raw: string): number | null {
   return Number.isFinite(value) ? value : Number.NaN
 }
 
-export function MasterDataPanel({ canEdit = false }: { canEdit?: boolean }) {
+// Batas edit per section (doc 03 + keputusan Kyan 2026-11-18):
+// - Barista + Admin boleh edit Kategori, Satuan, Vendor, Item (betulkan salah
+//   ketik). RLS + trigger DB membatasi kolom keuangan untuk barista.
+// - Konversi satuan TETAP Admin-only (doc 03: Finance/ADMIN-controlled).
+// - Harga acuan + batas pemakaian item TETAP Admin-only (kolom keuangan).
+export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
   const [catalog, setCatalog] = useState<MasterCatalog | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  const canEditBasic = true
+  const canEditConversion = isAdmin
 
   async function reload() {
     setLoading(true)
@@ -70,13 +86,13 @@ export function MasterDataPanel({ canEdit = false }: { canEdit?: boolean }) {
     <div className="space-y-6">
       <Card
         title="Master data"
-        subtitle="Kategori, satuan, vendor, item, dan konversi diisi sendiri oleh admin. Data ini yang dipakai gudang dan penerimaan."
+        subtitle="Kategori, satuan, vendor, dan item bisa diedit untuk membetulkan salah ketik. Konversi satuan dan batas pemakaian hanya diubah Admin. Data ini yang dipakai gudang dan penerimaan."
       >
         {error && <p className="text-sm text-red-700 mb-3">{error}</p>}
         {notice && <p className="text-sm text-emerald-800 mb-3">{notice}</p>}
-        {!canEdit && (
+        {!isAdmin && (
           <p className="text-sm text-coffee-700">
-            Barista dapat melihat master data. Satuan, konversi, batas pemakaian, dan ambang peringatan hanya diubah Admin.
+            Barista dapat mengedit kategori, satuan, vendor, dan item. Konversi satuan, harga acuan, dan batas pemakaian hanya diubah Admin.
           </p>
         )}
         {loading && <p className="text-sm text-coffee-700">Memuat master data...</p>}
@@ -84,25 +100,42 @@ export function MasterDataPanel({ canEdit = false }: { canEdit?: boolean }) {
 
       {catalog && (
         <>
-          <CategoryForm busy={busy} canEdit={canEdit} categories={catalog.categories} onCreate={(input) => run(() => createCategory(input), 'Kategori tersimpan.')} />
-          <UnitForm busy={busy} canEdit={canEdit} units={catalog.units} onCreate={(input) => run(() => createUnit(input), 'Satuan tersimpan.')} />
+          <CategoryForm
+            busy={busy}
+            canEdit={canEditBasic}
+            categories={catalog.categories}
+            onCreate={(input) => run(() => createCategory(input), 'Kategori tersimpan.')}
+            onUpdate={(id, input) => run(() => updateCategory(id, input), 'Kategori diperbarui.')}
+          />
+          <UnitForm
+            busy={busy}
+            canEdit={canEditBasic}
+            units={catalog.units}
+            onCreate={(input) => run(() => createUnit(input), 'Satuan tersimpan.')}
+            onUpdate={(id, input) => run(() => updateUnit(id, input), 'Satuan diperbarui.')}
+          />
           <VendorForm
             busy={busy}
-            canEdit={canEdit}
+            canEdit={canEditBasic}
             vendors={catalog.vendors}
             onCreate={(input) => run(() => createVendor(input), 'Vendor tersimpan.')}
+            onUpdate={(id, input) => run(() => updateVendor(id, input), 'Vendor diperbarui.')}
             onToggle={(id, isActive) => run(() => setVendorActive(id, isActive), 'Status vendor diperbarui.')}
           />
           <ItemForm
             busy={busy}
-            canEdit={canEdit}
+            canEdit={canEditBasic}
+            isAdmin={isAdmin}
             catalog={catalog}
             onCreate={(input) => run(() => createItem(input), 'Item tersimpan.')}
+            onCreateBasic={(input) => run(() => createItemBasic(input), 'Item tersimpan.')}
+            onUpdate={(id, input) => run(() => updateItem(id, input), 'Item diperbarui.')}
+            onUpdateBasic={(id, input) => run(() => updateItemBasic(id, input), 'Item diperbarui.')}
             onToggle={(id, isActive) => run(() => setItemActive(id, isActive), 'Status item diperbarui.')}
           />
           <ConversionForm
             busy={busy}
-            canEdit={canEdit}
+            canEdit={canEditConversion}
             catalog={catalog}
             onCreate={(input) => run(() => createConversion(input), 'Konversi tersimpan.')}
           />
@@ -117,32 +150,79 @@ function CategoryForm({
   busy,
   canEdit,
   onCreate,
+  onUpdate,
 }: {
   categories: MasterCatalog['categories']
   busy: boolean
   canEdit: boolean
   onCreate: (input: { name: string; description: string }) => void
+  onUpdate: (id: string, input: { name: string; description: string }) => void
 }) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
+
+  const editingRow = categories.find((row) => row.id === editingId) ?? null
+
+  function reset() {
+    setName('')
+    setDescription('')
+    setEditingId(null)
+  }
+
+  function startEdit(row: MasterCatalog['categories'][number]) {
+    setEditingId(row.id)
+    setName(row.name)
+    setDescription(row.description ?? '')
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    onCreate({ name, description })
-    setName('')
-    setDescription('')
+    if (editingId) {
+      onUpdate(editingId, { name, description })
+    } else {
+      onCreate({ name, description })
+    }
+    reset()
   }
 
   return (
     <Card title="Kategori" subtitle="Kelompok bahan, misalnya biji, susu, atau kemasan.">
       {canEdit && (
-      <form onSubmit={submit} className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
-        <Field label="Nama" value={name} onChange={setName} />
-        <Field label="Keterangan" value={description} onChange={setDescription} />
-        <SaveButton busy={busy} />
-      </form>
+      <>
+        {editingRow && (
+          <p className="text-sm text-coffee-700 mb-3">
+            Mengubah: {editingRow.name}{' '}
+            <button type="button" onClick={reset} className="text-xs font-medium text-coffee-800 underline">
+              Batal
+            </button>
+          </p>
+        )}
+        <form onSubmit={submit} className="grid gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
+          <Field label="Nama" value={name} onChange={setName} />
+          <Field label="Keterangan" value={description} onChange={setDescription} />
+          <SaveButton busy={busy} label={editingId ? 'Simpan perubahan' : 'Simpan'} />
+        </form>
+      </>
       )}
-      <NameList empty="Belum ada kategori." rows={categories.map((row) => row.name)} />
+      <ul className="mt-4 space-y-1">
+        {categories.length === 0 && <li className="text-sm text-coffee-600">Belum ada kategori.</li>}
+        {categories.map((row) => (
+          <li key={row.id} className="flex items-center justify-between gap-3 text-sm">
+            <span className="text-coffee-900">{row.name}</span>
+            {canEdit && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => startEdit(row)}
+                className="text-xs font-medium text-coffee-800 disabled:opacity-50"
+              >
+                Ubah
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }
@@ -152,32 +232,79 @@ function UnitForm({
   busy,
   canEdit,
   onCreate,
+  onUpdate,
 }: {
   units: MasterCatalog['units']
   busy: boolean
   canEdit: boolean
   onCreate: (input: { name: string; symbol: string }) => void
+  onUpdate: (id: string, input: { name: string; symbol: string }) => void
 }) {
   const [name, setName] = useState('')
   const [symbol, setSymbol] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
+
+  const editingRow = units.find((row) => row.id === editingId) ?? null
+
+  function reset() {
+    setName('')
+    setSymbol('')
+    setEditingId(null)
+  }
+
+  function startEdit(row: MasterCatalog['units'][number]) {
+    setEditingId(row.id)
+    setName(row.name)
+    setSymbol(row.symbol)
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    onCreate({ name, symbol })
-    setName('')
-    setSymbol('')
+    if (editingId) {
+      onUpdate(editingId, { name, symbol })
+    } else {
+      onCreate({ name, symbol })
+    }
+    reset()
   }
 
   return (
     <Card title="Satuan" subtitle="Satuan dasar dan satuan pembelian. Enam satuan awal sudah ada dan bisa ditambah.">
       {canEdit && (
-      <form onSubmit={submit} className="grid gap-3 md:grid-cols-[1fr_160px_auto] md:items-end">
-        <Field label="Nama" value={name} onChange={setName} />
-        <Field label="Simbol" value={symbol} onChange={setSymbol} />
-        <SaveButton busy={busy} />
-      </form>
+      <>
+        {editingRow && (
+          <p className="text-sm text-coffee-700 mb-3">
+            Mengubah: {editingRow.name} ({editingRow.symbol}){' '}
+            <button type="button" onClick={reset} className="text-xs font-medium text-coffee-800 underline">
+              Batal
+            </button>
+          </p>
+        )}
+        <form onSubmit={submit} className="grid gap-3 md:grid-cols-[1fr_160px_auto] md:items-end">
+          <Field label="Nama" value={name} onChange={setName} />
+          <Field label="Simbol" value={symbol} onChange={setSymbol} />
+          <SaveButton busy={busy} label={editingId ? 'Simpan perubahan' : 'Simpan'} />
+        </form>
+      </>
       )}
-      <NameList empty="Belum ada satuan." rows={units.map((row) => `${row.name} (${row.symbol})`)} />
+      <ul className="mt-4 space-y-1">
+        {units.length === 0 && <li className="text-sm text-coffee-600">Belum ada satuan.</li>}
+        {units.map((row) => (
+          <li key={row.id} className="flex items-center justify-between gap-3 text-sm">
+            <span className="text-coffee-900">{row.name} ({row.symbol})</span>
+            {canEdit && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => startEdit(row)}
+                className="text-xs font-medium text-coffee-800 disabled:opacity-50"
+              >
+                Ubah
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }
@@ -187,40 +314,72 @@ function VendorForm({
   busy,
   canEdit,
   onCreate,
+  onUpdate,
   onToggle,
 }: {
   vendors: MasterCatalog['vendors']
   busy: boolean
   canEdit: boolean
   onCreate: (input: { name: string; contactPerson: string; phone: string; address: string }) => void
+  onUpdate: (id: string, input: { name: string; contactPerson: string; phone: string; address: string }) => void
   onToggle: (id: string, isActive: boolean) => void
 }) {
   const [name, setName] = useState('')
   const [contactPerson, setContactPerson] = useState('')
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
 
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    onCreate({ name, contactPerson, phone, address })
+  const editingRow = vendors.find((row) => row.id === editingId) ?? null
+
+  function reset() {
     setName('')
     setContactPerson('')
     setPhone('')
     setAddress('')
+    setEditingId(null)
+  }
+
+  function startEdit(row: MasterCatalog['vendors'][number]) {
+    setEditingId(row.id)
+    setName(row.name)
+    setContactPerson(row.contactPerson ?? '')
+    setPhone(row.phone ?? '')
+    setAddress(row.address ?? '')
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (editingId) {
+      onUpdate(editingId, { name, contactPerson, phone, address })
+    } else {
+      onCreate({ name, contactPerson, phone, address })
+    }
+    reset()
   }
 
   return (
     <Card title="Vendor" subtitle="Supplier yang muncul di penerimaan barang.">
       {canEdit && (
-      <form onSubmit={submit} className="grid gap-3 md:grid-cols-2">
-        <Field label="Nama" value={name} onChange={setName} />
-        <Field label="Kontak" value={contactPerson} onChange={setContactPerson} />
-        <Field label="Telepon" value={phone} onChange={setPhone} />
-        <Field label="Alamat" value={address} onChange={setAddress} />
-        <div className="md:col-span-2">
-          <SaveButton busy={busy} />
-        </div>
-      </form>
+      <>
+        {editingRow && (
+          <p className="text-sm text-coffee-700 mb-3">
+            Mengubah: {editingRow.name}{' '}
+            <button type="button" onClick={reset} className="text-xs font-medium text-coffee-800 underline">
+              Batal
+            </button>
+          </p>
+        )}
+        <form onSubmit={submit} className="grid gap-3 md:grid-cols-2">
+          <Field label="Nama" value={name} onChange={setName} />
+          <Field label="Kontak" value={contactPerson} onChange={setContactPerson} />
+          <Field label="Telepon" value={phone} onChange={setPhone} />
+          <Field label="Alamat" value={address} onChange={setAddress} />
+          <div className="md:col-span-2">
+            <SaveButton busy={busy} label={editingId ? 'Simpan perubahan' : 'Simpan'} />
+          </div>
+        </form>
+      </>
       )}
       <ul className="mt-4 space-y-2">
         {vendors.length === 0 && <li className="text-sm text-coffee-600">Belum ada vendor.</li>}
@@ -231,14 +390,24 @@ function VendorForm({
               {!vendor.isActive && ' · nonaktif'}
             </span>
             {canEdit && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onToggle(vendor.id, !vendor.isActive)}
-              className="text-xs font-medium text-coffee-800 disabled:opacity-50"
-            >
-              {vendor.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-            </button>
+            <span className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => startEdit(vendor)}
+                className="text-xs font-medium text-coffee-800 disabled:opacity-50"
+              >
+                Ubah
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onToggle(vendor.id, !vendor.isActive)}
+                className="text-xs font-medium text-coffee-800 disabled:opacity-50"
+              >
+                {vendor.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+              </button>
+            </span>
             )}
           </li>
         ))}
@@ -251,21 +420,21 @@ function ItemForm({
   catalog,
   busy,
   canEdit,
+  isAdmin,
   onCreate,
+  onCreateBasic,
+  onUpdate,
+  onUpdateBasic,
   onToggle,
 }: {
   catalog: MasterCatalog
   busy: boolean
   canEdit: boolean
-  onCreate: (input: {
-    code: string
-    name: string
-    categoryId: string
-    baseUnitId: string
-    minStockAlert: number
-    defaultUnitCost: number
-    monthlyUsageLimit: number | null
-  }) => void
+  isAdmin: boolean
+  onCreate: (input: ItemInput) => void
+  onCreateBasic: (input: ItemBasicInput) => void
+  onUpdate: (id: string, input: ItemInput) => void
+  onUpdateBasic: (id: string, input: ItemBasicInput) => void
   onToggle: (id: string, isActive: boolean) => void
 }) {
   const [code, setCode] = useState('')
@@ -276,58 +445,126 @@ function ItemForm({
   const [cost, setCost] = useState('0')
   const [limit, setLimit] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
+
+  const editingRow = catalog.items.find((row) => row.id === editingId) ?? null
+
+  function reset() {
+    setCode('')
+    setName('')
+    setCategoryId('')
+    setBaseUnitId('')
+    setMinStock('0')
+    setCost('0')
+    setLimit('')
+    setFormError(null)
+    setEditingId(null)
+  }
+
+  function startEdit(row: MasterCatalog['items'][number]) {
+    setEditingId(row.id)
+    setCode(row.code)
+    setName(row.name)
+    setCategoryId(row.categoryId)
+    setBaseUnitId(row.baseUnitId)
+    setMinStock(String(row.minStockAlert))
+    setCost(String(row.defaultUnitCost))
+    setLimit(row.monthlyUsageLimit == null ? '' : String(row.monthlyUsageLimit))
+    setFormError(null)
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault()
     const minStockAlert = parseAmount(minStock)
-    const defaultUnitCost = parseAmount(cost)
-    const monthlyUsageLimit = limit.trim() ? parseAmount(limit) : null
-    if (
-      minStockAlert == null ||
-      defaultUnitCost == null ||
-      Number.isNaN(minStockAlert) ||
-      Number.isNaN(defaultUnitCost) ||
-      Number.isNaN(monthlyUsageLimit)
-    ) {
-      setFormError('Stok minimum, harga acuan, dan batas pemakaian harus berupa angka.')
+    if (minStockAlert == null || Number.isNaN(minStockAlert)) {
+      setFormError('Stok minimum harus berupa angka.')
       return
     }
-    setFormError(null)
-    onCreate({
+    const basic = {
       code,
       name,
       categoryId,
       baseUnitId,
       minStockAlert,
-      defaultUnitCost,
-      monthlyUsageLimit,
-    })
+    }
+    if (!isAdmin) {
+      setFormError(null)
+      if (editingId) {
+        onUpdateBasic(editingId, basic)
+      } else {
+        onCreateBasic(basic)
+      }
+      reset()
+      return
+    }
+    const defaultUnitCost = parseAmount(cost)
+    const monthlyUsageLimit = limit.trim() ? parseAmount(limit) : null
+    if (
+      defaultUnitCost == null ||
+      Number.isNaN(defaultUnitCost) ||
+      Number.isNaN(monthlyUsageLimit)
+    ) {
+      setFormError('Harga acuan dan batas pemakaian harus berupa angka.')
+      return
+    }
+    setFormError(null)
+    const full = { ...basic, defaultUnitCost, monthlyUsageLimit }
+    if (editingId) {
+      onUpdate(editingId, full)
+    } else {
+      onCreate(full)
+    }
+    reset()
   }
 
   return (
-    <Card title="Item" subtitle="Butuh kategori dan satuan dasar. Batas pemakaian bulanan boleh dikosongkan.">
+    <Card
+      title="Item"
+      subtitle={
+        isAdmin
+          ? 'Butuh kategori dan satuan dasar. Batas pemakaian bulanan boleh dikosongkan.'
+          : 'Butuh kategori dan satuan dasar. Harga acuan dan batas pemakaian hanya diubah Admin.'
+      }
+    >
       {canEdit && (
-      <form onSubmit={submit} className="grid gap-3 md:grid-cols-2">
-        {formError && <p className="md:col-span-2 text-sm text-red-700">{formError}</p>}
-        <Field label="Kode" value={code} onChange={setCode} />
-        <Field label="Nama" value={name} onChange={setName} />
-        <Select label="Kategori" value={categoryId} onChange={setCategoryId} placeholder="Pilih kategori">
-          {catalog.categories.map((row) => (
-            <option key={row.id} value={row.id}>{row.name}</option>
-          ))}
-        </Select>
-        <Select label="Satuan dasar" value={baseUnitId} onChange={setBaseUnitId} placeholder="Pilih satuan">
-          {catalog.units.map((row) => (
-            <option key={row.id} value={row.id}>{row.symbol} · {row.name}</option>
-          ))}
-        </Select>
-        <Field label="Stok minimum" value={minStock} onChange={setMinStock} />
-        <Field label="Harga acuan" value={cost} onChange={setCost} />
-        <Field label="Batas pemakaian / bulan" value={limit} onChange={setLimit} />
-        <div className="flex items-end">
-          <SaveButton busy={busy || catalog.categories.length === 0 || catalog.units.length === 0} />
-        </div>
-      </form>
+      <>
+        {editingRow && (
+          <p className="text-sm text-coffee-700 mb-3">
+            Mengubah: {editingRow.code} · {editingRow.name}{' '}
+            <button type="button" onClick={reset} className="text-xs font-medium text-coffee-800 underline">
+              Batal
+            </button>
+          </p>
+        )}
+        <form onSubmit={submit} className="grid gap-3 md:grid-cols-2">
+          {formError && <p className="md:col-span-2 text-sm text-red-700">{formError}</p>}
+          <Field label="Kode" value={code} onChange={setCode} />
+          <Field label="Nama" value={name} onChange={setName} />
+          <Select label="Kategori" value={categoryId} onChange={setCategoryId} placeholder="Pilih kategori">
+            {catalog.categories.map((row) => (
+              <option key={row.id} value={row.id}>{row.name}</option>
+            ))}
+          </Select>
+          <Select label="Satuan dasar" value={baseUnitId} onChange={setBaseUnitId} placeholder="Pilih satuan">
+            {catalog.units.map((row) => (
+              <option key={row.id} value={row.id}>{row.symbol} · {row.name}</option>
+            ))}
+          </Select>
+          <Field label="Stok minimum" value={minStock} onChange={setMinStock} />
+          {isAdmin && (
+            <>
+              <Field label="Harga acuan" value={cost} onChange={setCost} />
+              <Field label="Batas pemakaian / bulan" value={limit} onChange={setLimit} />
+            </>
+          )}
+          <div className="flex items-end">
+            <SaveButton
+              busy={busy || catalog.categories.length === 0 || catalog.units.length === 0}
+              label={editingId ? 'Simpan perubahan' : 'Simpan'}
+            />
+          </div>
+        </form>
+      </>
       )}
       <ul className="mt-4 space-y-2">
         {catalog.items.length === 0 && <li className="text-sm text-coffee-600">Belum ada item.</li>}
@@ -338,14 +575,24 @@ function ItemForm({
               {!item.isActive && ' · nonaktif'}
             </span>
             {canEdit && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onToggle(item.id, !item.isActive)}
-              className="text-xs font-medium text-coffee-800 disabled:opacity-50"
-            >
-              {item.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-            </button>
+            <span className="flex items-center gap-3">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => startEdit(item)}
+                className="text-xs font-medium text-coffee-800 disabled:opacity-50"
+              >
+                Ubah
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onToggle(item.id, !item.isActive)}
+                className="text-xs font-medium text-coffee-800 disabled:opacity-50"
+              >
+                {item.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+              </button>
+            </span>
             )}
           </li>
         ))}
@@ -379,6 +626,11 @@ function ConversionForm({
 
   return (
     <Card title="Konversi satuan" subtitle="Berapa satuan dasar yang didapat dari satu satuan pembelian. Contoh: 1 kg = 1000 gr.">
+      {!canEdit && (
+        <p className="text-sm text-coffee-700">
+          Konversi satuan hanya diubah Admin (Finance). Barista tidak bisa mengubahnya.
+        </p>
+      )}
       {canEdit && (
       <form onSubmit={submit} className="grid gap-3 md:grid-cols-3 md:items-end">
         <Select label="Item" value={itemId} onChange={setItemId} placeholder="Pilih item">
@@ -438,14 +690,14 @@ function Select({
   )
 }
 
-function SaveButton({ busy }: { busy: boolean }) {
+function SaveButton({ busy, label = 'Simpan' }: { busy: boolean; label?: string }) {
   return (
     <button
       type="submit"
       disabled={busy}
       className="px-4 py-2 rounded-lg bg-coffee-800 text-white text-sm font-medium disabled:opacity-50"
     >
-      Simpan
+      {label}
     </button>
   )
 }

@@ -328,7 +328,9 @@ BEGIN
     END IF;
     RAISE NOTICE 'UJI 5B LULUS: anon dilarang INSERT ke master categories oleh RLS.';
 
-    -- 5C: Barista dilarang INSERT ke categories (Hanya ADMIN yang boleh)
+    -- 5C: Barista BOLEH INSERT ke categories (keputusan Kyan 2026-11-18,
+    -- migrasi 20261118000002: barista boleh edit master data dasar untuk
+    -- membetulkan salah ketik; konversi + kolom keuangan tetap ADMIN-only).
     v_op_succeeded := false; v_error_caught := false;
     SET ROLE authenticated;
     PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
@@ -339,10 +341,11 @@ BEGIN
         v_error_caught := true; v_error_msg := SQLERRM; v_error_code := SQLSTATE;
     END;
     RESET ROLE;
-    IF v_op_succeeded OR NOT v_error_caught THEN
-        RAISE EXCEPTION 'UJI 5C GAGAL: Barista berhasil insert ke master categories!';
+    IF NOT v_op_succeeded OR v_error_caught THEN
+        RAISE EXCEPTION 'UJI 5C GAGAL: Barista ditolak insert ke categories (%: %)!', v_error_code, v_error_msg;
     END IF;
-    RAISE NOTICE 'UJI 5C LULUS: Barista dilarang INSERT ke master categories oleh RLS.';
+    DELETE FROM public.categories WHERE name = 'Barista Category';
+    RAISE NOTICE 'UJI 5C LULUS: Barista boleh INSERT ke master categories oleh RLS.';
 
     -- 5D: Barista dilarang direct INSERT ke inventory_movements (Wajib via RPC)
     v_op_succeeded := false; v_error_caught := false;
