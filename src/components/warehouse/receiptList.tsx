@@ -1,12 +1,15 @@
-import type { ReceiptSummary } from '../../lib/data/receipts'
+import { Loader2, PackageOpen } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/states'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import type { ReceiptSummary } from '@/lib/data/receipts'
+import { formatDate } from './receiptFormat'
 
 interface ReceiptListProps {
   receipts: ReceiptSummary[]
   postingId: string | null
-  confirmId: string | null
   onAskPost: (receiptId: string) => void
-  onCancelPost: () => void
-  onConfirmPost: (receiptId: string) => void
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -15,102 +18,58 @@ const STATUS_LABEL: Record<string, string> = {
   VOID: 'Dibatalkan',
 }
 
-function formatDate(isoDate: string): string {
-  const [year, month, day] = isoDate.split('-')
-  if (!year || !month || !day) return isoDate
-  return `${day}/${month}/${year}`
+function ReceiptStatusBadge({ status }: { status: string }) {
+  const label = STATUS_LABEL[status] || status
+  if (status === 'POSTED') return <Badge variant="good">{label}</Badge>
+  if (status === 'VOID') return <Badge variant="bad">{label}</Badge>
+  return <Badge variant="neutral">{label}</Badge>
 }
 
-function statusClass(status: string): string {
-  if (status === 'POSTED') return 'bg-emerald-50 text-emerald-800 border-emerald-200'
-  if (status === 'VOID') return 'bg-red-50 text-red-700 border-red-200'
-  return 'bg-white text-coffee-800 border-neutral-200'
-}
-
-export function ReceiptList({
-  receipts,
-  postingId,
-  confirmId,
-  onAskPost,
-  onCancelPost,
-  onConfirmPost,
-}: ReceiptListProps) {
+export function ReceiptList({ receipts, postingId, onAskPost }: ReceiptListProps) {
   if (receipts.length === 0) {
-    return (
-      <p className="text-xs text-coffee-600 px-1">Belum ada penerimaan barang.</p>
-    )
+    return <EmptyState icon={<PackageOpen />} title="Belum ada penerimaan barang." />
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-2xs">
-      <table className="w-full text-xs text-left">
-        <thead className="bg-white text-coffee-600">
-          <tr>
-            <th className="px-3 py-2 font-semibold">Nomor</th>
-            <th className="px-3 py-2 font-semibold">Tanggal</th>
-            <th className="px-3 py-2 font-semibold">Vendor</th>
-            <th className="px-3 py-2 font-semibold">Rincian</th>
-            <th className="px-3 py-2 font-semibold">Status</th>
-            <th className="px-3 py-2 font-semibold text-right">Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
-          {receipts.map((receipt) => {
-            const isPosting = postingId === receipt.id
-            const isConfirming = confirmId === receipt.id
-            return (
-              <tr key={receipt.id} className="border-t border-neutral-200">
-                <td className="px-3 py-2 font-medium text-coffee-950">
-                  <div>{receipt.receiptNumber}</div>
-                  {receipt.invoiceNumber && (
-                    <div className="text-[10px] text-coffee-500">Faktur {receipt.invoiceNumber}</div>
-                  )}
-                </td>
-                <td className="px-3 py-2 text-coffee-800">{formatDate(receipt.receivedDate)}</td>
-                <td className="px-3 py-2 text-coffee-800">{receipt.vendorName}</td>
-                <td className="px-3 py-2 text-coffee-800">{receipt.lineCount} item</td>
-                <td className="px-3 py-2">
-                  <span className={`inline-flex px-2 py-0.5 rounded-full border font-semibold ${statusClass(receipt.status)}`}>
-                    {STATUS_LABEL[receipt.status] || receipt.status}
-                  </span>
-                </td>
-                <td className="px-3 py-2 text-right">
-                  {receipt.status === 'DRAFT' && !isConfirming && (
-                    <button
-                      type="button"
-                      onClick={() => onAskPost(receipt.id)}
-                      disabled={postingId !== null}
-                      className="px-2.5 py-1 rounded-lg bg-coffee-950 text-cream-50 font-semibold disabled:opacity-50 cursor-pointer"
-                    >
-                      Posting
-                    </button>
-                  )}
-                  {receipt.status === 'DRAFT' && isConfirming && (
-                    <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onConfirmPost(receipt.id)}
-                        disabled={isPosting}
-                        className="px-2.5 py-1 rounded-lg bg-coffee-950 text-cream-50 font-semibold disabled:opacity-50 cursor-pointer"
-                      >
-                        {isPosting ? 'Memposting...' : 'Ya, posting'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={onCancelPost}
-                        disabled={isPosting}
-                        className="px-2.5 py-1 rounded-lg border border-neutral-200 text-coffee-700 font-semibold cursor-pointer"
-                      >
-                        Batal
-                      </button>
-                    </div>
-                  )}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+    <div className="rounded-lg border">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nomor</TableHead>
+            <TableHead>Tanggal</TableHead>
+            <TableHead>Vendor</TableHead>
+            <TableHead>Rincian</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="text-right">Aksi</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {receipts.map((receipt) => (
+            <TableRow key={receipt.id}>
+              <TableCell>
+                <div className="font-medium">{receipt.receiptNumber}</div>
+                {receipt.invoiceNumber && (
+                  <div className="text-xs text-muted-foreground">Faktur {receipt.invoiceNumber}</div>
+                )}
+              </TableCell>
+              <TableCell className="num">{formatDate(receipt.receivedDate)}</TableCell>
+              <TableCell>{receipt.vendorName}</TableCell>
+              <TableCell className="num">{receipt.lineCount} item</TableCell>
+              <TableCell>
+                <ReceiptStatusBadge status={receipt.status} />
+              </TableCell>
+              <TableCell className="text-right">
+                {receipt.status === 'DRAFT' && (
+                  <Button size="sm" onClick={() => onAskPost(receipt.id)} disabled={postingId !== null}>
+                    {postingId === receipt.id && <Loader2 className="animate-spin" />}
+                    Posting
+                  </Button>
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   )
 }

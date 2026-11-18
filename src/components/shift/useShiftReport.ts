@@ -9,7 +9,7 @@ import {
   fetchShifts,
   saveShiftReportDraft,
   submitShiftReport,
-} from '../../lib/data/shiftReports'
+} from '@/lib/data/shiftReports'
 import {
   buildInitialLines,
   calcClosing,
@@ -19,7 +19,7 @@ import {
   type ShiftLineInput,
   type ShiftReportRow,
   type ShiftRow,
-} from '../../lib/shift/calc'
+} from '@/lib/shift/calc'
 
 export function useShiftReport(userId: string) {
   const [selectedDate, setSelectedDate] = useState<string>(getTodayLocalDateString())

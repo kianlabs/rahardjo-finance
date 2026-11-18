@@ -1,28 +1,37 @@
-import { Coins } from 'lucide-react';
-import { Card } from '../common/Card';
-import { DailyRevenueContent } from './DailyRevenueContent';
-import { formatRupiah, type DailyRevenueSummary } from '../../lib/daily/revenue';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { formatRupiah, type DailyRevenueSummary } from '@/lib/daily/revenue'
+import { DailyRevenueContent } from './DailyRevenueContent'
+
 interface DailyRevenueCardProps {
-  showRevenue: boolean;
-  revenue: DailyRevenueSummary | null;
+  showRevenue: boolean
+  revenue: DailyRevenueSummary | null
 }
+
+/** Admin-only. Renders nothing for other roles so Rupiah never reaches non-admin screens. */
 export function DailyRevenueCard({ showRevenue, revenue }: DailyRevenueCardProps) {
+  if (!showRevenue) return null
+
   return (
-    <Card
-      title={
-        showRevenue && revenue
-          ? `Omzet hari ini ${formatRupiah(revenue.totalFinal)}`
-          : 'Omzet Harian'
-      }
-      subtitle="Omzet per shift yang diinput Admin. Total hanya menjumlahkan shift final."
-    >
-      {!showRevenue && (
-        <div className="p-4 bg-white border border-neutral-200 rounded-lg flex items-center gap-3">
-          <Coins className="w-5 h-5 text-coffee-600 shrink-0" />
-          <p className="text-xs sm:text-sm text-coffee-800">Omzet hanya dapat dilihat Admin</p>
-        </div>
-      )}
-      {showRevenue && revenue && <DailyRevenueContent revenue={revenue} />}
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          {revenue ? (
+            <>
+              Omzet hari ini <span className="num">{formatRupiah(revenue.totalFinal)}</span>
+            </>
+          ) : (
+            'Omzet harian'
+          )}
+        </CardTitle>
+        <CardDescription>Omzet per shift yang diinput Admin. Total hanya menjumlahkan shift final.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {revenue ? (
+          <DailyRevenueContent revenue={revenue} />
+        ) : (
+          <p className="text-sm text-muted-foreground">Data omzet belum tersedia untuk tanggal ini.</p>
+        )}
+      </CardContent>
     </Card>
-  );
+  )
 }

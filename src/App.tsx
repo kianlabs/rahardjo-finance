@@ -1,33 +1,33 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { Toaster } from 'sonner'
 
-import { AppLayout } from './components/layout/AppLayout'
-import { AppLoading } from './components/common/AppLoading'
-import { Card } from './components/common/Card'
-import { OfflineNotice } from './components/ui/states'
-import { canAccess, defaultPageFor } from './lib/auth/access'
-import { useAuth } from './lib/auth/useAuth'
-import type { UserProfile } from './lib/auth/types'
-import { MasterDataPanel } from './components/master/MasterDataPanel'
-import { BudgetPage } from './pages/BudgetPage'
-import { DailyReportPage } from './pages/DailyReportPage'
-import { DashboardPage } from './pages/DashboardPage'
-import { ExpensePage } from './pages/ExpensePage'
-import { FinancePage } from './pages/FinancePage'
-import { LoginPage } from './pages/LoginPage'
-import { MonthlyPage } from './pages/MonthlyPage'
-import { PurchasePage } from './pages/PurchasePage'
-import { ReportsPage } from './pages/ReportsPage'
-import { SettingsPage } from './pages/SettingsPage'
-import { ShiftPage } from './pages/ShiftPage'
-import { WarehousePage } from './pages/WarehousePage'
-import { PAGES, type PageId } from './types/navigation'
+import { PAGE_PATHS, pageIdFromPath } from '@/app/navigation'
+import { AppLoading } from '@/components/common/AppLoading'
+import { AppLayout } from '@/components/layout/AppLayout'
+import { Skeleton } from '@/components/ui/skeleton'
+import { OfflineNotice } from '@/components/ui/states'
+import { canAccess, defaultPageFor } from '@/lib/auth/access'
+import type { UserProfile } from '@/lib/auth/types'
+import { useAuth } from '@/lib/auth/useAuth'
+import { LoginPage } from '@/pages/LoginPage'
+import { PAGES, type PageId } from '@/types/navigation'
 
-function renderPageContent(
-  page: PageId,
-  onNavigate: (page: PageId) => void,
-  isAdmin: boolean,
-) {
+const MasterDataPanel = lazy(() => import('@/components/master/MasterDataPanel').then((m) => ({ default: m.MasterDataPanel })))
+const BudgetPage = lazy(() => import('@/pages/BudgetPage').then((m) => ({ default: m.BudgetPage })))
+const DailyReportPage = lazy(() => import('@/pages/DailyReportPage').then((m) => ({ default: m.DailyReportPage })))
+const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
+const ExpensePage = lazy(() => import('@/pages/ExpensePage').then((m) => ({ default: m.ExpensePage })))
+const FinancePage = lazy(() => import('@/pages/FinancePage').then((m) => ({ default: m.FinancePage })))
+const MonthlyPage = lazy(() => import('@/pages/MonthlyPage').then((m) => ({ default: m.MonthlyPage })))
+const PurchasePage = lazy(() => import('@/pages/PurchasePage').then((m) => ({ default: m.PurchasePage })))
+const ReportsPage = lazy(() => import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })))
+const SettingsPage = lazy(() => import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
+const ShiftPage = lazy(() => import('@/pages/ShiftPage').then((m) => ({ default: m.ShiftPage })))
+const WarehousePage = lazy(() => import('@/pages/WarehousePage').then((m) => ({ default: m.WarehousePage })))
+
+function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: boolean): ReactNode {
   switch (page) {
     case 'dashboard':
       return <DashboardPage onNavigate={onNavigate} showFinance={isAdmin} />
@@ -55,60 +55,70 @@ function renderPageContent(
       return <ReportsPage />
     case 'settings':
       return <SettingsPage />
-    default:
-      return (
-        <Card title="Modul Dalam Pengembangan">
-          <p className="text-sm text-coffee-700">
-            Modul ini akan dikembangkan pada fase berikutnya sesuai roadmap Notion.
-          </p>
-        </Card>
-      )
   }
 }
 
 function MainLayout({ profile }: { profile: UserProfile }) {
+  const navigate = useNavigate()
+  const location = useLocation()
   const defaultPage = defaultPageFor(profile.role)
-  const [activePage, setActivePage] = useState<PageId>(defaultPage)
+  const requestedPage = pageIdFromPath(location.pathname)
 
-  const effectivePage = canAccess(profile.role, activePage)
-    ? activePage
-    : defaultPage
+  // Navigation visibility is UX only; RLS enforces the real boundary.
+  if (!requestedPage || !canAccess(profile.role, requestedPage)) {
+    return <Navigate to={PAGE_PATHS[defaultPage]} replace />
+  }
 
-  const currentMeta = PAGES[effectivePage] || PAGES[defaultPage]
+  const meta = PAGES[requestedPage]
+  const subtitle =
+    requestedPage === 'dashboard' && profile.role !== 'ADMIN'
+      ? 'Ringkasan operasional shift dan stok hari ini'
+      : meta.subtitle
 
   function handleNavigate(page: PageId) {
-    if (canAccess(profile.role, page)) {
-      setActivePage(page)
-      return
-    }
-    setActivePage(defaultPage)
+    const target = canAccess(profile.role, page) ? page : defaultPage
+    navigate(PAGE_PATHS[target])
   }
 
   return (
     <AppLayout
-      activePage={effectivePage}
-      onNavigate={handleNavigate}
-      title={currentMeta.title}
-      subtitle={currentMeta.subtitle}
+      role={profile.role}
+      activePage={requestedPage}
+      title={meta.title}
+      subtitle={subtitle}
     >
-      {renderPageContent(effectivePage, handleNavigate, profile.role === 'ADMIN')}
+      <Suspense fallback={<Skeleton className="h-96 rounded-xl" aria-label="Memuat halaman" />}>
+        {renderPage(requestedPage, handleNavigate, profile.role === 'ADMIN')}
+      </Suspense>
     </AppLayout>
   )
 }
 
+function useClearCacheOnSignOut(signedIn: boolean) {
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    if (!signedIn) queryClient.clear()
+  }, [signedIn, queryClient])
+}
+
+
 function App() {
   const { status, profile } = useAuth()
+  const signedIn = status !== 'loading' && status !== 'signedOut' && Boolean(profile)
+  useClearCacheOnSignOut(signedIn || status === 'loading')
 
   return (
     <>
-      <Toaster richColors position="top-right" />
+      <Toaster richColors closeButton position="top-right" />
       <OfflineNotice />
       {status === 'loading' ? (
         <AppLoading />
-      ) : status === 'signedOut' || !profile ? (
+      ) : !signedIn || !profile ? (
         <LoginPage />
       ) : (
-        <MainLayout profile={profile} />
+        <Routes>
+          <Route path="*" element={<MainLayout profile={profile} />} />
+        </Routes>
       )}
     </>
   )

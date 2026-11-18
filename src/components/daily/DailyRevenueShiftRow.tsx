@@ -1,21 +1,22 @@
-import { formatRupiah, type ShiftRevenueSummary } from '../../lib/daily/revenue';
+import { Badge } from '@/components/ui/badge'
+import { formatRupiah, type ShiftRevenueSummary } from '@/lib/daily/revenue'
+
 interface DailyRevenueShiftRowProps {
-  shift: ShiftRevenueSummary;
+  shift: ShiftRevenueSummary
 }
+
 export function DailyRevenueShiftRow({ shift }: DailyRevenueShiftRowProps) {
   return (
-    <li className="flex items-center justify-between gap-3 py-2.5 text-xs">
-      <div className="space-y-0.5">
-        <div className="font-medium text-coffee-950">{shift.shiftName}</div>
-        {shift.isDraft && <div className="text-[10px] font-semibold text-amber-800">belum final</div>}
+    <li className="flex items-center justify-between gap-3 py-2.5">
+      <div className="flex items-center gap-2">
+        <span>{shift.shiftName}</span>
+        {shift.isDraft && <Badge variant="warn">Belum final</Badge>}
       </div>
-      <div className="font-mono text-coffee-950 text-right">
-        {shift.amount === null ? (
-          <span className="font-sans text-coffee-600">Belum diisi</span>
-        ) : (
-          formatRupiah(shift.amount)
-        )}
-      </div>
+      {shift.amount === null ? (
+        <span className="text-muted-foreground">Belum diisi</span>
+      ) : (
+        <span className="num">{formatRupiah(shift.amount)}</span>
+      )}
     </li>
-  );
+  )
 }

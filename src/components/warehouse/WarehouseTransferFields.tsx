@@ -1,5 +1,10 @@
 import { AlertCircle } from 'lucide-react'
-import type { GroupedStockItem } from '../../types/warehouse'
+
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { cn } from '@/lib/utils'
+import type { GroupedStockItem } from '@/types/warehouse'
 
 interface WarehouseTransferFieldsProps {
   items: GroupedStockItem[]
@@ -10,6 +15,25 @@ interface WarehouseTransferFieldsProps {
   notes: string
   onNotesChange: (val: string) => void
   disabled: boolean
+}
+
+const qty = (value: number) => value.toLocaleString('id-ID')
+
+function AfterTile({ label, value, tone }: { label: string; value: string; tone?: 'bad' | 'good' }) {
+  return (
+    <div className="rounded-lg border bg-muted/40 p-3">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div
+        className={cn(
+          'mt-0.5 font-semibold num',
+          tone === 'bad' && 'text-danger-foreground',
+          tone === 'good' && 'text-success-foreground',
+        )}
+      >
+        {value}
+      </div>
+    </div>
+  )
 }
 
 export function WarehouseTransferFields({
@@ -29,97 +53,82 @@ export function WarehouseTransferFields({
   const afterBar = currentItem ? currentItem.barStock + qtyNum : 0
 
   return (
-    <div className="space-y-4">
-      <div>
-        <label htmlFor="transfer-item" className="block text-xs font-bold text-coffee-950 mb-1">
-          Pilih Item
-        </label>
-        <select
-          id="transfer-item"
-          value={selectedItemId}
-          onChange={(e) => onSelectItemId(e.target.value)}
-          disabled={disabled}
-          className="w-full px-3 min-h-[44px] bg-white border border-neutral-200 rounded-xl text-xs sm:text-sm font-semibold text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
-        >
-          {items.map((item) => (
-            <option key={item.itemId} value={item.itemId}>
-              [{item.itemCode}] {item.itemName} — Gudang: {item.warehouseStock.toLocaleString('id-ID')} {item.baseUnit}
-            </option>
-          ))}
-        </select>
+    <div className="grid gap-4">
+      <div className="grid gap-2">
+        <Label htmlFor="transfer-item">Item</Label>
+        <Select value={selectedItemId} onValueChange={onSelectItemId} disabled={disabled}>
+          <SelectTrigger id="transfer-item" className="w-full">
+            <SelectValue placeholder="Pilih item" />
+          </SelectTrigger>
+          <SelectContent>
+            {items.map((item) => (
+              <SelectItem key={item.itemId} value={item.itemId}>
+                [{item.itemCode}] {item.itemName} · gudang {qty(item.warehouseStock)} {item.baseUnit}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         {currentItem && (
-          <p className="text-[11px] text-coffee-600 mt-1">
-            Tersedia di Gudang:{' '}
-            <span className="font-semibold text-coffee-900">
-              {currentItem.warehouseStock.toLocaleString('id-ID')} {currentItem.baseUnit}
+          <p className="text-xs text-muted-foreground">
+            Tersedia di gudang{' '}
+            <span className="font-medium text-foreground">
+              {qty(currentItem.warehouseStock)} {currentItem.baseUnit}
             </span>{' '}
-            (Bar saat ini: {currentItem.barStock.toLocaleString('id-ID')} {currentItem.baseUnit})
+            · di bar {qty(currentItem.barStock)} {currentItem.baseUnit}
           </p>
         )}
       </div>
 
-      <div>
-        <label htmlFor="transfer-qty" className="block text-xs font-bold text-coffee-950 mb-1">
-          Jumlah Transfer ({currentItem?.baseUnit || 'Unit'})
-        </label>
-        <input
+      <div className="grid gap-2">
+        <Label htmlFor="transfer-qty">Jumlah ({currentItem?.baseUnit || 'unit'})</Label>
+        <Input
           id="transfer-qty"
           type="number"
           inputMode="decimal"
           step="any"
           value={quantity}
           onChange={(e) => onQuantityChange(e.target.value)}
-          placeholder="Contoh: 500 atau 1000"
+          placeholder="Contoh: 500"
           disabled={disabled}
-          className={`w-full px-3.5 min-h-[48px] bg-white border ${
-            isOverStock ? 'border-red-400 ring-1 ring-red-400' : 'border-neutral-200'
-          } rounded-xl text-base sm:text-lg font-bold text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700`}
+          aria-invalid={isOverStock}
+          aria-describedby="transfer-qty-help"
+          className="h-11 text-base num"
         />
         {isOverStock ? (
-          <p className="text-[11px] text-red-600 font-semibold flex items-center gap-1 mt-1">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            Jumlah transfer melebihi stok yang ada di gudang!
+          <p id="transfer-qty-help" className="flex items-center gap-1 text-sm text-danger-foreground">
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+            Jumlah melebihi stok di gudang.
           </p>
         ) : (
-          <p className="text-[10px] text-coffee-500 mt-0.5">Maksimal 3 angka desimal.</p>
+          <p id="transfer-qty-help" className="text-xs text-muted-foreground">
+            Maksimal 3 angka desimal.
+          </p>
         )}
       </div>
 
-      {/* Live Preview: Gudang setelah & Bar setelah */}
       {currentItem && (
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <div className="p-3 rounded-xl bg-white border border-neutral-200">
-            <div className="text-[11px] text-coffee-600 font-medium">Gudang setelah</div>
-            <div
-              className={`text-sm sm:text-base font-bold font-mono mt-0.5 ${
-                afterWh < 0 ? 'text-red-700' : 'text-coffee-950'
-              }`}
-            >
-              {afterWh.toLocaleString('id-ID')} {currentItem.baseUnit}
-            </div>
-          </div>
-          <div className="p-3 rounded-xl bg-white border border-neutral-200">
-            <div className="text-[11px] text-coffee-600 font-medium">Bar setelah</div>
-            <div className="text-sm sm:text-base font-bold font-mono text-emerald-800 mt-0.5">
-              {afterBar.toLocaleString('id-ID')} {currentItem.baseUnit}
-            </div>
-          </div>
+        <div className="grid grid-cols-2 gap-3">
+          <AfterTile
+            label="Gudang setelah"
+            value={`${qty(afterWh)} ${currentItem.baseUnit}`}
+            tone={afterWh < 0 ? 'bad' : undefined}
+          />
+          <AfterTile label="Bar setelah" value={`${qty(afterBar)} ${currentItem.baseUnit}`} tone="good" />
         </div>
       )}
 
-      <div>
-        <label htmlFor="transfer-notes" className="block text-xs font-bold text-coffee-950 mb-1">
-          Catatan (Opsional)
-        </label>
-        <input
+      <div className="grid gap-2">
+        <Label htmlFor="transfer-notes">
+          Catatan <span className="font-normal text-muted-foreground">(opsional)</span>
+        </Label>
+        <Input
           id="transfer-notes"
-          type="text"
           maxLength={200}
           value={notes}
           onChange={(e) => onNotesChange(e.target.value)}
-          placeholder="Alasan atau keterangan transfer..."
+          placeholder="Alasan atau keterangan transfer"
           disabled={disabled}
-          className="w-full px-3.5 min-h-[44px] bg-white border border-neutral-200 rounded-xl text-xs sm:text-sm text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
+          className="h-11 text-base md:h-9 md:text-sm"
         />
       </div>
     </div>

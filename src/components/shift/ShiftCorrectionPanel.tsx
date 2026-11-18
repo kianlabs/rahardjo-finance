@@ -1,8 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Loader2, Save } from 'lucide-react'
-import { correctShiftReport } from '../../lib/data/shiftCorrections'
-import { calcClosing, type ShiftLineInput } from '../../lib/shift/calc'
-import { validateCorrection } from '../../lib/shift/correctionSchema'
+import { useMemo, useState } from 'react'
+import { History, Loader2, Save } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { correctShiftReport } from '@/lib/data/shiftCorrections'
+import { calcClosing, type ShiftLineInput } from '@/lib/shift/calc'
+import { validateCorrection } from '@/lib/shift/correctionSchema'
+import { CorrectionReasonField } from './CorrectionReasonField'
 import { ShiftNotes } from './ShiftNotes'
 import { ShiftTable } from './ShiftTable'
 
@@ -41,13 +45,17 @@ export function ShiftCorrectionPanel({ reportId, lines, notes, onCorrected }: Sh
   const [success, setSuccess] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
 
-  useEffect(() => {
+  // Reset the draft when the source report changes (adjusting state during render,
+  // so the success message from the last save survives the reload).
+  const [source, setSource] = useState({ sourceKey, lines, notes })
+  if (source.sourceKey !== sourceKey || source.lines !== lines || source.notes !== notes) {
+    setSource({ sourceKey, lines, notes })
     setDraftLines(lines.map((line) => ({ ...line })))
     setDraftNotes(notes)
     setReason('')
     setErrorsByItem({})
     setError(null)
-  }, [sourceKey, lines, notes])
+  }
 
   const handleLineChange = (itemId: string, field: keyof ShiftLineInput, value: number | string) => {
     setSuccess(null)
@@ -83,54 +91,49 @@ export function ShiftCorrectionPanel({ reportId, lines, notes, onCorrected }: Sh
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-coffee-300 bg-white p-4">
-      <div>
-        <h3 className="text-sm font-semibold text-coffee-950">Koreksi laporan yang sudah disubmit</h3>
-        <p className="mt-1 text-xs text-coffee-700">
-          Nilai yang sekarang tercatat tetap disimpan. Koreksi menulis nilai baru dan alasan, tanpa menimpa data lama secara diam-diam. Omzet tidak diubah.
-        </p>
-      </div>
-
-      {error && <p className="text-xs font-medium text-red-700">{error}</p>}
-      {success && <p className="text-xs font-medium text-emerald-800">{success}</p>}
-
-      <ShiftTable lines={draftLines} isReadOnly={false} errorsByItem={errorsByItem} onChangeLine={handleLineChange} />
-      <ShiftNotes notes={draftNotes} onChangeNotes={setDraftNotes} isReadOnly={false} inputId="shift-correction-notes" />
-
-      <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="shift-correction-reason" className="text-xs font-semibold text-coffee-950">
-            Alasan koreksi (wajib)
-          </label>
-          <span className={`font-mono text-[11px] ${reason.trim().length > 500 ? 'font-bold text-red-600' : 'text-coffee-600'}`}>
-            {reason.trim().length} / 500 karakter
-          </span>
-        </div>
-        <textarea
-          id="shift-correction-reason"
-          rows={3}
-          required
+    <Card className="border-info-border">
+      <CardHeader>
+        <CardTitle>Koreksi laporan terkirim</CardTitle>
+        <CardDescription>
+          Nilai yang tercatat sekarang tetap disimpan. Koreksi menulis nilai baru beserta alasan, tanpa menimpa data lama
+          diam-diam. Omzet tidak diubah.
+        </CardDescription>
+        <CardAction>
+          <Badge variant="info" icon={<History aria-hidden="true" />}>
+            Tercatat di riwayat
+          </Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="grid gap-6">
+        <ShiftTable lines={draftLines} isReadOnly={false} errorsByItem={errorsByItem} onChangeLine={handleLineChange} />
+        <ShiftNotes
+          notes={draftNotes}
+          onChangeNotes={setDraftNotes}
+          isReadOnly={false}
+          inputId="shift-correction-notes"
+          label="Catatan shift (koreksi)"
+        />
+        <CorrectionReasonField
           value={reason}
-          onChange={(event) => {
-            setReason(event.target.value)
+          onValueChange={(v) => {
+            setReason(v)
             setSuccess(null)
           }}
-          placeholder="Tuliskan kesalahan yang diperbaiki, misalnya salah hitung atau salah ketik catatan."
-          className="w-full rounded-lg border border-neutral-200 bg-white p-3 text-sm text-coffee-950 placeholder:text-coffee-600/50 focus:outline-none focus:ring-1 focus:ring-coffee-700"
         />
-      </div>
-
-      <div className="flex justify-end">
-        <button
+        {error && <p className="text-sm text-danger-foreground" role="alert">{error}</p>}
+        {success && <p className="text-sm text-success-foreground" role="status">{success}</p>}
+      </CardContent>
+      <CardFooter className="justify-end">
+        <Button
           type="button"
           onClick={() => void handleSubmit()}
           disabled={isSaving || reason.trim().length === 0}
-          className="inline-flex items-center gap-2 rounded-lg bg-coffee-800 px-4 py-2 text-sm font-semibold text-cream-50 hover:bg-coffee-950 disabled:opacity-50"
+          className="w-full sm:w-auto"
         >
-          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Simpan Koreksi
-        </button>
-      </div>
-    </section>
+          {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+          Simpan koreksi
+        </Button>
+      </CardFooter>
+    </Card>
   )
 }

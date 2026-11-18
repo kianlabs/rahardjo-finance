@@ -1,62 +1,69 @@
-import * as React from 'react'
-import { Slot } from '@radix-ui/react-slot'
-import { cva, type VariantProps } from 'class-variance-authority'
-import { cn } from '../../lib/utils'
+import * as React from "react"
+import { cva, type VariantProps } from "class-variance-authority"
+import { Slot } from "radix-ui"
 
+import { cn } from "@/lib/utils"
+
+// Mobile sizes keep the >= 44px touch target required by the UI spec.
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B07335] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer active:scale-[0.98]',
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 active:scale-[0.98] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default:
-          'bg-[#2B1B14] text-[#FFFDF8] hover:bg-[#3A261C] hover:brightness-[0.92] border border-[#2B1B14]',
-        primary:
-          'bg-[#2B1B14] text-[#FFFDF8] hover:bg-[#3A261C] border border-[#2B1B14]',
-        amber:
-          'bg-[#2B1B14] text-[#FFFDF8] hover:bg-[#3A261C] border border-[#2B1B14]',
-        secondary:
-          'bg-white text-[#2A1A12] hover:bg-white border border-neutral-200',
-        outline:
-          'border border-neutral-200 bg-white text-[#2A1A12] hover:bg-neutral-50',
+        default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+        primary: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+        amber: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         destructive:
-          'bg-[#F9DDD8] text-[#8F2A1E] border border-[#F0BCB5] hover:bg-[#F5C7C0]',
-        ghost:
-          'text-[#2A1A12] hover:bg-white/60 shadow-none border border-transparent',
-        link:
-          'text-coffee-700 underline-offset-4 hover:underline shadow-none p-0 h-auto min-h-0',
+          "border border-danger-border bg-danger-soft text-danger-foreground hover:bg-danger-border/60 focus-visible:ring-destructive/20",
+        outline:
+          "border bg-card shadow-xs hover:bg-accent hover:text-accent-foreground",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+        link: "h-auto p-0 text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: 'h-10 min-h-[44px] px-4 py-2 text-xs font-semibold rounded-[10px]',
-        sm: 'h-8 min-h-[32px] rounded-[8px] px-3 text-[11px] font-medium',
-        lg: 'h-12 min-h-[48px] rounded-[12px] px-6 text-sm font-semibold',
-        icon: 'h-10 w-10 min-h-[44px] min-w-[44px] p-0 rounded-[10px]',
+        default: "h-11 px-4 py-2 has-[>svg]:px-3 md:h-9",
+        xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-9 gap-1.5 rounded-md px-3 text-xs has-[>svg]:px-2.5 md:h-8",
+        lg: "h-12 rounded-md px-6 has-[>svg]:px-4 md:h-10",
+        icon: "size-11 md:size-9",
+        "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-9 md:size-8",
+        "icon-lg": "size-10",
       },
     },
     defaultVariants: {
-      variant: 'default',
-      size: 'default',
+      variant: "default",
+      size: "default",
     },
   }
 )
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+type ButtonProps = React.ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean
+  }
+
+function Button({
+  className,
+  variant = "default",
+  size = "default",
+  asChild = false,
+  ...props
+}: ButtonProps) {
+  const Comp = asChild ? Slot.Root : "button"
+
+  return (
+    <Comp
+      data-slot="button"
+      data-variant={variant}
+      data-size={size}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  )
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : 'button'
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        {...props}
-      />
-    )
-  }
-)
-Button.displayName = 'Button'
-
-export { buttonVariants }
+export { Button, buttonVariants }
+export type { ButtonProps }

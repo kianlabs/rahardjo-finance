@@ -1,70 +1,96 @@
-import { Clock, CheckCircle2, Lock, FileEdit, AlertCircle } from 'lucide-react';
-
-import { Card } from '../common/Card';
-import type { ShiftSummary, ShiftStatus } from '../../lib/daily/aggregate';
+import { Clock, FileEdit, Lock, Moon, Sun, User } from 'lucide-react'
+import { Badge, type BadgeProps } from '@/components/ui/badge'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
+import type { ShiftCode, ShiftStatus, ShiftSummary } from '@/lib/daily/aggregate'
+import { formatRupiah, type ShiftRevenueSummary } from '@/lib/daily/revenue'
 
 interface ShiftStatusCardProps {
-  summary: ShiftSummary;
+  shiftCode: ShiftCode
+  summary?: ShiftSummary
+  revenueSummary?: ShiftRevenueSummary
+  showRevenue: boolean
 }
 
-const statusConfig: Record<
-  ShiftStatus,
-  { label: string; sublabel: string; badgeClass: string; icon: typeof Clock }
-> = {
-  NOT_CREATED: {
-    label: 'Belum Dibuat',
-    sublabel: 'Belum ada data shift',
-    badgeClass: 'bg-white text-coffee-800 border-neutral-200',
-    icon: Clock,
-  },
-  DRAFT: {
-    label: 'Draft',
-    sublabel: 'Belum final (draft)',
-    badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
-    icon: FileEdit,
-  },
-  SUBMITTED: {
-    label: 'Terkirim',
-    sublabel: 'Final & Terkirim',
-    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-    icon: CheckCircle2,
-  },
-  LOCKED: {
-    label: 'Terkunci',
-    sublabel: 'Final & Terkunci',
-    badgeClass: 'bg-neutral-100 text-[#2B1B14] border-neutral-200',
-    icon: Lock,
-  },
-};
+const STATUS: Record<ShiftStatus, { label: string; variant: BadgeProps['variant']; icon?: typeof Clock }> = {
+  NOT_CREATED: { label: 'Belum dibuat', variant: 'neutral', icon: Clock },
+  DRAFT: { label: 'Draft berjalan', variant: 'warn', icon: FileEdit },
+  SUBMITTED: { label: 'Terkirim', variant: 'good' },
+  LOCKED: { label: 'Terkunci', variant: 'secondary', icon: Lock },
+}
 
-export function ShiftStatusCard({ summary }: ShiftStatusCardProps) {
-  const conf = statusConfig[summary.status] ?? statusConfig.NOT_CREATED;
-  const StatusIcon = conf.icon;
-  const inchargeDisplay = summary.inchargeName ? summary.inchargeName : '—';
+const SHIFT_META: Record<ShiftCode, { title: string; hours: string; description: string; icon: typeof Sun }> = {
+  SHIFT_1: {
+    title: 'Shift 1 (pagi)',
+    hours: '07:00 – 15:00',
+    description: 'Buka bar, cek stok awal & kalibrasi pagi',
+    icon: Sun,
+  },
+  SHIFT_2: {
+    title: 'Shift 2 (sore / malam)',
+    hours: '15:00 – 23:00',
+    description: 'Operasional sore & penutupan kasir malam',
+    icon: Moon,
+  },
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+}
+
+export function ShiftStatusCard({ shiftCode, summary, revenueSummary, showRevenue }: ShiftStatusCardProps) {
+  const meta = SHIFT_META[shiftCode]
+  const status = STATUS[summary?.status ?? 'NOT_CREATED']
+  const StatusIcon = status.icon
+  const ShiftIcon = meta.icon
+  const amount = revenueSummary?.amount
 
   return (
-    <Card
-      title={summary.shiftName}
-      subtitle={`Incharge: ${inchargeDisplay}`}
-      action={
-        <span className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md border ${conf.badgeClass}`}>
-          <StatusIcon className="w-3 h-3" />
-          <span>{conf.label}</span>
-        </span>
-      }
-    >
-      <div className="pt-2 text-xs space-y-1.5 text-coffee-700">
-        <div className="flex justify-between items-center">
-          <span>Status Laporan:</span>
-          <span className="font-semibold text-coffee-950">{conf.sublabel}</span>
+    <Card className="gap-4">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <ShiftIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {meta.title}
+        </CardTitle>
+        <CardDescription>
+          <span className="num">{meta.hours}</span> · {meta.description}
+        </CardDescription>
+        <CardAction>
+          <Badge variant={status.variant} icon={StatusIcon ? <StatusIcon aria-hidden="true" /> : undefined}>
+            {status.label}
+          </Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="grid gap-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-2 text-muted-foreground">
+            <User className="size-4" aria-hidden="true" />
+            Barista jaga
+          </span>
+          <span className="font-medium">{summary?.inchargeName || 'Belum ada data'}</span>
         </div>
-        {summary.status === 'DRAFT' && (
-          <div className="flex items-center gap-1 text-amber-700 font-medium">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            <span>Shift ini belum final dan tidak masuk total.</span>
+        {summary?.submittedAt && (
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">Dikirim</span>
+            <span className="num">{formatTime(summary.submittedAt)} WIB</span>
           </div>
         )}
-      </div>
+        {showRevenue && (
+          <>
+            <Separator />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-muted-foreground">Setoran omzet kasir</span>
+              <div className="flex items-center gap-2">
+                {revenueSummary?.isDraft && <Badge variant="warn">Belum final</Badge>}
+                {amount != null && !revenueSummary?.isDraft && <Badge variant="good">Final</Badge>}
+                <span className="text-base font-semibold num">
+                  {amount !== null && amount !== undefined ? formatRupiah(amount) : '—'}
+                </span>
+              </div>
+            </div>
+          </>
+        )}
+      </CardContent>
     </Card>
-  );
+  )
 }

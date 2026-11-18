@@ -1,5 +1,5 @@
-import { cn } from '../../lib/utils'
-import { formatRupiahNumber } from '../../lib/finance/money'
+import { cn } from '@/lib/utils'
+import { formatRupiahNumber } from '@/lib/finance/money'
 
 /**
  * Angka rupiah ala Stripe: simbol "Rp" lebih ringan dari nilai,
@@ -15,7 +15,7 @@ export function Money({
 }) {
   return (
     <span className={cn('tabular-nums whitespace-nowrap', className)}>
-      <span className="font-normal text-coffee-500">Rp&nbsp;</span>
+      <span className="font-normal text-muted-foreground">Rp&nbsp;</span>
       {formatRupiahNumber(value)}
     </span>
   )

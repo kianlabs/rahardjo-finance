@@ -1,84 +1,58 @@
-import { Menu, Calendar, LogOut } from 'lucide-react'
-import { useAuth } from '../../lib/auth/useAuth'
+import { Search } from 'lucide-react'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import { SidebarTrigger } from '@/components/ui/sidebar'
 
 interface HeaderProps {
   title: string
   subtitle?: string
-  onOpenSidebar: () => void
+  roleLabel: string
+  onOpenSearch: () => void
 }
 
-function formatCurrentDate(): string {
-  const now = new Date()
-  return new Intl.DateTimeFormat('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(now)
-}
+const todayFormatter = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Asia/Jakarta',
+})
 
-export function Header({ title, subtitle, onOpenSidebar }: HeaderProps) {
-  const { profile, signOut } = useAuth()
-  const role = profile?.role ?? 'BARISTA'
-  const isAdmin = role === 'ADMIN'
-
-  const roleGreeting = isAdmin ? 'Finance / Owner' : 'Barista'
-  const currentDateStr = formatCurrentDate()
-
+export function Header({ title, subtitle, roleLabel, onOpenSearch }: HeaderProps) {
   return (
-    <header className="bg-white border-b border-neutral-200 px-4 sm:px-6 md:px-8 py-4 shrink-0 sticky top-0 z-30 shadow-[0_1px_3px_rgba(43,27,20,0.03)]">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        {/* Left: Mobile trigger & Page Info */}
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={onOpenSidebar}
-            className="p-2.5 min-h-[44px] min-w-[44px] rounded-xl text-[#2A1A12] hover:bg-white lg:hidden cursor-pointer shrink-0 transition-colors flex items-center justify-center border border-neutral-200"
-            aria-label="Buka menu navigasi"
+    <header className="sticky top-0 z-20 flex shrink-0 flex-col gap-3 rounded-t-xl border-b bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-6">
+      <div className="flex items-center gap-2">
+        <SidebarTrigger className="-ml-1 size-11 md:size-8" aria-label="Buka atau tutup menu" />
+        <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
+        <span className="hidden text-sm text-muted-foreground sm:inline">
+          {todayFormatter.format(new Date())}
+        </span>
+        <div className="ml-auto flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onOpenSearch}
+            className="w-11 justify-center text-muted-foreground sm:w-56 sm:justify-between"
+            aria-label="Cari halaman"
           >
-            <Menu className="w-5 h-5 stroke-[2]" />
-          </button>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white text-[#6D503F] border border-neutral-200">
-                <span>{isAdmin ? '👑' : '☕'}</span>
-                <span>{roleGreeting}</span>
-              </span>
-            </div>
-            <h1 className="font-serif text-2xl md:text-3xl font-semibold text-[#2A1A12] leading-tight truncate">
-              {title}
-            </h1>
-            <p className="text-xs md:text-sm text-[#6D503F] mt-1 flex flex-wrap items-center gap-1.5 truncate">
-              <span>{currentDateStr}</span>
-              {subtitle && (
-                <>
-                  <span className="text-[#8A7766]">·</span>
-                  <span className="truncate">{subtitle}</span>
-                </>
-              )}
-            </p>
-          </div>
+            <span className="flex items-center gap-2">
+              <Search />
+              <span className="hidden sm:inline">Cari modul…</span>
+            </span>
+            <kbd className="pointer-events-none hidden rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:inline">
+              Ctrl K
+            </kbd>
+          </Button>
+          <Badge variant="outline" className="hidden md:inline-flex">
+            {roleLabel}
+          </Badge>
         </div>
-
-        {/* Right: Date Badge & Action Buttons */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl border border-neutral-200 bg-white text-xs font-medium text-[#2A1A12]">
-            <Calendar className="w-4 h-4 text-[#B07335] shrink-0" />
-            <span className="capitalize">{currentDateStr}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            className="flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl border border-neutral-200 hover:border-[#F9DDD8] bg-white hover:bg-[#F9DDD8]/50 text-[#8F2A1E] text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
-            title="Keluar dari sistem"
-            aria-label="Keluar dari sistem"
-          >
-            <LogOut className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">Keluar</span>
-          </button>
-        </div>
+      </div>
+      <div className="min-w-0">
+        <h1 className="truncate text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
+        {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
     </header>
   )

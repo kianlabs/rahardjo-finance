@@ -1,41 +1,72 @@
-import { Calendar } from 'lucide-react';
-
-import { getTodayDateString } from '../../lib/daily/aggregate';
+import { useState } from 'react'
+import { CalendarIcon } from 'lucide-react'
+import { id as localeId } from 'react-day-picker/locale'
+import { Button } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { getTodayDateString } from '@/lib/daily/aggregate'
 
 interface DailyDatePickerProps {
-  value: string;
-  onChange: (date: string) => void;
-  disabled?: boolean;
+  value: string
+  onChange: (date: string) => void
+  disabled?: boolean
 }
 
+/** "2026-11-18" -> local Date, or undefined when the string is not a valid ISO date. */
+function parseIsoDate(value: string): Date | undefined {
+  const [year, month, day] = value.split('-').map(Number)
+  if (!year || !month || !day) return undefined
+  return new Date(year, month - 1, day)
+}
+
+const displayFormatter = new Intl.DateTimeFormat('id-ID', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
+
 export function DailyDatePicker({ value, onChange, disabled }: DailyDatePickerProps) {
-  const handleTodayClick = () => {
-    onChange(getTodayDateString());
-  };
+  const [open, setOpen] = useState(false)
+  const selected = parseIsoDate(value)
+  const isToday = value === getTodayDateString()
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white border border-neutral-200 rounded-xl">
-      <div className="flex items-center gap-2 text-coffee-950 font-medium text-sm">
-        <Calendar className="w-4 h-4 text-coffee-700" />
-        <span>Pilih Tanggal Laporan:</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <input
-          type="date"
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value)}
-          className="px-3 py-1.5 text-sm bg-white border border-neutral-200 rounded-lg text-coffee-900 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:opacity-50"
-        />
-        <button
-          type="button"
-          onClick={handleTodayClick}
-          disabled={disabled}
-          className="px-3 py-1.5 text-xs font-semibold bg-coffee-800 text-cream-50 rounded-lg hover:bg-coffee-900 transition-colors disabled:opacity-50"
-        >
-          Hari Ini
-        </button>
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            disabled={disabled}
+            aria-label="Pilih tanggal laporan"
+            className="h-11 min-w-56 justify-start font-normal md:h-9"
+          >
+            <CalendarIcon className="text-muted-foreground" />
+            {selected ? displayFormatter.format(selected) : 'Pilih tanggal'}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="start">
+          <Calendar
+            mode="single"
+            locale={localeId}
+            selected={selected}
+            defaultMonth={selected}
+            onSelect={(date) => {
+              if (!date) return
+              onChange(getTodayDateString(date))
+              setOpen(false)
+            }}
+          />
+        </PopoverContent>
+      </Popover>
+      <Button
+        variant="secondary"
+        className="h-11 md:h-9"
+        onClick={() => onChange(getTodayDateString())}
+        disabled={disabled || isToday}
+      >
+        Hari ini
+      </Button>
     </div>
-  );
+  )
 }

@@ -27,13 +27,13 @@ export function WarehouseTransferModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-serif text-lg">Transfer Gudang ke Bar</DialogTitle>
-          <DialogDescription className="text-xs text-coffee-700">
-            WH_MAIN ke BAR_OPS. Setiap transfer dicatat sebagai mutasi stok.
+          <DialogTitle>Ambil stok ke bar</DialogTitle>
+          <DialogDescription>
+            Dari gudang utama (WH_MAIN) ke meja bar (BAR_OPS). Setiap transfer dicatat sebagai mutasi stok.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="pt-2">
+        <div>
           <WarehouseTransferForm
             items={items}
             preselectedItemId={preselectedItemId}

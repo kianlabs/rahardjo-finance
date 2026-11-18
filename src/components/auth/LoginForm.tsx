@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { AlertCircle, Lock, User } from 'lucide-react'
+import { AlertCircle, Loader2, Lock, User } from 'lucide-react'
 
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { pinSchema, usernameSchema } from '@/lib/auth/credentials'
+import { useAuth } from '@/lib/auth/useAuth'
 import { AuthInput } from './AuthInput'
-import { useAuth } from '../../lib/auth/useAuth'
-import { pinSchema, usernameSchema } from '../../lib/auth/credentials'
 
 interface LoginFormValues {
   username: string
@@ -13,10 +15,10 @@ interface LoginFormValues {
 
 function FormAlert({ message }: { message: string }) {
   return (
-    <div className="mb-5 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2">
-      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-      <span>{message}</span>
-    </div>
+    <Alert variant="destructive" className="mb-5" role="alert">
+      <AlertCircle />
+      <AlertDescription>{message}</AlertDescription>
+    </Alert>
   )
 }
 
@@ -84,13 +86,10 @@ export function LoginForm() {
           registration={register('pin')}
         />
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full mt-2 py-2.5 px-4 bg-[#2A1D17] hover:bg-[#3D2B22] text-white text-xs font-bold rounded-lg shadow-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isSubmitting ? 'Memproses...' : 'Masuk'}
-        </button>
+        <Button type="submit" size="lg" disabled={isSubmitting} className="mt-2 w-full">
+          {isSubmitting && <Loader2 className="animate-spin" />}
+          {isSubmitting ? 'Memproses…' : 'Masuk'}
+        </Button>
       </form>
     </div>
   )

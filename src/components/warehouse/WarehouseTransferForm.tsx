@@ -62,9 +62,9 @@ export function WarehouseTransferForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+    <form onSubmit={handleSubmit} className="grid gap-4">
       {errorMessage && (
-        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 flex items-start gap-2">
+        <div className="p-3 rounded-lg bg-danger-soft border border-danger-border text-danger-foreground flex items-start gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMessage}</span>
         </div>

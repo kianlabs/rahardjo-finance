@@ -1,4 +1,7 @@
 import type { ChangeEvent } from 'react'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 
 interface ShiftNotesProps {
   notes: string
@@ -6,37 +9,39 @@ interface ShiftNotesProps {
   isReadOnly: boolean
   error?: string
   inputId?: string
+  label?: string
 }
 
-export function ShiftNotes({ notes, onChangeNotes, isReadOnly, error, inputId = 'shift-notes' }: ShiftNotesProps) {
-  const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    onChangeNotes(e.target.value)
-  }
+export function ShiftNotes({
+  notes,
+  onChangeNotes,
+  isReadOnly,
+  error,
+  inputId = 'shift-notes',
+  label = 'Catatan operasional shift',
+}: ShiftNotesProps) {
+  const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => onChangeNotes(e.target.value)
+  const isOver = notes.length > 500
 
   return (
-    <div className="bg-white p-4 rounded-xl border border-neutral-200">
-      <div className="flex items-center justify-between mb-1.5">
-        <label htmlFor={inputId} className="text-xs font-semibold text-coffee-950">
-          Catatan Operasional Shift
-        </label>
-        <span
-          className={`text-[11px] font-mono ${
-            notes.length > 500 ? 'text-red-600 font-bold' : 'text-coffee-600'
-          }`}
-        >
+    <div className="grid gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={inputId}>{label}</Label>
+        <span className={cn('num text-xs text-muted-foreground', isOver && 'font-medium text-danger-foreground')}>
           {notes.length} / 500 karakter
         </span>
       </div>
-      <textarea
+      <Textarea
         id={inputId}
         rows={3}
         disabled={isReadOnly}
         value={notes}
         onChange={handleChange}
-        placeholder="Tuliskan catatan kejadian operasional shift di sini..."
-        className="w-full text-sm p-3 rounded-lg border border-neutral-200 bg-white text-coffee-950 placeholder:text-coffee-600/50 focus:outline-none focus:ring-1 focus:ring-coffee-700 disabled:bg-white disabled:text-coffee-600"
+        aria-invalid={isOver || Boolean(error) || undefined}
+        placeholder="Tuliskan kejadian khusus selama shift, misalnya mesin bermasalah atau stok datang terlambat."
+        className="min-h-24 text-base md:text-sm"
       />
-      {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+      {error && <p className="text-sm text-danger-foreground">{error}</p>}
     </div>
   )
 }

@@ -1,11 +1,12 @@
+// Legacy class strings (finance pages now use shadcn Input/Button). Theme tokens only.
 export const inputClass =
-  'w-full text-sm px-3 py-2 bg-white rounded-lg border border-neutral-200 text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-700'
+  'w-full h-11 md:h-9 text-base md:text-sm px-3 py-2 bg-background rounded-md border border-input text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50'
 
 export const buttonClass =
-  'inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-coffee-950 hover:bg-coffee-900 text-cream-50 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50'
+  'inline-flex items-center justify-center gap-1.5 h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground rounded-md text-sm font-medium cursor-pointer disabled:pointer-events-none disabled:opacity-50'
 
 export const secondaryButtonClass =
-  'inline-flex items-center justify-center px-3 py-2 rounded-lg border border-neutral-200 bg-white text-xs font-semibold text-coffee-900 cursor-pointer disabled:opacity-50'
+  'inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-md border bg-background hover:bg-muted text-sm font-medium text-foreground cursor-pointer disabled:pointer-events-none disabled:opacity-50'
 
 export function todayIsoDate(): string {
   const now = new Date()

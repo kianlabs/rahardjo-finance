@@ -1,46 +1,31 @@
-import type { MonthlyItemUsage } from '../../lib/monthly/types'
-import { MonthlyUsageRow } from './MonthlyUsageRow'
+import { useMemo } from 'react'
+import { DataTable } from '@/components/data-table/DataTable'
+import type { MonthlyItemUsage } from '@/lib/monthly/types'
+import { buildMonthlyColumns, type MonthlyTab } from './monthlyColumns'
 
 interface MonthlyUsageTableProps {
   items: MonthlyItemUsage[]
+  tab: MonthlyTab
   onEdit?: (item: MonthlyItemUsage) => void
 }
 
-export function MonthlyUsageTable({ items, onEdit }: MonthlyUsageTableProps) {
-  if (items.length === 0) {
-    return (
-      <div className="py-12 text-center text-xs text-coffee-600 bg-white border border-neutral-200 rounded-xl">
-        Belum ada bahan baku aktif yang ditemukan.
-      </div>
-    )
-  }
+const ROW_TONE: Partial<Record<MonthlyItemUsage['status'], string>> = {
+  OVER_LIMIT: 'bg-danger-soft/50 hover:bg-danger-soft',
+  WARNING: 'bg-warning-soft/50 hover:bg-warning-soft',
+}
+
+export function MonthlyUsageTable({ items, tab, onEdit }: MonthlyUsageTableProps) {
+  const columns = useMemo(() => buildMonthlyColumns(tab, onEdit), [tab, onEdit])
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-xs">
-      <table className="w-full border-collapse text-left">
-        <thead>
-          <tr className="border-b border-neutral-200 bg-white/60 text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
-            <th className="py-3 px-3">Bahan Baku</th>
-            <th className="py-3 px-3">Kategori</th>
-            <th className="py-3 px-3 text-right">Terjual</th>
-            <th className="py-3 px-3 text-right">Kalibrasi</th>
-            <th className="py-3 px-3 text-right">Rusak</th>
-            <th className="py-3 px-3 text-right text-coffee-950 font-bold whitespace-nowrap">
-              Pemakaian (Terjual + Kalibrasi)
-            </th>
-            <th className="py-3 px-3 text-right">Batas Bulanan</th>
-            <th className="py-3 px-3 text-right">Ambang Peringatan</th>
-            <th className="py-3 px-3 text-right">% Batas</th>
-            <th className="py-3 px-3 text-center">Status</th>
-            {onEdit && <th className="py-3 px-3 text-center">Aksi</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <MonthlyUsageRow key={item.itemId} item={item} onEdit={onEdit} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      key={tab}
+      columns={columns}
+      data={items}
+      pageSize={20}
+      searchPlaceholder="Cari bahan, kode, atau kategori…"
+      emptyTitle="Belum ada bahan baku aktif"
+      getRowClassName={(row) => ROW_TONE[row.status]}
+    />
   )
 }

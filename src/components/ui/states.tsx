@@ -1,26 +1,14 @@
-import React, { useEffect, useState } from 'react'
-import { AlertCircle, Coffee, RefreshCw, ShieldAlert, WifiOff } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { AlertCircle, Inbox, RefreshCw, ShieldAlert, WifiOff } from 'lucide-react'
+
+import { Skeleton as BaseSkeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 import { Button } from './button'
 
-/* --------------------------------------------------------------------------
-   SKELETON COMPONENT
-   -------------------------------------------------------------------------- */
-export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {}
+export const Skeleton = BaseSkeleton
 
-export function Skeleton({ className, ...props }: SkeletonProps) {
-  return (
-    <div
-      className={`animate-pulse rounded-xl bg-neutral-100/80 ${className || ''}`}
-      {...props}
-    />
-  )
-}
-
-/* --------------------------------------------------------------------------
-   EMPTY STATE COMPONENT
-   -------------------------------------------------------------------------- */
 export interface EmptyStateProps {
-  icon?: React.ReactNode
+  icon?: ReactNode
   title: string
   description?: string
   actionLabel?: string
@@ -28,33 +16,23 @@ export interface EmptyStateProps {
   className?: string
 }
 
-export function EmptyState({
-  icon,
-  title,
-  description,
-  actionLabel,
-  onAction,
-  className = '',
-}: EmptyStateProps) {
+export function EmptyState({ icon, title, description, actionLabel, onAction, className }: EmptyStateProps) {
   return (
     <div
-      className={`py-12 px-4 text-center rounded-2xl border-2 border-dashed border-neutral-200 bg-white/50 flex flex-col items-center justify-center space-y-3 ${className}`}
+      className={cn(
+        'flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-4 py-10 text-center',
+        className,
+      )}
     >
-      <div className="w-12 h-12 rounded-2xl bg-neutral-100/80 text-coffee-700 flex items-center justify-center shadow-2xs">
-        {icon || <Coffee className="w-6 h-6 text-coffee-600" />}
+      <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-5">
+        {icon ?? <Inbox />}
       </div>
-      <div className="max-w-md space-y-1">
-        <h3 className="text-sm sm:text-base font-bold text-coffee-950">{title}</h3>
-        {description && <p className="text-xs text-coffee-600">{description}</p>}
+      <div className="grid max-w-md gap-1">
+        <h3 className="text-sm font-medium">{title}</h3>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {actionLabel && onAction && (
-        <Button
-          type="button"
-          onClick={onAction}
-          variant="outline"
-          size="sm"
-          className="mt-1 min-h-[44px]"
-        >
+        <Button type="button" variant="outline" size="sm" onClick={onAction}>
           {actionLabel}
         </Button>
       )}
@@ -62,9 +40,6 @@ export function EmptyState({
   )
 }
 
-/* --------------------------------------------------------------------------
-   ERROR STATE COMPONENT
-   -------------------------------------------------------------------------- */
 export interface ErrorStateProps {
   title?: string
   message: string
@@ -72,91 +47,55 @@ export interface ErrorStateProps {
   className?: string
 }
 
-export function ErrorState({
-  title = 'Terjadi Kesalahan',
-  message,
-  onRetry,
-  className = '',
-}: ErrorStateProps) {
+export function ErrorState({ title = 'Terjadi kesalahan', message, onRetry, className }: ErrorStateProps) {
   return (
     <div
       role="alert"
-      className={`p-5 rounded-2xl border border-red-200 bg-red-50/80 text-red-950 space-y-3 ${className}`}
+      className={cn(
+        'flex flex-col gap-3 rounded-lg border border-danger-border bg-danger-soft p-4 text-danger-foreground sm:flex-row sm:items-start',
+        className,
+      )}
     >
-      <div className="flex items-start gap-3">
-        <div className="p-2 rounded-xl bg-red-100 text-red-700 shrink-0">
-          <AlertCircle className="w-5 h-5" />
-        </div>
-        <div className="space-y-1">
-          <h4 className="text-sm font-bold text-red-950">{title}</h4>
-          <p className="text-xs text-red-800 leading-relaxed">{message}</p>
-        </div>
+      <AlertCircle className="size-5 shrink-0" aria-hidden="true" />
+      <div className="grid flex-1 gap-1">
+        <h4 className="text-sm font-medium">{title}</h4>
+        <p className="text-sm opacity-90">{message}</p>
       </div>
       {onRetry && (
-        <div className="pt-1 flex justify-end">
-          <Button
-            type="button"
-            onClick={onRetry}
-            variant="outline"
-            size="sm"
-            className="border-red-300 text-red-900 bg-white hover:bg-red-50 min-h-[44px]"
-          >
-            <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
-            Coba Lagi
-          </Button>
-        </div>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry} className="self-start">
+          <RefreshCw />
+          Coba lagi
+        </Button>
       )}
     </div>
   )
 }
 
-/* --------------------------------------------------------------------------
-   ACCESS DENIED COMPONENT
-   -------------------------------------------------------------------------- */
 export interface AccessDeniedProps {
   onBackToHome?: () => void
 }
 
 export function AccessDeniedState({ onBackToHome }: AccessDeniedProps) {
   return (
-    <div className="py-16 px-6 text-center rounded-3xl border border-neutral-200 bg-white shadow-xs max-w-lg mx-auto space-y-4 my-8">
-      <div className="w-16 h-16 rounded-3xl bg-neutral-100 text-coffee-700 flex items-center justify-center mx-auto shadow-2xs">
-        <ShieldAlert className="w-8 h-8" />
-      </div>
-      <div className="space-y-1.5">
-        <h2 className="text-lg font-bold font-serif text-coffee-950">Akses Dibatasi</h2>
-        <p className="text-xs text-coffee-600 leading-relaxed">
-          Modul ini hanya dapat dibuka oleh Owner dan Tim Finance. Sebagai Barista, Anda memiliki akses penuh ke Laporan Shift, Gudang, dan operasional meja bar.
-        </p>
-      </div>
-      {onBackToHome && (
-        <div className="pt-2">
-          <Button
-            type="button"
-            onClick={onBackToHome}
-            className="min-h-[44px] bg-coffee-950 hover:bg-coffee-900 text-cream-50"
-          >
-            Kembali ke Beranda
-          </Button>
-        </div>
-      )}
-    </div>
+    <EmptyState
+      icon={<ShieldAlert />}
+      title="Akses dibatasi"
+      description="Modul ini hanya untuk Owner dan Finance. Barista tetap bisa memakai semua modul operasional."
+      actionLabel={onBackToHome ? 'Kembali ke Beranda' : undefined}
+      onAction={onBackToHome}
+      className="mx-auto my-8 max-w-lg"
+    />
   )
 }
 
-/* --------------------------------------------------------------------------
-   OFFLINE NOTICE BANNER
-   -------------------------------------------------------------------------- */
 export function OfflineNotice() {
   const [isOffline, setIsOffline] = useState(!navigator.onLine)
 
   useEffect(() => {
     const handleOnline = () => setIsOffline(false)
     const handleOffline = () => setIsOffline(true)
-
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
-
     return () => {
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOffline)
@@ -168,15 +107,14 @@ export function OfflineNotice() {
   return (
     <aside
       aria-label="Peringatan offline"
-      className="fixed bottom-4 left-4 right-4 z-50 sm:left-auto sm:right-6 sm:max-w-md p-4 rounded-2xl bg-coffee-950 text-white shadow-xl border border-amber-500/40 flex items-start gap-3 animate-in fade-in slide-in-from-bottom-4 duration-300"
+      role="status"
+      className="fixed right-4 bottom-4 left-4 z-50 flex items-start gap-3 rounded-lg border border-warning-border bg-card p-4 shadow-lg animate-in fade-in slide-in-from-bottom-4 sm:left-auto sm:max-w-md"
     >
-      <div className="p-2 rounded-xl bg-amber-500 text-coffee-950 shrink-0">
-        <WifiOff className="w-5 h-5" />
-      </div>
-      <div className="text-xs space-y-1">
-        <div className="font-bold text-amber-300">Koneksi Internet Terputus</div>
-        <p className="text-cream-200 leading-relaxed">
-          Rahardjo Coffee bekerja online-only untuk menjaga konsistensi inventaris &amp; keuangan. Sambungkan kembali perangkat ke internet sebelum menyimpan laporan.
+      <WifiOff className="size-5 shrink-0 text-warning-foreground" aria-hidden="true" />
+      <div className="grid gap-1 text-sm">
+        <p className="font-medium">Koneksi internet terputus</p>
+        <p className="text-muted-foreground">
+          Aplikasi ini hanya berjalan online. Sambungkan kembali sebelum menyimpan laporan.
         </p>
       </div>
     </aside>

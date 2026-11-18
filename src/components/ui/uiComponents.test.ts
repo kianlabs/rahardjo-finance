@@ -1,102 +1,95 @@
-import { describe, it, expect } from 'vitest'
-import { buttonVariants } from './button'
+import { describe, expect, it } from 'vitest'
+
 import { badgeVariants } from './badge'
+import { buttonVariants } from './button'
 
-describe('UI Components Design System', () => {
-  describe('buttonVariants', () => {
-    it('generates correct classes for default variant with touch target', () => {
-      const cls = buttonVariants({ variant: 'default', size: 'default' })
-      expect(cls).toContain('bg-[#2B1B14]')
-      expect(cls).toContain('text-[#FFFDF8]')
-      expect(cls).toContain('rounded-[10px]')
-      expect(cls).toContain('min-h-[44px]')
-    })
+describe('buttonVariants', () => {
+  it('should use primary theme tokens with a mobile touch target for the default variant', () => {
+    const cls = buttonVariants({ variant: 'default', size: 'default' })
 
-    it('generates correct classes for primary and amber variants', () => {
-      const primaryCls = buttonVariants({ variant: 'primary' })
-      expect(primaryCls).toContain('bg-[#2B1B14]')
-      expect(primaryCls).toContain('text-[#FFFDF8]')
-      expect(primaryCls).toContain('hover:bg-[#3A261C]')
-
-      const amberCls = buttonVariants({ variant: 'amber' })
-      expect(amberCls).toContain('bg-[#2B1B14]')
-      expect(amberCls).toContain('text-[#FFFDF8]')
-    })
-
-    it('generates correct classes for secondary variant', () => {
-      const cls = buttonVariants({ variant: 'secondary' })
-      expect(cls).toContain('bg-white')
-      expect(cls).toContain('text-[#2A1A12]')
-      expect(cls).toContain('hover:bg-white')
-    })
-
-    it('generates correct classes for outline variant', () => {
-      const cls = buttonVariants({ variant: 'outline' })
-      expect(cls).toContain('border-neutral-200')
-      expect(cls).toContain('bg-white')
-      expect(cls).toContain('text-[#2A1A12]')
-      expect(cls).toContain('hover:bg-neutral-50')
-    })
-
-    it('generates correct classes for destructive variant', () => {
-      const cls = buttonVariants({ variant: 'destructive' })
-      expect(cls).toContain('bg-[#F9DDD8]')
-      expect(cls).toContain('text-[#8F2A1E]')
-      expect(cls).toContain('border-[#F0BCB5]')
-      expect(cls).toContain('hover:bg-[#F5C7C0]')
-    })
+    expect(cls).toContain('bg-primary')
+    expect(cls).toContain('text-primary-foreground')
+    expect(cls).toContain('h-11')
   })
 
-  describe('badgeVariants', () => {
-    it('applies good status tone', () => {
-      const cls = badgeVariants({ variant: 'good' })
-      expect(cls).toContain('bg-[#E3F0E0]')
-      expect(cls).toContain('text-[#285A33]')
-      expect(cls).toContain('border-[#CEE4C9]')
-    })
+  it('should keep legacy primary and amber variants on the primary token', () => {
+    for (const variant of ['primary', 'amber'] as const) {
+      const cls = buttonVariants({ variant })
 
-    it('applies warning and warn status tone', () => {
-      const warnCls = badgeVariants({ variant: 'warn' })
-      expect(warnCls).toContain('bg-[#FBEBC2]')
-      expect(warnCls).toContain('text-[#6B4600]')
-      expect(warnCls).toContain('border-[#F3DB98]')
-
-      const warningCls = badgeVariants({ variant: 'warning' })
-      expect(warningCls).toContain('bg-[#FBEBC2]')
-      expect(warningCls).toContain('text-[#6B4600]')
-    })
-
-    it('applies bad and destructive status tone', () => {
-      const badCls = badgeVariants({ variant: 'bad' })
-      expect(badCls).toContain('bg-[#F9DDD8]')
-      expect(badCls).toContain('text-[#8F2A1E]')
-      expect(badCls).toContain('border-[#F0BCB5]')
-
-      const destCls = badgeVariants({ variant: 'destructive' })
-      expect(destCls).toContain('bg-[#F9DDD8]')
-      expect(destCls).toContain('text-[#8F2A1E]')
-    })
-
-    it('applies neutral status tone', () => {
-      const cls = badgeVariants({ variant: 'neutral' })
-      expect(cls).toContain('bg-white')
-      expect(cls).toContain('text-[#2A1A12]')
-      expect(cls).toContain('border-neutral-200')
-    })
+      expect(cls).toContain('bg-primary')
+      expect(cls).toContain('hover:bg-primary/90')
+    }
   })
 
-  describe('UI States', () => {
-    it('verifies Skeleton exports and basic styling', async () => {
-      const { Skeleton } = await import('./states')
-      expect(typeof Skeleton).toBe('function')
-    })
+  it('should use secondary tokens for the secondary variant', () => {
+    expect(buttonVariants({ variant: 'secondary' })).toContain('bg-secondary')
+  })
 
-    it('verifies EmptyState, ErrorState, AccessDeniedState, and OfflineNotice components exist', async () => {
-      const { EmptyState, ErrorState, AccessDeniedState, OfflineNotice } = await import('./states')
-      expect(typeof EmptyState).toBe('function')
-      expect(typeof ErrorState).toBe('function')
-      expect(typeof AccessDeniedState).toBe('function')
-      expect(typeof OfflineNotice).toBe('function')
-    })
+  it('should render outline on the card surface with a border', () => {
+    const cls = buttonVariants({ variant: 'outline' })
+
+    expect(cls).toContain('border')
+    expect(cls).toContain('bg-card')
+  })
+
+  it('should use danger tokens for the destructive variant', () => {
+    const cls = buttonVariants({ variant: 'destructive' })
+
+    expect(cls).toContain('bg-danger-soft')
+    expect(cls).toContain('text-danger-foreground')
+    expect(cls).toContain('border-danger-border')
+  })
+
+  it('should not contain hardcoded hex colors in any variant', () => {
+    const variants = ['default', 'primary', 'amber', 'secondary', 'outline', 'destructive', 'ghost', 'link'] as const
+
+    for (const variant of variants) {
+      expect(buttonVariants({ variant })).not.toMatch(/#[0-9a-f]{3,8}/i)
+    }
+  })
+})
+
+describe('badgeVariants', () => {
+  it('should apply success tokens when variant is good', () => {
+    const cls = badgeVariants({ variant: 'good' })
+
+    expect(cls).toContain('bg-success-soft')
+    expect(cls).toContain('text-success-foreground')
+    expect(cls).toContain('border-success-border')
+  })
+
+  it('should apply warning tokens when variant is warn or warning', () => {
+    for (const variant of ['warn', 'warning'] as const) {
+      const cls = badgeVariants({ variant })
+
+      expect(cls).toContain('bg-warning-soft')
+      expect(cls).toContain('text-warning-foreground')
+    }
+  })
+
+  it('should apply danger tokens when variant is bad or destructive', () => {
+    for (const variant of ['bad', 'destructive'] as const) {
+      const cls = badgeVariants({ variant })
+
+      expect(cls).toContain('bg-danger-soft')
+      expect(cls).toContain('text-danger-foreground')
+    }
+  })
+
+  it('should render neutral on the card surface', () => {
+    const cls = badgeVariants({ variant: 'neutral' })
+
+    expect(cls).toContain('bg-card')
+    expect(cls).toContain('text-foreground')
+  })
+})
+
+describe('UI states', () => {
+  it('should export all state components', async () => {
+    const { Skeleton, EmptyState, ErrorState, AccessDeniedState, OfflineNotice } = await import('./states')
+
+    for (const component of [Skeleton, EmptyState, ErrorState, AccessDeniedState, OfflineNotice]) {
+      expect(typeof component).toBe('function')
+    }
   })
 })

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { cn } from '@/lib/utils'
+
 interface CardProps {
   title?: string
   subtitle?: string
@@ -9,32 +11,25 @@ interface CardProps {
   badge?: ReactNode
 }
 
-export function Card({ title, subtitle, children, className = '', action, badge }: CardProps) {
+/** Section card with an optional header row; shares styling with ui/card. */
+export function Card({ title, subtitle, children, className, action, badge }: CardProps) {
+  const hasHeader = Boolean(title || action || badge)
+
   return (
-    <section
-      className={`bg-white border border-neutral-200 rounded-2xl p-5 md:p-6 shadow-[0_1px_4px_rgba(43,27,20,0.04)] ${className}`}
-    >
-      {(title || action || badge) && (
-        <header className="flex items-start justify-between gap-4 pb-4 mb-4 border-b border-neutral-200/60">
+    <section className={cn('rounded-xl border bg-card text-card-foreground shadow-xs', className)}>
+      {hasHeader && (
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4 md:px-6">
           <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              {title && (
-                <h2 className="text-base md:text-lg font-semibold text-[#2A1A12] tracking-tight">
-                  {title}
-                </h2>
-              )}
-              {badge && <div>{badge}</div>}
+            <div className="flex flex-wrap items-center gap-2">
+              {title && <h2 className="font-semibold leading-none tracking-tight">{title}</h2>}
+              {badge}
             </div>
-            {subtitle && (
-              <p className="text-xs text-[#8A7766] mt-1 leading-relaxed">
-                {subtitle}
-              </p>
-            )}
+            {subtitle && <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>}
           </div>
           {action && <div className="shrink-0">{action}</div>}
         </header>
       )}
-      <div>{children}</div>
+      <div className="p-5 md:p-6">{children}</div>
     </section>
   )
 }

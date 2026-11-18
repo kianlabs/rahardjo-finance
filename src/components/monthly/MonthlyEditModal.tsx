@@ -1,7 +1,20 @@
-import { useState } from 'react'
-import { X, AlertCircle } from 'lucide-react'
-import type { MonthlyItemUsage } from '../../lib/monthly/types'
-import { updateItemMonthlyLimits } from '../../lib/data/monthlyRecap'
+import { useState, type FormEvent } from 'react'
+import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { updateItemMonthlyLimits } from '@/lib/data/monthlyRecap'
+import type { MonthlyItemUsage } from '@/lib/monthly/types'
 
 interface MonthlyEditModalProps {
   item: MonthlyItemUsage
@@ -10,103 +23,83 @@ interface MonthlyEditModalProps {
 }
 
 export function MonthlyEditModal({ item, onClose, onSaved }: MonthlyEditModalProps) {
-  const [limit, setLimit] = useState(
-    item.monthlyUsageLimit !== null ? String(item.monthlyUsageLimit) : ''
-  )
+  const [limit, setLimit] = useState(item.monthlyUsageLimit !== null ? String(item.monthlyUsageLimit) : '')
   const [threshold, setThreshold] = useState(
-    item.monthlyWarningThreshold !== null ? String(item.monthlyWarningThreshold) : ''
+    item.monthlyWarningThreshold !== null ? String(item.monthlyWarningThreshold) : '',
   )
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setIsSubmitting(true)
     setError(null)
-
     const res = await updateItemMonthlyLimits(item.itemId, {
       monthlyUsageLimit: limit,
       monthlyWarningThreshold: threshold,
     })
-
     setIsSubmitting(false)
     if (!res.success) {
       setError(res.error || 'Terjadi kesalahan saat menyimpan')
       return
     }
-
+    toast.success(`Batas bulanan ${item.itemName} disimpan`)
     onSaved()
     onClose()
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-coffee-950/50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-neutral-200">
-        <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
-          <div>
-            <h3 className="text-base font-semibold text-coffee-950">Atur Batas Bulanan</h3>
-            <p className="text-xs text-coffee-700">{item.itemName} ({item.unitSymbol})</p>
-          </div>
-          <button type="button" onClick={onClose} className="text-coffee-600 hover:text-coffee-950">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+    <Dialog open onOpenChange={(open) => !open && !isSubmitting && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <form onSubmit={handleSubmit} className="grid gap-4">
+          <DialogHeader>
+            <DialogTitle>Atur batas bulanan</DialogTitle>
+            <DialogDescription>
+              {item.itemName} ({item.unitSymbol})
+            </DialogDescription>
+          </DialogHeader>
           {error && (
-            <div className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-xs text-status-red border border-red-200">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           )}
-
-          <div>
-            <label className="block text-xs font-medium text-coffee-800">
-              Batas Pemakaian Bulanan ({item.unitSymbol})
-            </label>
-            <input
+          <div className="grid gap-2">
+            <Label htmlFor="monthly-limit">Batas pemakaian bulanan ({item.unitSymbol})</Label>
+            <Input
+              id="monthly-limit"
               type="number"
               step="any"
+              inputMode="decimal"
               value={limit}
               onChange={(e) => setLimit(e.target.value)}
               placeholder="Kosongkan jika tidak ada batas"
-              className="mt-1 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-coffee-950 focus:border-coffee-700 focus:outline-hidden"
+              className="text-base md:text-sm"
             />
           </div>
-
-          <div>
-            <label className="block text-xs font-medium text-coffee-800">
-              Ambang Peringatan ({item.unitSymbol})
-            </label>
-            <input
+          <div className="grid gap-2">
+            <Label htmlFor="monthly-threshold">Ambang peringatan ({item.unitSymbol})</Label>
+            <Input
+              id="monthly-threshold"
               type="number"
               step="any"
+              inputMode="decimal"
               value={threshold}
               onChange={(e) => setThreshold(e.target.value)}
               placeholder="Harus ≤ batas pemakaian"
-              className="mt-1 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-coffee-950 focus:border-coffee-700 focus:outline-hidden"
+              className="text-base md:text-sm"
             />
           </div>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="rounded-lg px-4 py-2 text-xs font-semibold text-coffee-800 hover:bg-neutral-100"
-            >
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               Batal
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-lg bg-coffee-800 px-4 py-2 text-xs font-semibold text-cream-50 hover:bg-coffee-900 disabled:opacity-50"
-            >
-              {isSubmitting ? 'Menyimpan...' : 'Simpan Batas'}
-            </button>
-          </div>
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="animate-spin" />}
+              {isSubmitting ? 'Menyimpan…' : 'Simpan batas'}
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   )
 }

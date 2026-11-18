@@ -1,14 +1,31 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter } from 'react-router'
 
-import './index.css'
-import App from './App'
-import { AuthProvider } from './lib/auth/AuthProvider'
+import '@/index.css'
+import App from '@/App'
+import { createQueryClient } from '@/app/queryClient'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { AuthProvider } from '@/lib/auth/AuthProvider'
 
-createRoot(document.getElementById('root')!).render(
+const queryClient = createQueryClient()
+const rootElement = document.getElementById('root')
+
+if (!rootElement) {
+  throw new Error('Root element #root tidak ditemukan')
+}
+
+createRoot(rootElement).render(
   <StrictMode>
-    <AuthProvider>
-      <App />
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AuthProvider>
+          <TooltipProvider delayDuration={200}>
+            <App />
+          </TooltipProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
   </StrictMode>,
 )

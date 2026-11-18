@@ -1,42 +1,43 @@
-import { MessageSquare } from 'lucide-react';
-
-import { Card } from '../common/Card';
-import type { ShiftCode, ShiftSummary } from '../../lib/daily/aggregate';
+import { MessageSquare } from 'lucide-react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import type { ShiftCode, ShiftSummary } from '@/lib/daily/aggregate'
 
 interface DailyShiftNotesCardProps {
-  shifts: Record<ShiftCode, ShiftSummary>;
+  shifts: Record<ShiftCode, ShiftSummary>
 }
 
+const NOTE_SLOTS: { code: ShiftCode; label: string; empty: string }[] = [
+  { code: 'SHIFT_1', label: 'Shift 1 (pagi)', empty: 'Tidak ada catatan untuk Shift 1.' },
+  { code: 'SHIFT_2', label: 'Shift 2 (sore – malam)', empty: 'Tidak ada catatan untuk Shift 2.' },
+]
+
 export function DailyShiftNotesCard({ shifts }: DailyShiftNotesCardProps) {
-  const s1 = shifts.SHIFT_1;
-  const s2 = shifts.SHIFT_2;
-
   return (
-    <Card
-      title="Catatan Shift Harian"
-      subtitle="Catatan yang dilaporkan oleh masing-masing incharge shift"
-    >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div className="p-3.5 bg-white rounded-lg border border-neutral-200">
-          <div className="flex items-center gap-1.5 font-semibold text-coffee-950 mb-1.5">
-            <MessageSquare className="w-3.5 h-3.5 text-coffee-700" />
-            <span>Shift 1 (Pagi)</span>
-          </div>
-          <p className="text-coffee-700 whitespace-pre-wrap leading-relaxed">
-            {s1?.notes?.trim() ? s1.notes : 'Tidak ada catatan untuk Shift 1.'}
-          </p>
-        </div>
-
-        <div className="p-3.5 bg-white rounded-lg border border-neutral-200">
-          <div className="flex items-center gap-1.5 font-semibold text-coffee-950 mb-1.5">
-            <MessageSquare className="w-3.5 h-3.5 text-coffee-700" />
-            <span>Shift 2 (Sore - Malam)</span>
-          </div>
-          <p className="text-coffee-700 whitespace-pre-wrap leading-relaxed">
-            {s2?.notes?.trim() ? s2.notes : 'Tidak ada catatan untuk Shift 2.'}
-          </p>
-        </div>
-      </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Catatan shift harian</CardTitle>
+        <CardDescription>Catatan yang dilaporkan oleh masing-masing incharge shift</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3 md:grid-cols-2">
+        {NOTE_SLOTS.map(({ code, label, empty }) => {
+          const notes = shifts[code]?.notes?.trim()
+          return (
+            <div key={code} className="grid gap-1.5 rounded-lg border bg-muted/40 p-3 text-sm">
+              <div className="flex items-center gap-2 font-medium">
+                <MessageSquare className="size-4 text-muted-foreground" aria-hidden="true" />
+                {label}
+              </div>
+              <p
+                className={
+                  notes ? 'leading-relaxed whitespace-pre-wrap' : 'text-muted-foreground'
+                }
+              >
+                {notes ? shifts[code].notes : empty}
+              </p>
+            </div>
+          )
+        })}
+      </CardContent>
     </Card>
-  );
+  )
 }

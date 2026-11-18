@@ -1,21 +1,11 @@
-import { useMemo, useState } from 'react'
+import { ClipboardCheck, PackagePlus, Boxes } from 'lucide-react'
 
-import { ReceiptPanel } from '../components/warehouse/receiptPanel'
-import { StocktakePanel } from '../components/warehouse/StocktakePanel'
-import { WarehouseAlertBanner } from '../components/warehouse/WarehouseAlertBanner'
-import { WarehouseFilterTabs } from '../components/warehouse/WarehouseFilterTabs'
-import {
-  WarehouseEmptyState,
-  WarehouseErrorBanner,
-  WarehouseLoadingState,
-} from '../components/warehouse/WarehouseStates'
-import { WarehouseSummaryCards } from '../components/warehouse/WarehouseSummaryCards'
-import { WarehouseTable } from '../components/warehouse/WarehouseTable'
-import { WarehouseTransferModal } from '../components/warehouse/WarehouseTransferModal'
-import { useWarehouseStock } from '../components/warehouse/useWarehouseStock'
-import { filterStockItems } from '../lib/warehouse/mapStock'
-import type { GroupedStockItem, StockStatus } from '../types/warehouse'
-import type { PageId } from '../types/navigation'
+import { ReceiptPanel } from '@/components/warehouse/receiptPanel'
+import { StocktakePanel } from '@/components/warehouse/StocktakePanel'
+import { useWarehouseStock } from '@/components/warehouse/useWarehouseStock'
+import { WarehouseStockTab } from '@/components/warehouse/WarehouseStockTab'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import type { PageId } from '@/types/navigation'
 
 export interface WarehousePageProps {
   showCosts?: boolean
@@ -23,83 +13,33 @@ export interface WarehousePageProps {
 }
 
 export function WarehousePage({ showCosts = false, onNavigate }: WarehousePageProps) {
-  const { loading, error, groupedItems, summary, categories, reload } =
-    useWarehouseStock(showCosts)
-
-  const [searchQuery, setSearchQuery] = useState('')
-  const [activeStatus, setActiveStatus] = useState<'all' | StockStatus>('all')
-  const [selectedCategory, setSelectedCategory] = useState('all')
-  const [isTransferOpen, setIsTransferOpen] = useState(false)
-  const [transferTarget, setTransferTarget] = useState<GroupedStockItem | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
-
-  const filteredItems = useMemo(() => {
-    return filterStockItems(groupedItems, searchQuery, selectedCategory, activeStatus)
-  }, [groupedItems, searchQuery, selectedCategory, activeStatus])
-
-  const stockBlocked = groupedItems.length === 0
+  const { reload } = useWarehouseStock(showCosts)
 
   return (
-    <div className="space-y-6 text-coffee-950">
-      <ReceiptPanel onPosted={reload} />
-      <StocktakePanel showCosts={showCosts} onPosted={reload} />
-      {stockBlocked && loading ? (
-        <WarehouseLoadingState />
-      ) : stockBlocked && error ? (
-        <WarehouseErrorBanner message={error} onRetry={reload} />
-      ) : stockBlocked ? (
-        <WarehouseEmptyState onAddItem={() => onNavigate?.('master')} />
-      ) : (
-        <>
-          <WarehouseAlertBanner
-            successMessage={successMessage}
-            onClearSuccess={() => setSuccessMessage(null)}
-            error={error}
-            onRetry={reload}
-          />
-          <WarehouseSummaryCards summary={summary} showCosts={showCosts} />
-          <WarehouseFilterTabs
-            activeStatus={activeStatus}
-            onSelectStatus={setActiveStatus}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
-            categories={categories}
-            counts={{
-              all: summary.totalItems,
-              aman: summary.safeCount,
-              restock: summary.needRestockCount,
-              habis: summary.outOfStockCount,
-            }}
-            onOpenTransfer={() => {
-              setTransferTarget(null)
-              setIsTransferOpen(true)
-            }}
-          />
-          <WarehouseTable
-            items={filteredItems}
-            totalItemsCount={summary.totalItems}
-            showCosts={showCosts}
-            onTransferItem={(item) => {
-              setTransferTarget(item)
-              setIsTransferOpen(true)
-            }}
-          />
-          <WarehouseTransferModal
-            isOpen={isTransferOpen}
-            onClose={() => setIsTransferOpen(false)}
-            items={groupedItems}
-            preselectedItemId={transferTarget?.itemId}
-            onSuccess={(msg) => {
-              setIsTransferOpen(false)
-              setTransferTarget(null)
-              setSuccessMessage(msg)
-              reload()
-            }}
-          />
-        </>
-      )}
-    </div>
+    <Tabs defaultValue="stock" className="gap-4 md:gap-6">
+      <TabsList className="h-11 w-full justify-start overflow-x-auto sm:w-fit md:h-9">
+        <TabsTrigger value="stock" className="px-3">
+          <Boxes />
+          Stok
+        </TabsTrigger>
+        <TabsTrigger value="receipts" className="px-3">
+          <PackagePlus />
+          Penerimaan barang
+        </TabsTrigger>
+        <TabsTrigger value="stocktake" className="px-3">
+          <ClipboardCheck />
+          Stock opname
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="stock">
+        <WarehouseStockTab showCosts={showCosts} onNavigate={onNavigate} />
+      </TabsContent>
+      <TabsContent value="receipts">
+        <ReceiptPanel onPosted={reload} />
+      </TabsContent>
+      <TabsContent value="stocktake">
+        <StocktakePanel showCosts={showCosts} onPosted={reload} />
+      </TabsContent>
+    </Tabs>
   )
 }
