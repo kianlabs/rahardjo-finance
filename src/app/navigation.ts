@@ -11,6 +11,7 @@ import {
   Settings,
   ShoppingCart,
   TrendingUp,
+  UsersRound,
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
@@ -37,6 +38,7 @@ export const PAGE_PATHS: Record<PageId, string> = {
   finance: '/laba-rugi',
   settings: '/pengaturan',
   reports: '/laporan',
+  users: '/pengguna',
 }
 
 export const PAGE_ICONS: Record<PageId, LucideIcon> = {
@@ -53,6 +55,7 @@ export const PAGE_ICONS: Record<PageId, LucideIcon> = {
   finance: TrendingUp,
   settings: Settings,
   reports: FileText,
+  users: UsersRound,
 }
 
 export interface NavGroupConfig {
