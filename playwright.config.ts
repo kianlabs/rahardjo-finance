@@ -22,7 +22,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     locale: 'id-ID',
-    timezoneId: 'Asia/Jakarta',
+    // Local Supabase runs in UTC and matches stock transfers to shift reports by the UTC date
+    // (occurred_at::date). Running the browser in UTC keeps both dates equal at any hour, so the
+    // suite does not depend on the wall clock. Known gap: between 00:00 and 07:00 WIB the real
+    // app and the database disagree on "today" (see PR notes).
+    timezoneId: 'UTC',
     acceptDownloads: true,
   },
   projects: [

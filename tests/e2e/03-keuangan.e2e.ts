@@ -84,14 +84,16 @@ test.describe('Keuangan (ADMIN)', () => {
     await expect(dialog).toBeHidden()
 
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: /Ekspor laporan/ }).click()
+    await page.getByRole('button', { name: /^Ekspor/ }).click()
+    await page.getByRole('menuitem', { name: 'CSV' }).click()
     expect((await download).suggestedFilename()).toMatch(/\.csv$/)
   })
 
-  test('laporan: unduh CSV', async ({ page }) => {
+  test('laporan: ekspor CSV', async ({ page }) => {
     await openPage(page, '/laporan')
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: /Unduh CSV/ }).click()
+    await page.getByRole('button', { name: /^Ekspor/ }).click()
+    await page.getByRole('menuitem', { name: 'CSV' }).click()
     expect((await download).suggestedFilename()).toMatch(/\.csv$/)
   })
 })

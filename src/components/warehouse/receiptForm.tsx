@@ -6,23 +6,25 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { createDraftReceipt } from '@/lib/data/receipts'
 import type { ReceiptFormOptions } from '@/lib/data/receipts'
 import { validateReceiptInput } from '@/lib/warehouse/receiptSchema'
-import { blankLine, todayIsoDate, type ReceiptLineDraft } from './receiptFormat'
+import { blankLine, priceErrorsByLine, todayIsoDate, type ReceiptLineDraft } from './receiptFormat'
 import { ReceiptHeaderFields, type ReceiptHeaderValues } from './receiptHeaderFields'
 import { ReceiptLineRow } from './receiptLineRow'
+import { ReceiptTotal } from './receiptTotal'
 
 interface ReceiptFormProps {
   open: boolean
   options: ReceiptFormOptions
+  showCosts?: boolean
   onClose: () => void
   onCreated: (message: string) => void
 }
 
-export function ReceiptForm({ open, options, onClose, onCreated }: ReceiptFormProps) {
+export function ReceiptForm({ open, options, showCosts, onClose, onCreated }: ReceiptFormProps) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       <SheetContent side="right" className="w-full gap-0 sm:max-w-2xl">
         {/* Body mounts only while open, so every new receipt starts from a blank form. */}
-        <ReceiptFormBody options={options} onClose={onClose} onCreated={onCreated} />
+        <ReceiptFormBody options={options} showCosts={showCosts} onClose={onClose} onCreated={onCreated} />
       </SheetContent>
     </Sheet>
   )
@@ -30,7 +32,7 @@ export function ReceiptForm({ open, options, onClose, onCreated }: ReceiptFormPr
 
 type ReceiptFormBodyProps = Omit<ReceiptFormProps, 'open'>
 
-function ReceiptFormBody({ options, onClose, onCreated }: ReceiptFormBodyProps) {
+function ReceiptFormBody({ options, showCosts = false, onClose, onCreated }: ReceiptFormBodyProps) {
   const [header, setHeader] = useState<ReceiptHeaderValues>(() => ({
     vendorId: '',
     receivedDate: todayIsoDate(),
@@ -40,6 +42,7 @@ function ReceiptFormBody({ options, onClose, onCreated }: ReceiptFormBodyProps) 
   const [lines, setLines] = useState<ReceiptLineDraft[]>(() => [blankLine(options)])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [priceErrors, setPriceErrors] = useState<Record<number, string>>({})
 
   function updateLine(index: number, patch: Partial<ReceiptLineDraft>) {
     setLines((current) => current.map((line, lineIndex) => (lineIndex === index ? { ...line, ...patch } : line)))
@@ -48,17 +51,26 @@ function ReceiptFormBody({ options, onClose, onCreated }: ReceiptFormBodyProps) 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setErrorMessage(null)
+    setPriceErrors({})
     const payload = {
       ...header,
-      lines: lines.map((line) => ({ itemId: line.itemId, unitId: line.unitId, quantity: Number(line.quantity) })),
+      lines: lines.map((line) => ({
+        itemId: line.itemId,
+        unitId: line.unitId,
+        quantity: Number(line.quantity),
+        ...(showCosts ? { unitPrice: line.unitPrice } : {}),
+      })),
     }
-    const parsed = validateReceiptInput(payload)
+    const parsed = validateReceiptInput(payload, { requirePrice: showCosts })
     if (!parsed.success) {
-      setErrorMessage(parsed.error.issues[0]?.message || 'Data penerimaan tidak valid.')
+      const byLine = priceErrorsByLine(parsed.error.issues)
+      setPriceErrors(byLine)
+      const other = parsed.error.issues.find((issue) => !(issue.path[0] === 'lines' && issue.path[2] === 'unitPrice'))
+      setErrorMessage(other ? other.message : 'Periksa harga satuan yang ditandai.')
       return
     }
     setIsSubmitting(true)
-    const result = await createDraftReceipt(payload)
+    const result = await createDraftReceipt(payload, { requirePrice: showCosts })
     setIsSubmitting(false)
     if (!result.success) {
       setErrorMessage(result.error || 'Gagal menyimpan draf penerimaan.')
@@ -122,8 +134,13 @@ function ReceiptFormBody({ options, onClose, onCreated }: ReceiptFormBodyProps) 
               options={options}
               disabled={isSubmitting}
               canRemove={lines.length > 1}
+              showCosts={showCosts}
+              priceError={priceErrors[index]}
               onChange={(patch) => updateLine(index, patch)}
-              onRemove={() => setLines((current) => current.filter((_, lineIndex) => lineIndex !== index))}
+              onRemove={() => {
+                setPriceErrors({})
+                setLines((current) => current.filter((_, lineIndex) => lineIndex !== index))
+              }}
             />
           ))}
           <p className="text-xs text-muted-foreground">
@@ -132,6 +149,7 @@ function ReceiptFormBody({ options, onClose, onCreated }: ReceiptFormBodyProps) 
         </div>
       </div>
 
+      {showCosts && <ReceiptTotal lines={lines} />}
       <SheetFooter className="border-t sm:flex-row sm:justify-end">
         <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
           Batal

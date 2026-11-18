@@ -84,12 +84,12 @@ interface DbError {
   code?: string
 }
 
-function blankToNull(value: string | undefined): string | null {
+export function blankToNull(value: string | undefined): string | null {
   const trimmed = value?.trim() ?? ''
   return trimmed ? trimmed : null
 }
 
-function formatDbError(error: DbError | null, fallback: string): string {
+export function formatDbError(error: DbError | null, fallback: string): string {
   const message = error?.message?.trim() ?? ''
   if (error?.code === '23505') {
     return 'Data yang sama sudah ada. Gunakan nama atau kode yang lain.'

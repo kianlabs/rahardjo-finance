@@ -12,10 +12,11 @@ import { ReceiptList } from './receiptList'
 import { PostConfirmDialog } from './receiptPostDialog'
 
 interface ReceiptPanelProps {
+  showCosts?: boolean
   onPosted?: () => void
 }
 
-export function ReceiptPanel({ onPosted }: ReceiptPanelProps) {
+export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps) {
   const [receipts, setReceipts] = useState<ReceiptSummary[]>([])
   const [options, setOptions] = useState<ReceiptFormOptions | null>(null)
   const [loading, setLoading] = useState(true)
@@ -111,6 +112,7 @@ export function ReceiptPanel({ onPosted }: ReceiptPanelProps) {
         <ReceiptForm
           open={formOpen}
           options={options}
+          showCosts={showCosts}
           onClose={() => setFormOpen(false)}
           onCreated={(message) => {
             setFormOpen(false)

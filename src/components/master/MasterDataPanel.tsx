@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { setItemActive, setVendorActive } from '@/lib/master/data'
 import { CategoryTab } from './CategoryTab'
 import { ConversionTab } from './ConversionTab'
+import { ImportButton } from './import/ImportButton'
 import { ItemTab } from './ItemTab'
 import { UnitTab } from './UnitTab'
 import { useMasterCatalog, type RunMasterAction } from './useMasterCatalog'
@@ -61,10 +62,13 @@ export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
 
   return (
     <div className="grid gap-4 md:gap-6">
-      <p className="text-sm text-muted-foreground">
-        Kategori, satuan, vendor, dan item bisa diedit untuk membetulkan salah ketik. Konversi satuan dan batas
-        pemakaian hanya diubah Admin. Data ini yang dipakai gudang dan penerimaan.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Kategori, satuan, vendor, dan item bisa diedit untuk membetulkan salah ketik. Konversi satuan dan batas
+          pemakaian hanya diubah Admin. Data ini yang dipakai gudang dan penerimaan.
+        </p>
+        {isAdmin && <ImportButton catalog={catalog} onImported={reload} />}
+      </div>
       {!isAdmin && (
         <Alert>
           <Info />

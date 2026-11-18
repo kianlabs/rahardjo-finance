@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  parsePrice,
+  parsePriceInput,
   receiptInputSchema,
   resolveConversionFactor,
   validateReceiptInput,
@@ -159,5 +161,105 @@ describe('resolveConversionFactor', () => {
   it('menolak item yang tidak ditemukan', () => {
     const result = resolveConversionFactor(null, 'unit-kg', [])
     expect(result).toEqual({ error: 'Item tidak ditemukan.' })
+  })
+})
+
+describe('harga satuan penerimaan', () => {
+  const base = {
+    vendorId: 'v1',
+    receivedDate: '2026-11-17',
+    lines: [{ itemId: 'i1', unitId: 'u1', quantity: 2 }],
+  }
+  function withPrice(unitPrice: unknown) {
+    return receiptInputSchema.safeParse({ ...base, lines: [{ ...base.lines[0], unitPrice }] })
+  }
+
+  it('boleh dikosongkan', () => {
+    expect(receiptInputSchema.safeParse(base).success).toBe(true)
+    const blank = withPrice('')
+    expect(blank.success).toBe(true)
+    if (blank.success) expect(blank.data.lines[0].unitPrice).toBeUndefined()
+  })
+
+  it.each([
+    [150, 150],
+    ['150', 150],
+    ['1500.5', 1500.5],
+    ['1.500,5', 1500.5],
+    ['1.500', 1500],
+    ['0', 0],
+  ])('menerima %s', (input, expected) => {
+    const result = withPrice(input)
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.data.lines[0].unitPrice).toBe(expected)
+  })
+
+  it.each([-1, '-5', 'abc', Number.NaN, Number.POSITIVE_INFINITY])('menolak %s', (input) => {
+    expect(withPrice(input).success).toBe(false)
+  })
+
+  it('parsePriceInput mengembalikan undefined untuk kosong', () => {
+    expect(parsePriceInput('  ')).toBeUndefined()
+  })
+})
+
+describe('harga satuan wajib untuk admin', () => {
+  const base = { vendorId: 'v1', receivedDate: '2026-11-17' }
+  function run(unitPrice: unknown, requirePrice: boolean) {
+    const line = { itemId: 'i1', unitId: 'u1', quantity: 2, unitPrice }
+    return validateReceiptInput({ ...base, lines: [line] }, { requirePrice })
+  }
+
+  it('admin: kosong ditolak dengan pesan wajib diisi', () => {
+    for (const blank of ['', '  ', undefined]) {
+      const result = run(blank, true)
+      expect(result.success).toBe(false)
+      if (!result.success) {
+        expect(result.error.issues[0].message).toBe('Harga satuan wajib diisi. Isi 0 hanya jika barang gratis.')
+        expect(result.error.issues[0].path).toEqual(['lines', 0, 'unitPrice'])
+      }
+    }
+  })
+
+  it('admin: 0 dan 1.500,5 diterima', () => {
+    expect(run('0', true).success).toBe(true)
+    const result = run('1.500,5', true)
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.data.lines[0].unitPrice).toBe(1500.5)
+  })
+
+  it('barista: kosong tetap diterima', () => {
+    const result = run('', false)
+    expect(result.success).toBe(true)
+    if (result.success) expect(result.data.lines[0].unitPrice).toBeUndefined()
+  })
+})
+
+describe('parsePriceInput ketat', () => {
+  it.each([
+    ['1500.5', 1500.5],
+    ['1.500,5', 1500.5],
+    ['1.500', 1500],
+    ['1,5', 1.5],
+    ['1.234.567', 1234567],
+    ['1000000000', 1_000_000_000],
+    ['0', 0],
+  ])('menerima %s', (input, expected) => {
+    expect(parsePriceInput(input)).toBe(expected)
+  })
+
+  it.each(['1.234,5.6', '1,2,3', '1.5.0', ',5', '5,', '1.50,5', 'abc', '-5'])('menolak malformed %s', (input) => {
+    expect(parsePriceInput(input)).toBeNaN()
+    expect(parsePrice(input).ok).toBe(false)
+  })
+
+  it('menolak di atas 1 miliar dengan pesan', () => {
+    expect(parsePrice('1000000001')).toEqual({ ok: false, message: 'Harga terlalu besar.' })
+    expect(parsePrice(2_000_000_000)).toEqual({ ok: false, message: 'Harga terlalu besar.' })
+  })
+
+  it('menolak lebih dari 2 desimal dengan pesan', () => {
+    expect(parsePrice('1,234')).toEqual({ ok: false, message: 'Maksimal 2 angka desimal.' })
+    expect(parsePrice('1500.123')).toEqual({ ok: false, message: 'Maksimal 2 angka desimal.' })
   })
 })

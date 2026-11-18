@@ -35,7 +35,7 @@ export function WarehousePage({ showCosts = false, onNavigate }: WarehousePagePr
         <WarehouseStockTab showCosts={showCosts} onNavigate={onNavigate} />
       </TabsContent>
       <TabsContent value="receipts">
-        <ReceiptPanel onPosted={reload} />
+        <ReceiptPanel showCosts={showCosts} onPosted={reload} />
       </TabsContent>
       <TabsContent value="stocktake">
         <StocktakePanel showCosts={showCosts} onPosted={reload} />
