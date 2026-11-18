@@ -1,14 +1,99 @@
 import { supabase } from '../supabase'
+import { getTodayDateString } from '../daily/aggregate'
 import { fetchMonthlyItemsWithMeta, fetchMonthlyShiftLines } from '../data/monthlyRecap'
 import { fetchWarehouseStock } from '../data/stock'
 import { aggregateMonthlyUsage } from '../monthly/aggregate'
 import { getCurrentYearMonth, getMonthDateRange } from '../monthly/dateUtils'
 import { groupStockBalances } from '../warehouse/mapStock'
-import { buildDashboardModel, type DashboardModel } from './summary'
+import { buildDashboardModel, type DashboardModel, type TodayShiftStatus } from './summary'
 
 export interface DashboardLoadResult {
   data: DashboardModel | null
   error: string | null
+}
+
+async function fetchTodayShifts(today: string): Promise<TodayShiftStatus[]> {
+  try {
+    const { data: shifts } = await supabase.from('shifts').select('id, code, name').order('code')
+    const shiftList = (shifts ?? []) as { id: string; code: string; name: string }[]
+
+    const { data: reports } = await supabase
+      .from('shift_reports')
+      .select('id, shift_id, incharge_id, status, submitted_at')
+      .eq('report_date', today)
+
+    const inchargeIds = Array.from(
+      new Set(
+        (reports ?? [])
+          .map((r: { incharge_id: string | null }) => r.incharge_id)
+          .filter((id): id is string => Boolean(id))
+      )
+    )
+
+    const profileMap = new Map<string, string>()
+    if (inchargeIds.length > 0) {
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', inchargeIds)
+      for (const p of (profiles ?? []) as { id: string; full_name: string | null }[]) {
+        if (p.full_name) profileMap.set(p.id, p.full_name)
+      }
+    }
+
+    const result: TodayShiftStatus[] = [
+      {
+        shiftCode: 'SHIFT_1',
+        shiftName: 'Shift 1 (Pagi)',
+        status: 'NOT_CREATED',
+        inchargeName: '—',
+        submittedAt: null,
+      },
+      {
+        shiftCode: 'SHIFT_2',
+        shiftName: 'Shift 2 (Sore - Malam)',
+        status: 'NOT_CREATED',
+        inchargeName: '—',
+        submittedAt: null,
+      },
+    ]
+
+    for (const s of shiftList) {
+      const code = s.code as 'SHIFT_1' | 'SHIFT_2'
+      if (code !== 'SHIFT_1' && code !== 'SHIFT_2') continue
+      const target = result.find((r) => r.shiftCode === code)
+      if (!target) continue
+      if (s.name) target.shiftName = s.name
+      const report = (reports ?? []).find(
+        (r: { shift_id: string; status: 'DRAFT' | 'SUBMITTED' | 'LOCKED'; incharge_id: string | null; submitted_at: string | null }) =>
+          r.shift_id === s.id
+      )
+      if (report) {
+        target.status = report.status
+        target.inchargeName = report.incharge_id ? profileMap.get(report.incharge_id) ?? '—' : '—'
+        target.submittedAt = report.submitted_at
+      }
+    }
+
+    return result
+  } catch {
+    return [
+      {
+        shiftCode: 'SHIFT_1',
+        shiftName: 'Shift 1 (Pagi)',
+        status: 'NOT_CREATED',
+        inchargeName: '—',
+        submittedAt: null,
+      },
+      {
+        shiftCode: 'SHIFT_2',
+        shiftName: 'Shift 2 (Sore - Malam)',
+        status: 'NOT_CREATED',
+        inchargeName: '—',
+        submittedAt: null,
+      },
+    ]
+  }
 }
 
 async function fetchMonthRevenue(
@@ -49,12 +134,14 @@ async function fetchMonthRevenue(
 export async function loadDashboard(now: Date = new Date()): Promise<DashboardLoadResult> {
   const yearMonth = getCurrentYearMonth(now)
   const range = getMonthDateRange(yearMonth)
+  const today = getTodayDateString(now)
 
-  const [stockRes, itemsRes, linesRes, revenueRes] = await Promise.all([
+  const [stockRes, itemsRes, linesRes, revenueRes, todayShifts] = await Promise.all([
     fetchWarehouseStock(false),
     fetchMonthlyItemsWithMeta(),
     fetchMonthlyShiftLines(range.startDate, range.endDateExclusive),
     fetchMonthRevenue(range.startDate, range.endDateExclusive),
+    fetchTodayShifts(today),
   ])
 
   const error = stockRes.error || itemsRes.error || linesRes.error || revenueRes.error
@@ -71,6 +158,7 @@ export async function loadDashboard(now: Date = new Date()): Promise<DashboardLo
       revenueAmounts: revenueRes.data,
       stockItems,
       usage,
+      todayShifts,
     }),
     error: null,
   }

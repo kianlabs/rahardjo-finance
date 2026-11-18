@@ -190,6 +190,7 @@ export function ShiftPage({ userId }: ShiftPageProps) {
           isSaving={shift.isSaving}
           isSubmitting={shift.isSubmitting}
           revenueEntered={shift.revenueEntered}
+          lines={shift.lines}
           onCreateDraft={shift.handleCreateDraft}
           onSaveDraft={shift.handleSaveDraft}
           onSubmitReport={shift.handleSubmitReport}

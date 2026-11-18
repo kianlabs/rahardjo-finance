@@ -70,4 +70,35 @@ describe('dashboard summary', () => {
     expect(model.usageAlerts.map((item) => item.itemId)).toEqual(['over', 'warn'])
     expect(model.stockAlerts.map((item) => item.itemId)).toEqual(['c', 'a'])
   })
+
+  it('includes today shift statuses when provided', () => {
+    const model = buildDashboardModel({
+      yearMonth: '2026-11',
+      revenueAmounts: [],
+      stockItems: [],
+      usage: [],
+      todayShifts: [
+        {
+          shiftCode: 'SHIFT_1',
+          shiftName: 'Shift 1 (Pagi)',
+          status: 'SUBMITTED',
+          inchargeName: 'Budi Barista',
+          submittedAt: '2026-11-17T15:05:00Z',
+        },
+        {
+          shiftCode: 'SHIFT_2',
+          shiftName: 'Shift 2 (Sore)',
+          status: 'DRAFT',
+          inchargeName: 'Andi Barista',
+          submittedAt: null,
+        },
+      ],
+    })
+
+    expect(model.revenue).toBe(0)
+    expect(model.todayShifts).toHaveLength(2)
+    expect(model.todayShifts[0].status).toBe('SUBMITTED')
+    expect(model.todayShifts[0].inchargeName).toBe('Budi Barista')
+    expect(model.todayShifts[1].status).toBe('DRAFT')
+  })
 })

@@ -91,13 +91,14 @@ export function ShiftTableRow({ line, isReadOnly, error, onChange }: ShiftTableR
               )}
               <input
                 type="number"
+                inputMode="decimal"
                 step="any"
                 min="0"
                 disabled={isReadOnly}
                 value={val === 0 ? '' : val}
                 placeholder="0"
                 onChange={handleNumChange(field)}
-                className={`w-20 text-right text-xs font-semibold px-2.5 py-2 rounded-lg border transition-all ${
+                className={`w-24 text-right text-xs sm:text-sm font-semibold px-2.5 py-2 min-h-[40px] rounded-lg border transition-all ${
                   isCal ? 'pl-6' : ''
                 } ${
                   val > 0

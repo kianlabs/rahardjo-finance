@@ -3,30 +3,32 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '../../lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 disabled:pointer-events-none disabled:opacity-50 cursor-pointer shadow-xs active:scale-[0.98]',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B07335] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer active:scale-[0.98]',
   {
     variants: {
       variant: {
         default:
-          'bg-[#2B1E16] text-[#FAF7F2] hover:bg-[#3E2C20] shadow-sm border border-[#2B1E16]',
+          'bg-[#2B1B14] text-[#FFFDF8] hover:bg-[#3A261C] hover:brightness-[0.92] border border-[#2B1B14]',
         primary:
-          'bg-amber-600 text-white hover:bg-amber-700 shadow-sm border border-amber-700/50',
-        destructive:
-          'bg-rose-600 text-white hover:bg-rose-700 shadow-sm border border-rose-700',
-        outline:
-          'border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 hover:text-stone-900',
+          'bg-[#B07335] text-[#FFFDF8] hover:bg-[#9C632C] border border-[#B07335]',
+        amber:
+          'bg-[#B07335] text-[#FFFDF8] hover:bg-[#9C632C] border border-[#B07335]',
         secondary:
-          'bg-stone-100 text-stone-800 hover:bg-stone-200 border border-stone-200',
+          'bg-[#F3E6D2] text-[#2A1A12] hover:bg-[#EBDBC3] border border-[#E8D9C3]',
+        outline:
+          'border border-[#E9DCCB] bg-white/60 text-[#2A1A12] hover:bg-[#F6EFE4]',
+        destructive:
+          'bg-[#F9DDD8] text-[#8F2A1E] border border-[#F0BCB5] hover:bg-[#F5C7C0]',
         ghost:
-          'hover:bg-stone-100 text-stone-700 hover:text-stone-900 shadow-none',
+          'text-[#2A1A12] hover:bg-[#F3E6D2]/60 shadow-none border border-transparent',
         link:
-          'text-amber-700 underline-offset-4 hover:underline shadow-none p-0 h-auto',
+          'text-[#B07335] underline-offset-4 hover:underline shadow-none p-0 h-auto min-h-0',
       },
       size: {
-        default: 'h-9 px-3.5 py-2',
-        sm: 'h-8 rounded-md px-3 text-[11px]',
-        lg: 'h-10 rounded-lg px-5 text-sm',
-        icon: 'h-8 w-8 p-0',
+        default: 'h-10 min-h-[44px] px-4 py-2 text-xs font-semibold rounded-[10px]',
+        sm: 'h-8 min-h-[32px] rounded-[8px] px-3 text-[11px] font-medium',
+        lg: 'h-12 min-h-[48px] rounded-[12px] px-6 text-sm font-semibold',
+        icon: 'h-10 w-10 min-h-[44px] min-w-[44px] p-0 rounded-[10px]',
       },
     },
     defaultVariants: {
@@ -54,3 +56,5 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   }
 )
 Button.displayName = 'Button'
+
+export { buttonVariants }

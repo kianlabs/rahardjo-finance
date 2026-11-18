@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { Coffee, X } from 'lucide-react'
 
 interface SidebarHeaderProps {
   onClose?: () => void
@@ -6,23 +6,17 @@ interface SidebarHeaderProps {
 
 export function SidebarHeader({ onClose }: SidebarHeaderProps) {
   return (
-    <div className="h-18 px-5 flex items-center justify-between border-b border-[#2C1F18]/80 shrink-0">
+    <div className="flex items-center justify-between gap-3 px-2 py-1 shrink-0">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-lg bg-[#271B14] border border-[#3E2B20] flex items-center justify-center text-amber-200 shadow-inner">
-          <svg
-            className="w-5 h-5 fill-current"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path d="M7 4h6.5a4.5 4.5 0 0 1 3.18 7.68L20 20h-3.2l-3.08-7.7H9.5V20H7V4zm2.5 2.5v5.8h4a2.9 2.9 0 0 0 0-5.8h-4z" />
-          </svg>
+        <div className="w-10 h-10 rounded-[12px] bg-[#B07335] flex items-center justify-center shrink-0 shadow-sm">
+          <Coffee className="w-[22px] h-[22px] text-[#FFFDF8] stroke-[1.8]" />
         </div>
         <div>
-          <div className="text-sm font-black tracking-widest text-[#FBF8F4] uppercase font-sans">
-            Rahardjo
+          <div className="font-serif text-[18px] font-semibold text-[#FFFDF8] leading-tight">
+            Rahardjo Coffee
           </div>
-          <div className="text-[10px] font-medium tracking-[0.22em] text-stone-400 uppercase">
-            Coffee
+          <div className="text-[12px] text-[#B9A592] leading-tight">
+            Finance &amp; Inventory
           </div>
         </div>
       </div>
@@ -31,7 +25,7 @@ export function SidebarHeader({ onClose }: SidebarHeaderProps) {
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-md text-stone-400 hover:text-white hover:bg-[#2C1F18] lg:hidden cursor-pointer"
+          className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[#E9DCCB] hover:text-[#FFFDF8] hover:bg-[#3A261C] lg:hidden cursor-pointer transition-colors"
           aria-label="Tutup menu navigasi"
         >
           <X className="w-5 h-5" />

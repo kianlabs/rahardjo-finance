@@ -1,21 +1,20 @@
 import { LogOut } from 'lucide-react'
-
 import { useAuth } from '../../lib/auth/useAuth'
 
 export function SidebarFooter() {
   const { signOut } = useAuth()
 
   return (
-    <div className="p-3 border-t border-[#2C1F18]/80 bg-[#140D0A] shrink-0">
-      <div className="flex items-center justify-between gap-2 px-1 py-1">
-        <div className="flex items-center gap-2 text-[11px] text-stone-400">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-medium text-stone-300">Sistem Terhubung</span>
+    <div className="pt-2 border-t border-[#3A261C] shrink-0">
+      <div className="flex items-center justify-between gap-2 px-2 py-1">
+        <div className="flex items-center gap-2 text-[11px] text-[#B9A592]">
+          <span className="w-2 h-2 rounded-full bg-[#285A33] animate-pulse" />
+          <span className="font-medium text-[#E9DCCB]">Sistem Online</span>
         </div>
         <button
           type="button"
           onClick={() => void signOut()}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-stone-400 hover:text-red-300 hover:bg-red-950/40 border border-transparent hover:border-red-900/40 transition-colors text-xs font-medium cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg text-[#E9DCCB] hover:text-[#F9DDD8] hover:bg-[#8F2A1E]/30 transition-colors text-xs font-medium cursor-pointer"
           title="Keluar dari sesi"
           aria-label="Keluar dari sistem"
         >

@@ -1,7 +1,6 @@
 import { Button } from '../ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table'
-import { Plus } from 'lucide-react'
 import type { DailyItemRow } from '../../lib/daily/aggregate'
 
 interface DailyItemTableProps {
@@ -12,22 +11,15 @@ interface DailyItemTableProps {
 
 export function DailyItemTable({ items, onBack, onSave }: DailyItemTableProps) {
   return (
-    <Card className="bg-white border-stone-200 shadow-2xs">
-      <CardHeader className="flex flex-row items-center justify-between pb-3">
+    <Card className="bg-white border-cream-200 shadow-2xs">
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 gap-2">
         <div>
-          <CardTitle className="text-base font-bold text-stone-900">
-            Daily Beverage Inventory
+          <CardTitle className="text-base font-bold text-coffee-950">
+            Rekap Bahan Baku Harian
           </CardTitle>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            className="flex items-center gap-1.5 bg-[#2B1E16] text-[#FAF7F2] hover:bg-[#3E2C20]"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Tambah Item</span>
-          </Button>
+          <p className="text-xs text-coffee-600 mt-0.5">
+            Ringkasan mutasi stok meja bar dari Shift 1 dan Shift 2
+          </p>
         </div>
       </CardHeader>
 

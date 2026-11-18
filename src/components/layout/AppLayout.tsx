@@ -20,7 +20,7 @@ export function AppLayout({
 }: AppLayoutProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false)
 
-  // Tutup drawer jika tombol Escape ditekan
+  // Close drawer if Escape is pressed
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape' && isMobileOpen) {
@@ -32,9 +32,9 @@ export function AppLayout({
   }, [isMobileOpen])
 
   return (
-    <div className="min-h-screen bg-cream-100 flex text-coffee-950 font-sans">
+    <div className="min-h-screen bg-[#F6EFE4] text-[#2A1A12] font-sans flex">
       {/* 1. Desktop Sidebar (Fixed di kiri pada layar >= 1024px / lg) */}
-      <div className="hidden lg:block w-64 shrink-0 h-screen sticky top-0 z-40">
+      <div className="hidden lg:block w-[248px] shrink-0 h-screen sticky top-0 z-40">
         <Sidebar activePage={activePage} onNavigate={onNavigate} />
       </div>
 
@@ -43,13 +43,13 @@ export function AppLayout({
         <div className="fixed inset-0 z-50 lg:hidden flex">
           {/* Backdrop overlay gelap dengan efek blur halus */}
           <div
-            className="fixed inset-0 bg-coffee-950/60 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-[#1A100B]/60 backdrop-blur-xs transition-opacity cursor-pointer"
             onClick={() => setIsMobileOpen(false)}
             aria-hidden="true"
           />
 
-          {/* Drawer Panel */}
-          <div className="relative z-50 flex-1 max-w-xs w-full shadow-2xl">
+          {/* Drawer Panel with 248px width matching desktop */}
+          <div className="relative z-50 w-[248px] h-full shadow-2xl animate-in slide-in-from-left duration-200">
             <Sidebar
               activePage={activePage}
               onNavigate={onNavigate}

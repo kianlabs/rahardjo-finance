@@ -155,7 +155,7 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
       {/* Grid: 2 Groups of Inputs */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* GROUP 1: Stok Awal & Tambahan Gudang */}
-        <div className="bg-cream-50/70 p-3.5 rounded-xl border border-cream-200 space-y-3">
+        <div className="bg-cream-50/70 p-3.5 sm:p-4 rounded-xl border border-cream-200 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-coffee-900 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-coffee-700" />
@@ -171,7 +171,7 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
                 <Lock className="w-2.5 h-2.5 text-coffee-500" />
                 Sisa Lalu
               </label>
-              <div className="w-full text-right text-xs font-bold px-2.5 py-2 bg-cream-100 rounded-lg border border-cream-300 text-coffee-700">
+              <div className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] flex items-center justify-end bg-cream-100 rounded-xl border border-cream-300 text-coffee-700">
                 {line.opening_qty}
               </div>
             </div>
@@ -183,13 +183,14 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
               </label>
               <input
                 type="number"
+                inputMode="decimal"
                 step="any"
                 min="0"
                 disabled={isReadOnly}
                 value={line.incoming_1_qty === 0 ? '' : line.incoming_1_qty}
                 placeholder="0"
                 onChange={handleNumChange('incoming_1_qty')}
-                className="w-full text-right text-xs font-bold px-2.5 py-2 bg-white rounded-lg border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
+                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
               />
             </div>
 
@@ -200,20 +201,21 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
               </label>
               <input
                 type="number"
+                inputMode="decimal"
                 step="any"
                 min="0"
                 disabled={isReadOnly}
                 value={line.incoming_2_qty === 0 ? '' : line.incoming_2_qty}
                 placeholder="0"
                 onChange={handleNumChange('incoming_2_qty')}
-                className="w-full text-right text-xs font-bold px-2.5 py-2 bg-white rounded-lg border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
+                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
               />
             </div>
           </div>
         </div>
 
         {/* GROUP 2: Pemakaian, Kalibrasi & Waste */}
-        <div className="bg-cream-50/70 p-3.5 rounded-xl border border-cream-200 space-y-3">
+        <div className="bg-cream-50/70 p-3.5 sm:p-4 rounded-xl border border-cream-200 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-coffee-900 flex items-center gap-1.5">
               <Coffee className="w-3.5 h-3.5 text-coffee-700" />
@@ -230,13 +232,14 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
               </label>
               <input
                 type="number"
+                inputMode="decimal"
                 step="any"
                 min="0"
                 disabled={isReadOnly}
                 value={line.sold_qty === 0 ? '' : line.sold_qty}
                 placeholder="0"
                 onChange={handleNumChange('sold_qty')}
-                className="w-full text-right text-xs font-bold px-2.5 py-2 bg-white rounded-lg border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
+                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
               />
             </div>
 
@@ -248,13 +251,14 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
               </label>
               <input
                 type="number"
+                inputMode="decimal"
                 step="any"
                 min="0"
                 disabled={isReadOnly}
                 value={line.calibration_qty === 0 ? '' : line.calibration_qty}
                 placeholder="0"
                 onChange={handleNumChange('calibration_qty')}
-                className="w-full text-right text-xs font-bold px-2.5 py-2 bg-white rounded-lg border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
+                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
               />
             </div>
 
@@ -266,13 +270,14 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
               </label>
               <input
                 type="number"
+                inputMode="decimal"
                 step="any"
                 min="0"
                 disabled={isReadOnly}
                 value={line.waste_qty === 0 ? '' : line.waste_qty}
                 placeholder="0"
                 onChange={handleNumChange('waste_qty')}
-                className={`w-full text-right text-xs font-bold px-2.5 py-2 rounded-lg border transition-all ${
+                className={`w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] rounded-xl border transition-all ${
                   line.waste_qty > 0
                     ? 'border-red-400 bg-red-50/50 text-red-950'
                     : 'border-cream-300 bg-white text-coffee-950'
@@ -283,9 +288,19 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
         </div>
       </div>
 
+      {/* Explicit Negative Closing Warning (Text + Icon) */}
+      {isNegative && (
+        <div className="flex items-center gap-2 p-3 rounded-xl bg-red-100 border border-red-300 text-red-950 text-xs font-semibold">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" />
+          <span>
+            Stok akhir minus ({line.closing_qty} {line.unit_symbol})! Jumlah terpakai, kalibrasi, atau waste melebihi stok yang tersedia.
+          </span>
+        </div>
+      )}
+
       {/* Alasan Waste (shown prominently when waste > 0) */}
       {line.waste_qty > 0 && (
-        <div className="bg-red-50/60 p-3.5 rounded-xl border border-red-200 space-y-2">
+        <div className="bg-red-50/60 p-3.5 sm:p-4 rounded-xl border border-red-200 space-y-2.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-red-950 flex items-center gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
@@ -294,37 +309,43 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
             <span className="text-[10px] text-red-700 font-semibold">Wajib Diisi</span>
           </div>
 
+          {/* Select Dropdown for quick selection */}
+          <select
+            disabled={isReadOnly}
+            value={QUICK_WASTE_REASONS.includes(line.waste_reason || '') ? (line.waste_reason || '') : (line.waste_reason ? 'Lainnya' : '')}
+            onChange={(e) => {
+              const val = e.target.value
+              if (val === 'Lainnya') {
+                if (QUICK_WASTE_REASONS.includes(line.waste_reason || '')) {
+                  handleReasonChange('')
+                }
+              } else {
+                handleReasonChange(val)
+              }
+            }}
+            className="w-full text-xs sm:text-sm font-medium px-3 min-h-[44px] bg-white rounded-xl border border-red-200 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-red-500"
+          >
+            <option value="">-- Pilih Alasan Rusak / Kedaluwarsa --</option>
+            <option value="Susu basi / kedaluwarsa">Susu basi / kedaluwarsa</option>
+            <option value="Tumpah saat racik">Tumpah saat racik</option>
+            <option value="Salah buat pesanan">Salah buat pesanan</option>
+            <option value="Kalibrasi rasa gagal">Kalibrasi rasa gagal</option>
+            <option value="Kemasan bocor / rusak">Kemasan bocor / rusak</option>
+            <option value="Lainnya">Lainnya (Tulis alasan sendiri di bawah)</option>
+          </select>
+
+          {/* Text Input for details or custom reason */}
           <input
             type="text"
             disabled={isReadOnly}
             value={line.waste_reason || ''}
-            placeholder="Ketik alasan atau pilih tombol cepat di bawah..."
+            placeholder="Atau ketik keterangan alasan terbuang..."
             maxLength={200}
             onChange={(e) => handleReasonChange(e.target.value)}
-            className={`w-full text-xs font-medium px-3 py-2 bg-white rounded-lg border ${
+            className={`w-full text-xs sm:text-sm font-medium px-3 min-h-[44px] bg-white rounded-xl border ${
               isWasteMissing ? 'border-red-500 ring-1 ring-red-400' : 'border-red-200'
             } text-coffee-950 placeholder:text-coffee-400 focus:outline-none focus:ring-2 focus:ring-red-500`}
           />
-
-          {!isReadOnly && (
-            <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <span className="text-[10px] text-red-800 font-medium mr-1">Pilihan Cepat:</span>
-              {QUICK_WASTE_REASONS.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => handleReasonChange(r)}
-                  className={`text-[10px] px-2.5 py-1 rounded-full font-medium transition-colors cursor-pointer ${
-                    line.waste_reason === r
-                      ? 'bg-red-700 text-white shadow-xs'
-                      : 'bg-white border border-red-200 text-red-900 hover:bg-red-100'
-                  }`}
-                >
-                  {r}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       )}
 

@@ -1,5 +1,10 @@
-import { X } from 'lucide-react'
-
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '../ui/dialog'
 import { WarehouseTransferForm } from './WarehouseTransferForm'
 import type { GroupedStockItem } from '../../types/warehouse'
 
@@ -18,26 +23,17 @@ export function WarehouseTransferModal({
   preselectedItemId,
   onSuccess,
 }: WarehouseTransferModalProps) {
-  if (!isOpen) return null
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-stone-200 overflow-hidden">
-        <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-bold text-stone-900">Ambil dari Gudang ke Bar</h2>
-            <p className="text-[11px] text-stone-500">Gudang Utama &rarr; Meja Bar</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-serif text-lg">Transfer Gudang ke Bar</DialogTitle>
+          <DialogDescription className="text-xs text-coffee-700">
+            WH_MAIN ke BAR_OPS. Setiap transfer dicatat sebagai mutasi stok.
+          </DialogDescription>
+        </DialogHeader>
 
-        <div className="p-5">
+        <div className="pt-2">
           <WarehouseTransferForm
             items={items}
             preselectedItemId={preselectedItemId}
@@ -45,7 +41,7 @@ export function WarehouseTransferModal({
             onCancel={onClose}
           />
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   )
 }

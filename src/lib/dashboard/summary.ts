@@ -28,12 +28,21 @@ export interface DashboardStockAlert {
   status: 'habis' | 'restock'
 }
 
+export interface TodayShiftStatus {
+  shiftCode: 'SHIFT_1' | 'SHIFT_2'
+  shiftName: string
+  status: 'NOT_CREATED' | 'DRAFT' | 'SUBMITTED' | 'LOCKED'
+  inchargeName: string
+  submittedAt: string | null
+}
+
 export interface DashboardModel {
   monthLabel: string
   revenue: number
   stock: DashboardStockSlice
   usageAlerts: DashboardUsageAlert[]
   stockAlerts: DashboardStockAlert[]
+  todayShifts: TodayShiftStatus[]
 }
 
 function roundMoney(value: number): number {
@@ -49,6 +58,7 @@ export function buildDashboardModel(input: {
   revenueAmounts: number[]
   stockItems: GroupedStockItem[]
   usage: MonthlyItemUsage[]
+  todayShifts?: TodayShiftStatus[]
 }): DashboardModel {
   const summary = calculateStockSummary(input.stockItems)
   const usageAlerts: DashboardUsageAlert[] = input.usage
@@ -99,5 +109,6 @@ export function buildDashboardModel(input: {
     },
     usageAlerts,
     stockAlerts,
+    todayShifts: input.todayShifts ?? [],
   }
 }

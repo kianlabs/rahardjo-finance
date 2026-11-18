@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Toaster } from 'sonner'
 
 import { AppLayout } from './components/layout/AppLayout'
 import { AppLoading } from './components/common/AppLoading'
 import { Card } from './components/common/Card'
+import { OfflineNotice } from './components/ui/states'
 import { canAccess, defaultPageFor } from './lib/auth/access'
 import { useAuth } from './lib/auth/useAuth'
 import type { UserProfile } from './lib/auth/types'
@@ -40,7 +42,7 @@ function renderPageContent(
     case 'monthly':
       return <MonthlyPage canEditLimits={isAdmin} />
     case 'hpp':
-      return <MonthlyPage canEditLimits={isAdmin} />
+      return <FinancePage />
     case 'finance':
       return <FinancePage />
     case 'budget':
@@ -97,15 +99,19 @@ function MainLayout({ profile }: { profile: UserProfile }) {
 function App() {
   const { status, profile } = useAuth()
 
-  if (status === 'loading') {
-    return <AppLoading />
-  }
-
-  if (status === 'signedOut' || !profile) {
-    return <LoginPage />
-  }
-
-  return <MainLayout profile={profile} />
+  return (
+    <>
+      <Toaster richColors position="top-right" />
+      <OfflineNotice />
+      {status === 'loading' ? (
+        <AppLoading />
+      ) : status === 'signedOut' || !profile ? (
+        <LoginPage />
+      ) : (
+        <MainLayout profile={profile} />
+      )}
+    </>
+  )
 }
 
 export default App

@@ -10,6 +10,7 @@ import {
   Save,
   ShieldCheck,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { setShiftRevenue } from '../../lib/data/shiftReports'
 import { formatRupiah } from '../../lib/daily/revenue'
 import { parseRevenueInput } from '../../lib/shift/calc'
@@ -119,12 +120,17 @@ export function ShiftRevenueCard({
     setIsSaving(true)
     const res = await setShiftRevenue(reportId, parsed.value)
     setIsSaving(false)
-    if (res.error) return setError(res.error)
+    if (res.error) {
+      toast.error(res.error)
+      return setError(res.error)
+    }
 
     setCashRaw('')
     setNonCashRaw('')
     setDirectTotalRaw('')
-    setSuccessMsg(`Setoran omzet ${formatRupiah(parsed.value)} berhasil disimpan!`)
+    const msg = `Setoran omzet ${formatRupiah(parsed.value)} berhasil disimpan!`
+    setSuccessMsg(msg)
+    toast.success(msg)
     onRevenueSaved()
   }
 
@@ -198,7 +204,7 @@ export function ShiftRevenueCard({
               value={directTotalRaw}
               onChange={(e) => handleDirectChange(e.target.value)}
               placeholder="Contoh: 1.500.000"
-              className="w-full text-sm font-semibold pl-10 pr-4 py-2.5 bg-white rounded-xl border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:outline-none focus:ring-2 focus:ring-coffee-700 shadow-xs"
+              className="w-full text-base sm:text-lg font-bold pl-11 pr-4 min-h-[48px] bg-white rounded-xl border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:outline-none focus:ring-2 focus:ring-coffee-700 shadow-xs"
             />
           </div>
         </div>
@@ -225,7 +231,7 @@ export function ShiftRevenueCard({
                 value={cashRaw}
                 onChange={(e) => handleCashChange(e.target.value)}
                 placeholder="0"
-                className="w-full text-sm font-semibold pl-9 pr-3 py-2 bg-cream-50/50 rounded-lg border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-700"
+                className="w-full text-base sm:text-lg font-bold pl-10 pr-3 min-h-[48px] bg-cream-50/50 rounded-xl border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-700"
               />
             </div>
             <p className="text-[10px] text-coffee-600">Fisik kas kecil / cash hasil penjualan</p>
@@ -251,7 +257,7 @@ export function ShiftRevenueCard({
                 value={nonCashRaw}
                 onChange={(e) => handleNonCashChange(e.target.value)}
                 placeholder="0"
-                className="w-full text-sm font-semibold pl-9 pr-3 py-2 bg-cream-50/50 rounded-lg border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-700"
+                className="w-full text-base sm:text-lg font-bold pl-10 pr-3 min-h-[48px] bg-cream-50/50 rounded-xl border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-700"
               />
             </div>
             <p className="text-[10px] text-coffee-600">Total settlement QRIS, kartu debit &amp; transfer</p>

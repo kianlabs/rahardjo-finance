@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import {
-  Boxes,
-  CalendarCheck,
-  CalendarDays,
-  ChevronRight,
-  Clock,
+  BarChart3,
+  Calendar,
+  ClipboardList,
+  Database,
   FileText,
-  LayoutDashboard,
+  Home,
   Package,
-  PieChart,
+  Pencil,
+  Percent,
   Receipt,
   Settings,
+  ShoppingCart,
   TrendingUp,
   Wallet,
   type LucideIcon,
@@ -35,32 +36,27 @@ interface NavItemConfig {
   icon: LucideIcon
 }
 
-// Exactly ordered as in Notion Reference & Mockup Baseline
-const adminMainDashboardItems: NavItemConfig[] = [
-  { id: 'dashboard', label: 'Beranda', icon: LayoutDashboard },
-  { id: 'monthly', label: 'Rekap Bulanan', icon: CalendarDays },
+// 1:1 with 1_beranda.html navigation definitions
+const operationalNavItems: NavItemConfig[] = [
+  { id: 'dashboard', label: 'Beranda', icon: Home },
+  { id: 'warehouse', label: 'Gudang & Stok', icon: Package },
+  { id: 'shift', label: 'Laporan Shift', icon: ClipboardList },
+  { id: 'daily', label: 'Laporan Harian', icon: Calendar },
+  { id: 'monthly', label: 'Rekap Bulanan', icon: BarChart3 },
+  { id: 'master', label: 'Master Data', icon: Database },
+]
+
+const financeNavItems: NavItemConfig[] = [
   { id: 'budget', label: 'Budget', icon: Wallet },
-  { id: 'finance', label: 'Laba Rugi', icon: TrendingUp },
+  { id: 'purchase', label: 'Pembelian', icon: ShoppingCart },
   { id: 'expense', label: 'Pengeluaran', icon: Receipt },
-  { id: 'hpp', label: 'HPP & Pemakaian', icon: PieChart },
+  { id: 'hpp', label: 'HPP & Pemakaian', icon: Percent },
+  { id: 'finance', label: 'Laba Rugi', icon: TrendingUp },
+]
+
+const systemNavItems: NavItemConfig[] = [
+  { id: 'settings', label: 'Pengaturan & Backup', icon: Settings },
   { id: 'reports', label: 'Laporan', icon: FileText },
-  { id: 'settings', label: 'Pengaturan', icon: Settings },
-]
-
-const adminOperationalItems: NavItemConfig[] = [
-  { id: 'warehouse', label: 'Gudang & Stok', icon: Package },
-  { id: 'daily', label: 'Laporan Harian', icon: CalendarCheck },
-  { id: 'shift', label: 'Laporan Shift', icon: Clock },
-  { id: 'master', label: 'Master Data', icon: Boxes },
-]
-
-const baristaOperationalItems: NavItemConfig[] = [
-  { id: 'dashboard', label: 'Beranda Operasional', icon: LayoutDashboard },
-  { id: 'warehouse', label: 'Gudang & Stok', icon: Package },
-  { id: 'daily', label: 'Laporan Harian', icon: CalendarCheck },
-  { id: 'shift', label: 'Laporan Shift', icon: Clock },
-  { id: 'monthly', label: 'Rekap Bulanan', icon: CalendarDays },
-  { id: 'master', label: 'Master Data', icon: Boxes },
 ]
 
 interface NavSectionProps {
@@ -74,47 +70,41 @@ function NavSection({ title, items, activePage, onSelect }: NavSectionProps) {
   if (items.length === 0) return null
 
   return (
-    <div className="space-y-1">
-      <div className="px-3 pb-1 text-[10px] font-bold tracking-wider text-stone-400 uppercase">
+    <div>
+      <div className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#B9A592] px-3 pb-2 pt-1">
         {title}
       </div>
-      <div className="space-y-0.5">
+      <ul className="list-none m-0 p-0 flex flex-col gap-0.5">
         {items.map((item) => {
           const Icon = item.icon
           const isActive = item.id === activePage
           return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelect(item.id)}
-              className={`group w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all text-left cursor-pointer ${
-                isActive
-                  ? 'bg-[#38261C] text-[#FAF5EF] font-semibold border border-amber-800/40 shadow-xs'
-                  : 'text-stone-300 hover:bg-[#251A13] hover:text-white'
-              }`}
-            >
-              <Icon
-                className={`w-4 h-4 shrink-0 transition-colors ${
-                  isActive ? 'text-amber-400' : 'text-stone-400 group-hover:text-stone-200'
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => onSelect(item.id)}
+                className={`w-full flex items-center gap-3 min-h-[44px] px-3 rounded-[10px] text-[14px] leading-normal whitespace-nowrap cursor-pointer transition-colors text-left ${
+                  isActive
+                    ? 'bg-[#4A3025] text-[#FFFDF8] font-semibold shadow-xs'
+                    : 'text-[#E9DCCB] hover:bg-[#3A261C] hover:text-[#FFFDF8]'
                 }`}
-              />
-              <span className="truncate">{item.label}</span>
-              {isActive && (
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 ml-auto shrink-0 shadow-[0_0_6px_rgba(251,191,36,0.8)]" />
-              )}
-            </button>
+              >
+                <Icon className="w-5 h-5 shrink-0 stroke-[1.8]" />
+                <span className="truncate">{item.label}</span>
+              </button>
+            </li>
           )
         })}
-      </div>
+      </ul>
     </div>
   )
 }
 
-function getInitials(name?: string | null): string {
-  if (!name) return 'RC'
-  const parts = name.trim().split(/\s+/)
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return (parts[0][0] + parts[1][0]).toUpperCase()
+function getRoleInitial(role: string, name?: string | null): string {
+  if (role === 'ADMIN') return 'F'
+  if (role === 'BARISTA') return 'B'
+  if (name && name.trim().length > 0) return name.trim()[0].toUpperCase()
+  return 'R'
 }
 
 export function Sidebar({ activePage, onNavigate, onClose }: SidebarProps) {
@@ -123,68 +113,95 @@ export function Sidebar({ activePage, onNavigate, onClose }: SidebarProps) {
   const [localName, setLocalName] = useState<string | null>(null)
   const role = profile?.role ?? 'BARISTA'
   const isAdmin = role === 'ADMIN'
-  const displayName = localName ?? profile?.fullName ?? (isAdmin ? 'Finance' : 'Barista')
+  const roleName = isAdmin ? 'Finance / Owner' : 'Barista'
+  const displayName = localName ?? profile?.fullName ?? roleName
+  const roleInitial = getRoleInitial(role, displayName)
 
   function handleSelect(pageId: PageId) {
     onNavigate(pageId)
     if (onClose) onClose()
   }
 
+  const visibleOps = operationalNavItems.filter((i) => canAccess(role, i.id))
+  const visibleFin = isAdmin ? financeNavItems.filter((i) => canAccess(role, i.id)) : []
+  const visibleSys = isAdmin ? systemNavItems.filter((i) => canAccess(role, i.id)) : []
+
   return (
-    <aside className="w-64 h-full bg-[#1A120E] text-[#FDFBF7] flex flex-col border-r border-[#2C1F18] select-none text-xs">
+    <aside className="w-[248px] h-full bg-[#2B1B14] text-[#E9DCCB] p-[24px_16px] flex flex-col gap-5 select-none text-[14px] leading-normal font-sans overflow-hidden">
       <SidebarHeader onClose={onClose} />
 
       {/* Navigation Sections */}
-      <nav className="flex-1 px-3 py-3 space-y-4 overflow-y-auto scrollbar-thin">
-        {isAdmin ? (
+      <nav aria-label="Menu utama" className="flex-1 flex flex-col gap-4 overflow-y-auto pr-1 -mr-1 scrollbar-thin">
+        <NavSection
+          title="OPERASIONAL"
+          items={visibleOps}
+          activePage={activePage}
+          onSelect={handleSelect}
+        />
+
+        {isAdmin && (
           <>
             <NavSection
-              title="MAIN DASHBOARD"
-              items={adminMainDashboardItems.filter((i) => canAccess(role, i.id))}
+              title="KEUANGAN"
+              items={visibleFin}
               activePage={activePage}
               onSelect={handleSelect}
             />
             <NavSection
-              title="OPERATIONAL DASHBOARD"
-              items={adminOperationalItems.filter((i) => canAccess(role, i.id))}
+              title="SISTEM"
+              items={visibleSys}
               activePage={activePage}
               onSelect={handleSelect}
             />
           </>
-        ) : (
-          <NavSection
-            title="OPERATIONAL DASHBOARD"
-            items={baristaOperationalItems.filter((i) => canAccess(role, i.id))}
-            activePage={activePage}
-            onSelect={handleSelect}
-          />
         )}
       </nav>
 
-      {/* Bottom Profile Card matching mockup baseline */}
-      <div className="px-3 pb-2 shrink-0">
-        <button
-          type="button"
+      {/* Profile Card & Action */}
+      <div className="mt-auto flex flex-col gap-3 shrink-0">
+        <div
           onClick={() => setIsEditNameOpen(true)}
-          className="w-full p-2.5 rounded-xl bg-[#251A13] hover:bg-[#2C1E17] border border-[#3A281E] flex items-center gap-3 transition-colors text-left cursor-pointer group"
+          className="p-3 rounded-[12px] bg-[#3A261C] hover:bg-[#4A3025] flex items-center justify-between gap-3 cursor-pointer transition-colors group"
           title="Klik untuk ubah nama profil"
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              setIsEditNameOpen(true)
+            }
+          }}
         >
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-700 to-amber-950 border border-amber-500/40 flex items-center justify-center text-amber-100 font-bold text-xs shrink-0 shadow-xs">
-            {getInitials(displayName)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-stone-100 truncate group-hover:text-amber-200">
-              {displayName}
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full bg-[#E9DCCB] text-[#2B1B14] flex items-center justify-center font-semibold text-sm shrink-0 shadow-xs">
+              {roleInitial}
             </div>
-            <div className="text-[10px] text-stone-400 capitalize">
-              {isAdmin ? 'Admin' : 'Barista'}
+            <div className="min-w-0">
+              <div className="text-[#FFFDF8] font-medium text-sm leading-tight truncate">
+                {displayName}
+              </div>
+              <div className="text-[12px] text-[#B9A592] leading-tight truncate">
+                {roleName}
+              </div>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-stone-500 group-hover:text-amber-400 shrink-0 transition-colors" />
-        </button>
-      </div>
 
-      <SidebarFooter />
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              setIsEditNameOpen(true)
+            }}
+            className="p-1.5 min-h-[32px] min-w-[32px] rounded-md text-[#B9A592] hover:text-[#FFFDF8] hover:bg-[#2B1B14] shrink-0 transition-colors cursor-pointer"
+            aria-label="Ubah nama profil"
+            title="Ubah nama profil"
+          >
+            <Pencil className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <SidebarFooter />
+      </div>
 
       {profile && (
         <EditNameModal

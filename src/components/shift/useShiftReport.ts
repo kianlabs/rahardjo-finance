@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import {
   createShiftReportDraft,
   fetchActiveItems,
@@ -103,17 +104,27 @@ export function useShiftReport(userId: string) {
   }
 
   const handleCreateDraft = async () => {
-    if (!userId) return setError('ID pengguna tidak valid. Silakan login kembali.')
+    if (!userId) {
+      const err = 'ID pengguna tidak valid. Silakan login kembali.'
+      toast.error(err)
+      return setError(err)
+    }
     setIsSaving(true)
     setError(null)
     setSuccessMsg(null)
     const res = await createShiftReportDraft({ reportDate: selectedDate, shiftId: selectedShiftId, userId, activeItems, notes })
     setIsSaving(false)
-    if (res.error || !res.data) return setError(res.error || 'Gagal membuat draft laporan')
+    if (res.error || !res.data) {
+      const err = res.error || 'Gagal membuat draft laporan'
+      toast.error(err)
+      return setError(err)
+    }
     setReport(res.data)
     setLines(buildInitialLines(activeItems, res.data.id, []))
     setRevenueEntered(false)
-    setSuccessMsg('Draft laporan shift berhasil dibuat.')
+    const msg = 'Draf laporan shift berhasil dibuat.'
+    setSuccessMsg(msg)
+    toast.success(msg)
   }
 
   const handleSaveDraft = async () => {
@@ -124,15 +135,22 @@ export function useShiftReport(userId: string) {
     const val = validateShiftLines(lines)
     if (!val.isValid) {
       setErrorsByItem(val.errorsByItem)
-      setError(val.generalError || 'Terdapat kesalahan pada input kuantitas')
+      const err = val.generalError || 'Terdapat kesalahan pada input kuantitas'
+      setError(err)
+      toast.error(err)
       setIsSaving(false)
       return
     }
     const res = await saveShiftReportDraft({ reportId: report.id, notes, lines })
     setIsSaving(false)
-    if (res.error) return setError(res.error)
+    if (res.error) {
+      toast.error(res.error)
+      return setError(res.error)
+    }
     setErrorsByItem({})
-    setSuccessMsg('Draft laporan berhasil disimpan.')
+    const msg = 'Draf laporan berhasil disimpan.'
+    setSuccessMsg(msg)
+    toast.success(msg)
   }
 
   const handleSubmitReport = async () => {
@@ -143,20 +161,28 @@ export function useShiftReport(userId: string) {
     const val = validateShiftLines(lines)
     if (!val.isValid) {
       setErrorsByItem(val.errorsByItem)
-      setError(val.generalError || 'Validasi kuantitas gagal sebelum submit')
+      const err = val.generalError || 'Validasi kuantitas gagal sebelum submit'
+      setError(err)
+      toast.error(err)
       setIsSubmitting(false)
       return
     }
     const saveRes = await saveShiftReportDraft({ reportId: report.id, notes, lines })
     if (saveRes.error) {
       setError(saveRes.error)
+      toast.error(saveRes.error)
       setIsSubmitting(false)
       return
     }
     const submitRes = await submitShiftReport(report.id)
     setIsSubmitting(false)
-    if (submitRes.error) return setError(submitRes.error)
-    setSuccessMsg('Laporan shift berhasil disubmit!')
+    if (submitRes.error) {
+      toast.error(submitRes.error)
+      return setError(submitRes.error)
+    }
+    const msg = 'Laporan shift berhasil disubmit!'
+    setSuccessMsg(msg)
+    toast.success(msg)
     setRefreshIndex((prev) => prev + 1)
   }
 
