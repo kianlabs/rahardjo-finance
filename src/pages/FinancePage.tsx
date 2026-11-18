@@ -1,60 +1,104 @@
-import { Card } from '../components/common/Card'
-import { TrendingUp, DollarSign, PieChart } from 'lucide-react'
+import { useState } from 'react'
+import { Download, Settings2 } from 'lucide-react'
 
-export function FinancePage() {
+import { FinanceHppSection } from '@/components/finance/FinanceHppSection'
+import { FinancePnlSection } from '@/components/finance/FinancePnlSection'
+import { HppStatusAlert } from '@/components/finance/HppStatusAlert'
+import { RateSettingsDialog } from '@/components/finance/RateSettingsDialog'
+import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
+import { Button } from '@/components/ui/button'
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
+import { downloadCsv, exportFinanceSummaryCsv } from '@/lib/export/csv'
+import { currentYearMonth } from '@/lib/finance/presentation'
+import { financeViewSections, type FinanceView } from '@/lib/finance/view'
+import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
+import { useMonthCloseQuery } from '@/queries/finance'
+import { errorMessage } from '@/queries/unwrap'
+import type { PageId } from '@/types/navigation'
+
+const EMPTY_HPP_ERROR = 'HPP tidak mengembalikan ringkasan bulan ini.'
+
+interface FinancePageProps {
+  onNavigate?: (page: PageId) => void
+  view?: FinanceView
+}
+
+export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
+  const sections = financeViewSections(view)
+  const yearMonth = currentYearMonth()
+  const monthLabel = formatMonthIndonesian(yearMonth)
+  const monthClose = useMonthCloseQuery(yearMonth)
+  const invalidateFinance = useInvalidateFinance()
+  const [showSettings, setShowSettings] = useState(false)
+
+  const pnl = monthClose.data?.pnl ?? null
+  const error = monthClose.error ? errorMessage(monthClose.error) : null
+  const isLoading = monthClose.isPending
+
+  function handleExportCsv() {
+    if (!pnl) return
+    const csvContent = exportFinanceSummaryCsv(pnl, { monthLabel, yearMonth })
+    downloadCsv(`laporan-keuangan-${yearMonth}.csv`, csvContent)
+  }
+
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-emerald-500/10 text-emerald-700 rounded-lg">
-              <DollarSign className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-coffee-700 font-medium">Pendapatan Kotor</p>
-              <p className="text-lg font-bold text-coffee-950">Mode Simulasi</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card>
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-amber-500/10 text-amber-700 rounded-lg">
-              <PieChart className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-coffee-700 font-medium">HPP Aktual</p>
-              <p className="text-lg font-bold text-coffee-950">Mode Simulasi</p>
-            </div>
-          </div>
-        </Card>
-
-        <Card>
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-coffee-800/10 text-coffee-800 rounded-lg">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-xs text-coffee-700 font-medium">Laba Bersih</p>
-              <p className="text-lg font-bold text-coffee-950">Mode Simulasi</p>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      <Card
-        title="Laporan Laba & Rugi (P&L)"
-        subtitle="Struktur modul keuangan (Akan terhubung di Phase 7)"
-      >
-        <div className="py-8 text-center border-2 border-dashed border-cream-200 rounded-lg">
-          <TrendingUp className="w-10 h-10 text-coffee-600 mx-auto mb-2 opacity-50" />
-          <h3 className="text-sm font-semibold text-coffee-950">Ikhtisar Finansial & HPP</h3>
-          <p className="text-xs text-coffee-600 max-w-sm mx-auto mt-1">
-            Menghitung Laba Kotor dan Laba Bersih berdasarkan HPP riil bahan terpakai, serta membandingkannya dengan skenario patokan 40%.
-          </p>
+    <div className="grid gap-4 md:gap-6">
+      {sections.showToolbar && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button type="button" variant="outline" onClick={handleExportCsv} disabled={!pnl || isLoading}>
+            <Download />
+            Ekspor laporan
+          </Button>
+          <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
+            <Settings2 />
+            Atur tarif
+          </Button>
         </div>
-      </Card>
+      )}
+
+      {isLoading && (
+        <div className="grid gap-4 md:gap-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((key) => (
+              <Skeleton key={key} className="h-28 rounded-xl" />
+            ))}
+          </div>
+          <Skeleton className="h-96 rounded-xl" />
+        </div>
+      )}
+
+      {!isLoading && !pnl && error === EMPTY_HPP_ERROR && (
+        <EmptyState
+          title="Belum ada data keuangan bulan ini"
+          description={`Belum ada konsumsi bahan atau omzet tercatat untuk ${monthLabel || 'bulan ini'}. Isi laporan shift terlebih dahulu, lalu kembali ke halaman ini.`}
+          actionLabel="Buka laporan shift"
+          onAction={() => onNavigate?.('shift')}
+        />
+      )}
+
+      {!isLoading && !pnl && error && error !== EMPTY_HPP_ERROR && (
+        <ErrorState title="Laba rugi gagal dimuat" message={error} onRetry={() => void monthClose.refetch()} />
+      )}
+
+      {pnl && (
+        <>
+          <HppStatusAlert pnl={pnl} onNavigate={onNavigate} />
+          {sections.showPnlTable && <FinancePnlSection pnl={pnl} yearMonth={yearMonth} monthLabel={monthLabel} />}
+          {sections.showHppCards && (
+            <FinanceHppSection pnl={pnl} yearMonth={yearMonth} monthLabel={monthLabel} onNavigate={onNavigate} />
+          )}
+        </>
+      )}
+
+      {sections.showRateSettings && (
+        <RateSettingsDialog
+          open={showSettings}
+          onOpenChange={setShowSettings}
+          incentiveRate={pnl?.incentiveRate ?? null}
+          taxRate={pnl?.taxRate ?? null}
+          onSaved={invalidateFinance}
+        />
+      )}
     </div>
   )
 }
-

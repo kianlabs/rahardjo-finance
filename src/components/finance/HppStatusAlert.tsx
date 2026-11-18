@@ -1,0 +1,41 @@
+import { AlertTriangle } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import type { PnlView } from '@/lib/finance/calc'
+import type { PageId } from '@/types/navigation'
+
+interface HppStatusAlertProps {
+  pnl: PnlView
+  onNavigate?: (page: PageId) => void
+}
+
+/** Explains why HPP aktual (and every number derived from it) is not shown yet. */
+export function HppStatusAlert({ pnl, onNavigate }: HppStatusAlertProps) {
+  if (pnl.hppStatus === 'ready') return null
+  const isMissingCost = pnl.hppStatus === 'missing_cost'
+  return (
+    <div
+      role="status"
+      className="flex flex-col gap-3 rounded-lg border border-warning-border bg-warning-soft p-4 text-warning-foreground sm:flex-row sm:items-start"
+    >
+      <AlertTriangle className="size-5 shrink-0" aria-hidden="true" />
+      <div className="grid flex-1 gap-1 text-sm">
+        <p className="font-medium">HPP aktual belum bisa dihitung</p>
+        <p className="opacity-90">
+          {isMissingCost
+            ? `Ada ${pnl.missingItemIds.length} bahan terpakai tanpa biaya perolehan dari penerimaan barang berstatus POSTED. Laba kotor, insentif, dan pajak disembunyikan sampai biaya perolehan tercatat.`
+            : 'Belum ada konsumsi bahan tercatat bulan ini. Laba kotor, insentif, dan pajak belum bisa dihitung.'}
+        </p>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="self-start"
+        onClick={() => onNavigate?.(isMissingCost ? 'warehouse' : 'shift')}
+      >
+        {isMissingCost ? 'Lihat gudang' : 'Buka laporan shift'}
+      </Button>
+    </div>
+  )
+}

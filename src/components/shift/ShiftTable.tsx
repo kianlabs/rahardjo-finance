@@ -1,0 +1,108 @@
+import { useMemo, useState } from 'react'
+import { PackageOpen } from 'lucide-react'
+import { useDensity } from '@/app/density'
+import { EmptyState } from '@/components/ui/states'
+import type { ShiftLineInput } from '@/lib/shift/calc'
+import { ShiftItemCard } from './ShiftItemCard'
+import { ShiftLinesTable } from './ShiftLinesTable'
+import type { ShiftLineChangeHandler } from './shiftLineFields'
+import { ShiftTableToolbar, type ShiftLineFilter, type ShiftViewMode } from './ShiftTableToolbar'
+import { useMediaQuery } from './useMediaQuery'
+
+interface ShiftTableProps {
+  lines: ShiftLineInput[]
+  isReadOnly: boolean
+  errorsByItem: Record<string, string>
+  onChangeLine: ShiftLineChangeHandler
+}
+
+const hasWasteOrCalibration = (l: ShiftLineInput) => l.waste_qty > 0 || l.calibration_qty > 0
+
+function matchesLine(line: ShiftLineInput, query: string, filter: ShiftLineFilter): boolean {
+  const q = query.trim().toLowerCase()
+  const matchSearch =
+    q === '' || (line.item_name || '').toLowerCase().includes(q) || (line.item_code || '').toLowerCase().includes(q)
+  if (!matchSearch) return false
+  if (filter === 'waste') return hasWasteOrCalibration(line)
+  if (filter === 'negative') return line.closing_qty < 0
+  return true
+}
+
+// Phones (and touch tablets in portrait) get labelled item cards. Laptops default to the wide table;
+// touch devices default to cards even when the table is available.
+export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: ShiftTableProps) {
+  const isTouch = useDensity() === 'touch'
+  const isDesktop = useMediaQuery(isTouch ? '(min-width: 1024px)' : '(min-width: 768px)')
+  const [viewMode, setViewMode] = useState<ShiftViewMode>(isTouch ? 'card' : 'table')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [filter, setFilter] = useState<ShiftLineFilter>('all')
+
+  const filteredLines = useMemo(
+    () => lines.filter((l) => matchesLine(l, searchQuery, filter)),
+    [lines, searchQuery, filter],
+  )
+  const counts = useMemo(
+    () => ({
+      all: lines.length,
+      waste: lines.filter(hasWasteOrCalibration).length,
+      negative: lines.filter((l) => l.closing_qty < 0).length,
+    }),
+    [lines],
+  )
+
+  if (lines.length === 0) {
+    return (
+      <EmptyState
+        icon={<PackageOpen />}
+        title="Belum ada bahan baku untuk shift ini"
+        description="Pastikan master data bahan baku sudah aktif, atau buat draf untuk memuat stok awal meja bar."
+      />
+    )
+  }
+
+  const emptyText = searchQuery.trim()
+    ? `Tidak ada bahan yang cocok dengan "${searchQuery}".`
+    : 'Tidak ada bahan untuk filter ini.'
+  const showTable = isDesktop && viewMode === 'table'
+
+  return (
+    <div className="grid gap-4">
+      <ShiftTableToolbar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        filter={filter}
+        onFilterChange={setFilter}
+        counts={counts}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        showViewToggle={isDesktop}
+      />
+      {showTable ? (
+        <ShiftLinesTable
+          lines={filteredLines}
+          isReadOnly={isReadOnly}
+          errorsByItem={errorsByItem}
+          emptyText={emptyText}
+          onChangeLine={onChangeLine}
+        />
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-2">
+          {filteredLines.map((line) => (
+            <ShiftItemCard
+              key={line.item_id}
+              line={line}
+              isReadOnly={isReadOnly}
+              error={errorsByItem[line.item_id]}
+              onChange={onChangeLine}
+            />
+          ))}
+          {filteredLines.length === 0 && (
+            <p className="col-span-full rounded-lg border border-dashed py-8 text-center text-sm text-muted-foreground">
+              {emptyText}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

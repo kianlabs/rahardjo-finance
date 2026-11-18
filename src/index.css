@@ -1,29 +1,268 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-@theme {
-  --color-coffee-950: #1a120b;
-  --color-coffee-900: #2b1e16;
-  --color-coffee-800: #3e2c20;
-  --color-coffee-700: #543d30;
-  --color-coffee-600: #6d503f;
-  --color-coffee-100: #f5efe6;
+@custom-variant dark (&:is(.dark *));
 
-  --color-cream-50: #fdfbf7;
-  --color-cream-100: #f7f4ec;
-  --color-cream-200: #eae3d2;
-  --color-cream-300: #ded3bd;
+/*
+ * Tema netral profesional (keputusan UI 18 Nov 2026, menggantikan baseline mockup kopi).
+ * Semua warna komponen harus lewat token di bawah, bukan hex langsung.
+ */
+:root {
+  --radius: 0.625rem;
 
-  --color-status-green: #15803d;
-  --color-status-amber: #b45309;
-  --color-status-red: #b91c1c;
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.21 0.006 285.885);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
 
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Status: hijau aman, kuning perlu perhatian, merah kritis */
+  --success: oklch(0.527 0.154 150.069);
+  --success-soft: oklch(0.982 0.018 155.826);
+  --success-border: oklch(0.925 0.084 155.995);
+  --success-foreground: oklch(0.448 0.119 151.328);
+  --warning: oklch(0.666 0.179 58.318);
+  --warning-soft: oklch(0.987 0.022 95.277);
+  --warning-border: oklch(0.924 0.12 95.746);
+  --warning-foreground: oklch(0.473 0.137 46.201);
+  --danger: oklch(0.577 0.245 27.325);
+  --danger-soft: oklch(0.971 0.013 17.38);
+  --danger-border: oklch(0.885 0.062 18.334);
+  --danger-foreground: oklch(0.505 0.213 27.518);
+  --info: oklch(0.546 0.245 262.881);
+  --info-soft: oklch(0.97 0.014 254.604);
+  --info-border: oklch(0.882 0.059 254.128);
+  --info-foreground: oklch(0.488 0.243 264.376);
+
+  /* Palet grafik keuangan */
+  --chart-1: oklch(0.546 0.245 262.881);
+  --chart-2: oklch(0.596 0.145 163.225);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.645 0.246 16.439);
+  --chart-5: oklch(0.552 0.016 285.938);
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.37 0.013 285.805);
+  --sidebar-primary: oklch(0.21 0.006 285.885);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.705 0.015 286.067);
 }
 
-body {
-  margin: 0;
-  background-color: var(--color-cream-100);
-  color: #2b1e16;
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.92 0.004 286.32);
+  --primary-foreground: oklch(0.21 0.006 285.885);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.552 0.016 285.938);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.552 0.016 285.938);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-border: var(--success-border);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-border: var(--info-border);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /*
+   * Token lama dipetakan ke skala netral agar komponen yang belum dimigrasi
+   * tetap konsisten. Komponen baru memakai token semantik di atas.
+   */
+  --color-coffee-950: var(--foreground);
+  --color-coffee-900: var(--primary);
+  --color-coffee-800: oklch(0.274 0.006 286.033);
+  --color-coffee-700: oklch(0.37 0.013 285.805);
+  --color-coffee-600: oklch(0.442 0.017 285.786);
+  --color-coffee-500: var(--muted-foreground);
+  --color-coffee-400: oklch(0.705 0.015 286.067);
+  --color-coffee-300: oklch(0.871 0.006 286.286);
+  --color-coffee-200: var(--border);
+  --color-coffee-100: var(--muted);
+  --color-coffee-50: var(--background);
+  --color-coffee-text: var(--foreground);
+  --color-cream-bg: var(--background);
+  --color-cream-card: var(--card);
+  --color-cream-border: var(--border);
+  --color-cream-muted: var(--muted);
+  --color-cream-50: var(--primary-foreground);
+  --color-cream-100: var(--card);
+  --color-cream-200: oklch(0.871 0.006 286.286);
+  --color-cream-300: oklch(0.705 0.015 286.067);
+  --color-brand-amber: var(--foreground);
+  --color-status-good-bg: var(--success-soft);
+  --color-status-good-text: var(--success-foreground);
+  --color-status-warn-bg: var(--warning-soft);
+  --color-status-warn-text: var(--warning-foreground);
+  --color-status-bad-bg: var(--danger-soft);
+  --color-status-bad-text: var(--danger-foreground);
+  --color-status-green: var(--success-foreground);
+  --color-status-amber: var(--warning-foreground);
+  --color-status-red: var(--danger-foreground);
+
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: var(--font-sans);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Touch density (BARISTA on phone/tablet, or any coarse pointer).
+ * Unlayered on purpose so it wins over Tailwind's md: compact sizes at tablet widths.
+ * min-height is used instead of height so explicit larger sizes still apply.
+ */
+[data-density='touch'] [data-slot='button']:not([data-size^='icon-xs']):not([data-size='xs']) {
+  min-height: 2.75rem;
+}
+[data-density='touch'] [data-slot='button'][data-size='lg'] {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+[data-density='touch'] [data-slot='button'][data-size='icon'],
+[data-density='touch'] [data-slot='button'][data-size='icon-sm'] {
+  min-width: 2.75rem;
+}
+[data-density='touch'] [data-slot='input'],
+[data-density='touch'] [data-slot='select-trigger'] {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+[data-density='touch'] [data-slot='textarea'] {
+  font-size: 1rem;
+}
+[data-density='touch'] [data-slot='tabs-list'] {
+  height: auto;
+  min-height: 3rem;
+}
+[data-density='touch'] [data-slot='tabs-trigger'],
+[data-density='touch'] [data-slot='toggle-group-item'] {
+  min-height: 2.75rem;
+}
+[data-density='touch'] [data-slot='select-item'],
+[data-density='touch'] [data-slot='dropdown-menu-item'],
+[data-density='touch'] [data-slot='command-item'] {
+  min-height: 2.75rem;
+}
+[data-density='touch'] [data-slot='sidebar-menu-button'] {
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+}
+[data-density='touch'] [data-slot='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+[data-density='touch'] [data-slot='table-cell'] {
+  padding-block: 0.75rem;
 }

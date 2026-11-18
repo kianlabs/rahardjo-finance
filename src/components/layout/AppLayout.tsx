@@ -1,76 +1,64 @@
-import { useState, useEffect, type ReactNode } from 'react'
-import { Sidebar } from './Sidebar'
+import { useState, type ReactNode } from 'react'
+
+import { useDensity } from '@/app/density'
+import { DensityProvider } from '@/app/DensityProvider'
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import type { UserRole } from '@/lib/auth/access'
+import { cn } from '@/lib/utils'
+import type { PageId } from '@/types/navigation'
+import { AppSidebar } from './AppSidebar'
+import { BottomNav } from './BottomNav'
+import { CommandMenu } from './CommandMenu'
 import { Header } from './Header'
-import type { PageId } from '../../types/navigation'
 
 interface AppLayoutProps {
+  role: UserRole
   activePage: PageId
-  onNavigate: (page: PageId) => void
   title: string
   subtitle?: string
   children: ReactNode
 }
 
-export function AppLayout({
-  activePage,
-  onNavigate,
-  title,
-  subtitle,
-  children,
-}: AppLayoutProps) {
-  const [isMobileOpen, setIsMobileOpen] = useState(false)
+// Laptops keep the sidebar open; touch devices start with the icon rail below 1280px.
+function initialSidebarOpen(isTouch: boolean): boolean {
+  if (!isTouch) return true
+  return window.matchMedia('(min-width: 1280px)').matches
+}
 
-  // Tutup drawer jika tombol Escape ditekan
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape' && isMobileOpen) {
-        setIsMobileOpen(false)
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isMobileOpen])
+function LayoutShell({ role, activePage, title, subtitle, children }: AppLayoutProps) {
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const isTouch = useDensity() === 'touch'
+  const roleLabel = role === 'ADMIN' ? 'Finance / Owner' : 'Barista'
 
   return (
-    <div className="min-h-screen bg-cream-100 flex text-coffee-950 font-sans">
-      {/* 1. Desktop Sidebar (Fixed di kiri pada layar >= 1024px / lg) */}
-      <div className="hidden lg:block w-64 shrink-0 h-screen sticky top-0 z-40">
-        <Sidebar activePage={activePage} onNavigate={onNavigate} />
-      </div>
-
-      {/* 2. Mobile & Tablet Drawer (< 1024px) */}
-      {isMobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          {/* Backdrop overlay gelap dengan efek blur halus */}
-          <div
-            className="fixed inset-0 bg-coffee-950/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setIsMobileOpen(false)}
-            aria-hidden="true"
-          />
-
-          {/* Drawer Panel */}
-          <div className="relative z-50 flex-1 max-w-xs w-full shadow-2xl">
-            <Sidebar
-              activePage={activePage}
-              onNavigate={onNavigate}
-              onClose={() => setIsMobileOpen(false)}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* 3. Main Column (Header + Dynamic Page Content) */}
-      <div className="flex-1 flex flex-col min-h-screen min-w-0">
+    <SidebarProvider defaultOpen={initialSidebarOpen(isTouch)}>
+      <AppSidebar role={role} activePage={activePage} />
+      <SidebarInset className="min-w-0">
         <Header
           title={title}
           subtitle={subtitle}
-          onOpenSidebar={() => setIsMobileOpen(true)}
+          roleLabel={roleLabel}
+          onOpenSearch={() => setIsSearchOpen(true)}
         />
-
-        <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <div
+          className={cn(
+            'mx-auto w-full flex-1 space-y-6 p-4 md:p-6',
+            isTouch ? 'max-w-7xl pb-28 lg:pb-6' : 'max-w-[1600px] xl:px-8',
+          )}
+        >
           {children}
-        </main>
-      </div>
-    </div>
+        </div>
+      </SidebarInset>
+      {isTouch && <BottomNav role={role} activePage={activePage} />}
+      <CommandMenu role={role} open={isSearchOpen} onOpenChange={setIsSearchOpen} />
+    </SidebarProvider>
+  )
+}
+
+export function AppLayout(props: AppLayoutProps) {
+  return (
+    <DensityProvider role={props.role}>
+      <LayoutShell {...props} />
+    </DensityProvider>
   )
 }

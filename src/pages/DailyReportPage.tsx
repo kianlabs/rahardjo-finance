@@ -1,51 +1,113 @@
-import { Card } from '../components/common/Card'
-import { CalendarCheck, Clock, AlertCircle } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { DailyDatePicker } from '@/components/daily/DailyDatePicker'
+import { DailyDraftAlert } from '@/components/daily/DailyDraftAlert'
+import { DailyItemTable } from '@/components/daily/DailyItemTable'
+import { DailyRevenueCard } from '@/components/daily/DailyRevenueCard'
+import { DailyShiftNotesCard } from '@/components/daily/DailyShiftNotesCard'
+import { DailySummaryKpis } from '@/components/daily/DailySummaryKpis'
+import { computeDailyTotals } from '@/components/daily/dailyTotals'
+import { DailyUsageCompositionCard } from '@/components/daily/DailyUsageCompositionCard'
+import { ShiftStatusCard } from '@/components/daily/ShiftStatusCard'
+import { ErrorState, Skeleton } from '@/components/ui/states'
+import { getTodayDateString, type DailyReportAggregate } from '@/lib/daily/aggregate'
+import type { DailyRevenueSummary } from '@/lib/daily/revenue'
+import { fetchDailyReportData } from '@/lib/data/dailyReport'
+import { formatDateIndonesian } from '@/lib/monthly/dateUtils'
 
-export function DailyReportPage() {
+interface DailyReportPageProps {
+  showRevenue: boolean
+}
+
+function DailyReportSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Card title="Shift 1 (Pagi)" subtitle="07:00 - 15:00 WIB • Incharge: Siti A.">
-          <div className="flex items-center justify-between pt-2">
-            <div>
-              <p className="text-xs text-coffee-700">Status Harian</p>
-              <p className="text-sm font-semibold text-emerald-700">Selesai & Tersimpan</p>
-            </div>
-            <span className="px-2.5 py-1 text-xs rounded-md bg-emerald-100 text-emerald-800 font-medium">
-              Tersimpan
-            </span>
-          </div>
-        </Card>
+    <div className="grid gap-4 md:gap-6" aria-busy="true" aria-label="Memuat rekap harian">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((key) => (
+          <Skeleton key={key} className="h-28 rounded-xl" />
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        {[0, 1, 2].map((key) => (
+          <Skeleton key={key} className="h-48 rounded-xl" />
+        ))}
+      </div>
+      <Skeleton className="h-96 rounded-xl" />
+    </div>
+  )
+}
 
-        <Card title="Shift 2 (Sore - Malam)" subtitle="15:00 - 23:00 WIB • Incharge: Belum dimulai">
-          <div className="flex items-center justify-between pt-2">
-            <div>
-              <p className="text-xs text-coffee-700">Status Harian</p>
-              <p className="text-sm font-semibold text-stone-500">Menunggu Shift</p>
-            </div>
-            <span className="px-2.5 py-1 text-xs rounded-md bg-stone-100 text-stone-700 font-medium flex items-center gap-1">
-              <Clock className="w-3 h-3" /> Menunggu
-            </span>
-          </div>
-        </Card>
+export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
+  const [selectedDate, setSelectedDate] = useState<string>(getTodayDateString)
+  const [reportData, setReportData] = useState<DailyReportAggregate | null>(null)
+  const [revenue, setRevenue] = useState<DailyRevenueSummary | null>(null)
+  const [isLoading, setIsLoading] = useState<boolean>(true)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    let isCancelled = false
+    async function loadData() {
+      setIsLoading(true)
+      setErrorMessage(null)
+      const res = await fetchDailyReportData(selectedDate, { includeRevenue: showRevenue })
+      if (isCancelled) return
+      if (!res.success) {
+        setErrorMessage(res.error)
+        setReportData(null)
+        setRevenue(null)
+      } else {
+        setReportData(res.data)
+        setRevenue(res.revenue)
+      }
+      setIsLoading(false)
+    }
+    void loadData()
+    return () => {
+      isCancelled = true
+    }
+  }, [selectedDate, showRevenue])
+
+  const totals = useMemo(() => computeDailyTotals(reportData?.items ?? []), [reportData])
+  const visibleRevenue = showRevenue ? revenue : null
+
+  return (
+    <div className="grid gap-4 md:gap-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="grid gap-0.5">
+          <h2 className="text-lg font-semibold tracking-tight">Rekap {formatDateIndonesian(selectedDate)}</h2>
+          <p className="text-sm text-muted-foreground">
+            Gabungan Shift 1 dan Shift 2: serah terima stok meja bar dan pemakaian bahan.
+          </p>
+        </div>
+        <DailyDatePicker value={selectedDate} onChange={setSelectedDate} disabled={isLoading} />
       </div>
 
-      <Card
-        title="Daily Beverage Inventory (Laporan Harian)"
-        subtitle="Struktur modul laporan harian gabungan (Akan dibangun pada Siklus Layar 3 sesuai Mockup)"
-      >
-        <div className="py-8 text-center border-2 border-dashed border-cream-200 rounded-lg">
-          <CalendarCheck className="w-10 h-10 text-coffee-600 mx-auto mb-2 opacity-50" />
-          <h3 className="text-sm font-semibold text-coffee-950">Laporan Harian Gabungan Shift</h3>
-          <p className="text-xs text-coffee-600 max-w-md mx-auto mt-1">
-            Modul ini mencatat inventaris harian kedai: Open + Incoming 1 + Incoming 2 - Sold - Pemakaian Kalibrasi = Close.
-          </p>
-          <div className="mt-4 inline-flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 px-3 py-1.5 rounded-md border border-amber-200">
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span>Placeholder Laporan Harian terpisah dari Laporan Shift mandiri</span>
+      {errorMessage && <ErrorState title="Rekap harian gagal dimuat" message={errorMessage} />}
+
+      {isLoading && <DailyReportSkeleton />}
+
+      {!isLoading && reportData && (
+        <>
+          <DailyDraftAlert draftShiftCodes={reportData.draftShiftCodes} />
+          <DailySummaryKpis totals={totals} showRevenue={showRevenue} revenue={visibleRevenue} />
+          <div className="grid gap-4 md:gap-6 lg:grid-cols-3">
+            {(['SHIFT_1', 'SHIFT_2'] as const).map((code) => (
+              <ShiftStatusCard
+                key={code}
+                shiftCode={code}
+                summary={reportData.shifts[code]}
+                revenueSummary={visibleRevenue?.shifts.find((s) => s.shiftCode === code)}
+                showRevenue={showRevenue}
+              />
+            ))}
+            <DailyUsageCompositionCard totals={totals} />
           </div>
-        </div>
-      </Card>
+          <DailyItemTable items={reportData.items} />
+          <div className={showRevenue ? 'grid gap-4 md:gap-6 lg:grid-cols-2' : 'grid'}>
+            <DailyShiftNotesCard shifts={reportData.shifts} />
+            <DailyRevenueCard showRevenue={showRevenue} revenue={visibleRevenue} />
+          </div>
+        </>
+      )}
     </div>
   )
 }

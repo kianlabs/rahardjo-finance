@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Local credentials (dev usernames/PINs) - never commit
+DEV_CREDENTIALS.md
+*CREDENTIALS*.md
+
 # Environment variables
 .env
 .env.local
@@ -29,3 +33,31 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# AI agents and orchestration artifacts (local only)
+.kiro/
+.gemini/
+.agy/
+.antigravity/
+.claude/
+.cursor/
+.windsurf/
+.codex/
+.aider*
+.continue/
+.copilot/
+.cursorrules
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+*.err
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+
+# Playwright E2E (local-only artifacts)
+test-results/
+playwright-report/
+tests/e2e/.cache/
+tests/e2e/.auth/
