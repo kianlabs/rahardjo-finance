@@ -236,7 +236,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
 
           {/* 3 Metric Cards for Barista */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card className="p-4 bg-[#FFFDF8] border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-medium text-[#8A7766]">Total Bahan Baku</span>
                 <Package className="w-4 h-4 text-[#B07335]" />
@@ -245,7 +245,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               <div className="text-[11px] text-[#8A7766] mt-1">Katalog bahan baku kedai</div>
             </Card>
 
-            <Card className="p-4 bg-[#FFFDF8] border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-medium text-[#8A7766]">Stok Aman</span>
                 <CheckCircle2 className="w-4 h-4 text-[#285A33]" />
@@ -254,7 +254,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               <div className="text-[11px] text-[#285A33] mt-1 font-medium">{safePct}% dalam batas aman</div>
             </Card>
 
-            <Card className="p-4 bg-[#FFFDF8] border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-medium text-[#8A7766]">Perlu Restock / Habis</span>
                 <AlertTriangle className="w-4 h-4 text-[#B07335]" />
@@ -281,7 +281,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Shift 1 Card */}
-                <Card className="p-4 bg-[#FFFDF8] border border-[#F0E6D6] shadow-2xs space-y-3">
+                <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-lg bg-[#FBEBC2] text-[#6B4600] flex items-center justify-center">
@@ -318,7 +318,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 </Card>
 
                 {/* Shift 2 Card */}
-                <Card className="p-4 bg-[#FFFDF8] border border-[#F0E6D6] shadow-2xs space-y-3">
+                <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-lg bg-[#E9DCCB] text-[#2B1B14] flex items-center justify-center">
@@ -364,7 +364,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                     <CardTitle>Checklist Shift Barista</CardTitle>
                     <CardDescription>Panduan operasional buka dan tutup bar</CardDescription>
                   </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F6EFE4] text-[#6D503F] border border-[#F0E6D6]">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white text-[#6D503F] border border-[#F0E6D6]">
                     {checklist.filter((c) => c.completed).length} / {checklist.length} Selesai
                   </span>
                 </div>
@@ -373,7 +373,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 {checklist.map((item) => (
                   <label
                     key={item.id}
-                    className="flex items-start gap-3 p-2.5 rounded-xl border border-[#F0E6D6] hover:bg-[#F6EFE4]/50 cursor-pointer transition-colors"
+                    className="flex items-start gap-3 p-2.5 rounded-xl border border-[#F0E6D6] hover:bg-white/50 cursor-pointer transition-colors"
                   >
                     <input
                       type="checkbox"
@@ -426,7 +426,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   {model.stockAlerts.map((sa) => (
                     <div
                       key={sa.itemId}
-                      className="p-3 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] flex items-center justify-between gap-3 shadow-2xs"
+                      className="p-3 rounded-xl border border-[#F0E6D6] bg-white flex items-center justify-between gap-3 shadow-2xs"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
@@ -454,7 +454,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   {model.usageAlerts.map((ua) => (
                     <div
                       key={ua.itemId}
-                      className="p-3 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] flex items-center justify-between gap-3 shadow-2xs"
+                      className="p-3 rounded-xl border border-[#F0E6D6] bg-white flex items-center justify-between gap-3 shadow-2xs"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
@@ -495,7 +495,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           {/* Top 4 KPI Cards (Admin) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Card 1: Pendapatan Bulan Berjalan */}
-            <Card className="p-4 bg-[#FFFDF8] border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-medium text-[#8A7766]">Pendapatan Bulan Berjalan</span>
                 <div className="p-1.5 rounded-lg bg-[#E3F0E0] text-[#285A33]">
@@ -515,10 +515,10 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </Card>
 
             {/* Card 2: Total Item Bahan */}
-            <Card className="p-4 bg-[#FFFDF8] border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-medium text-[#8A7766]">Total Bahan Baku</span>
-                <div className="p-1.5 rounded-lg bg-[#F6EFE4] text-[#B07335]">
+                <div className="p-1.5 rounded-lg bg-white text-[#B07335]">
                   <Package className="w-3.5 h-3.5" />
                 </div>
               </div>
@@ -531,7 +531,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </Card>
 
             {/* Card 3: Perlu Restock & Habis */}
-            <Card className="p-4 bg-[#FFFDF8] border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-medium text-[#8A7766]">Stok Perlu Perhatian</span>
                 <div className="p-1.5 rounded-lg bg-[#FBEBC2] text-[#6B4600]">
@@ -547,7 +547,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </Card>
 
             {/* Card 4: Status Shift Hari Ini */}
-            <Card className="p-4 bg-[#FFFDF8] border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-medium text-[#8A7766]">Laporan Shift Hari Ini</span>
                 <div className="p-1.5 rounded-lg bg-[#E3F0E0] text-[#285A33]">
@@ -595,7 +595,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                     {model.stockAlerts.map((sa) => (
                       <div
                         key={sa.itemId}
-                        className="p-3 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] flex items-center justify-between gap-3 shadow-2xs"
+                        className="p-3 rounded-xl border border-[#F0E6D6] bg-white flex items-center justify-between gap-3 shadow-2xs"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
@@ -623,7 +623,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                     {model.usageAlerts.map((ua) => (
                       <div
                         key={ua.itemId}
-                        className="p-3 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] flex items-center justify-between gap-3 shadow-2xs"
+                        className="p-3 rounded-xl border border-[#F0E6D6] bg-white flex items-center justify-between gap-3 shadow-2xs"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
@@ -753,7 +753,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               </CardHeader>
               <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0">
                 {/* Shift 1 */}
-                <div className="p-3.5 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] space-y-2">
+                <div className="p-3.5 rounded-xl border border-[#F0E6D6] bg-white space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Sun className="w-4 h-4 text-[#B07335]" />
@@ -777,7 +777,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 </div>
 
                 {/* Shift 2 */}
-                <div className="p-3.5 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] space-y-2">
+                <div className="p-3.5 rounded-xl border border-[#F0E6D6] bg-white space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Moon className="w-4 h-4 text-[#2B1B14]" />
@@ -812,7 +812,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('daily')}
-                  className="p-3 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] hover:bg-[#F6EFE4] transition-all text-left group cursor-pointer shadow-2xs"
+                  className="p-3 rounded-xl border border-[#F0E6D6] bg-white hover:bg-white transition-all text-left group cursor-pointer shadow-2xs"
                 >
                   <div className="w-7 h-7 rounded-lg bg-[#FBEBC2] text-[#6B4600] flex items-center justify-center mb-2">
                     <Clock className="w-4 h-4" />
@@ -826,7 +826,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('warehouse')}
-                  className="p-3 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] hover:bg-[#F6EFE4] transition-all text-left group cursor-pointer shadow-2xs"
+                  className="p-3 rounded-xl border border-[#F0E6D6] bg-white hover:bg-white transition-all text-left group cursor-pointer shadow-2xs"
                 >
                   <div className="w-7 h-7 rounded-lg bg-[#E3F0E0] text-[#285A33] flex items-center justify-center mb-2">
                     <Package className="w-4 h-4" />
@@ -840,9 +840,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('monthly')}
-                  className="p-3 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] hover:bg-[#F6EFE4] transition-all text-left group cursor-pointer shadow-2xs"
+                  className="p-3 rounded-xl border border-[#F0E6D6] bg-white hover:bg-white transition-all text-left group cursor-pointer shadow-2xs"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-[#F6EFE4] text-[#B07335] flex items-center justify-center mb-2">
+                  <div className="w-7 h-7 rounded-lg bg-white text-[#B07335] flex items-center justify-center mb-2">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div className="text-xs font-bold text-[#2A1A12] group-hover:text-[#B07335]">
@@ -854,7 +854,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('master')}
-                  className="p-3 rounded-xl border border-[#F0E6D6] bg-[#FFFDF8] hover:bg-[#F6EFE4] transition-all text-left group cursor-pointer shadow-2xs"
+                  className="p-3 rounded-xl border border-[#F0E6D6] bg-white hover:bg-white transition-all text-left group cursor-pointer shadow-2xs"
                 >
                   <div className="w-7 h-7 rounded-lg bg-[#E9DCCB] text-[#2B1B14] flex items-center justify-center mb-2">
                     <Database className="w-4 h-4" />

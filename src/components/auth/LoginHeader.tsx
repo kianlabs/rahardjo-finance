@@ -12,7 +12,7 @@ export function LoginHeader() {
       <p className="text-xs text-[#6B5A4E] mt-1 font-medium">
         Finance &amp; Inventory Management
       </p>
-      <span className="inline-block mt-2 text-[11px] font-semibold text-coffee-800 bg-[#EADFCC] px-2.5 py-0.5 rounded-full">
+      <span className="inline-block mt-2 text-[11px] font-semibold text-coffee-800 bg-white px-2.5 py-0.5 rounded-full">
         Masuk dengan Akun Staf &amp; PIN
       </span>
     </div>

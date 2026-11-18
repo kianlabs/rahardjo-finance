@@ -32,7 +32,7 @@ export function AppLayout({
   }, [isMobileOpen])
 
   return (
-    <div className="min-h-screen bg-[#F6EFE4] text-[#2A1A12] font-sans flex">
+    <div className="min-h-screen bg-white text-[#2A1A12] font-sans flex">
       {/* 1. Desktop Sidebar (Fixed di kiri pada layar >= 1024px / lg) */}
       <div className="hidden lg:block w-[248px] shrink-0 h-screen sticky top-0 z-40">
         <Sidebar activePage={activePage} onNavigate={onNavigate} />

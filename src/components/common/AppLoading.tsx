@@ -1,6 +1,6 @@
 export function AppLoading() {
   return (
-    <div className="min-h-screen bg-[#F7F4EC] flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4">
       <div className="w-10 h-10 rounded-xl bg-[#271B14] border border-[#3E2B20] flex items-center justify-center text-amber-200 shadow-inner mb-4 animate-pulse">
         <svg
           className="w-5 h-5 fill-current"

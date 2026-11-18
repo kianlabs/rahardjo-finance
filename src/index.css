@@ -10,8 +10,8 @@
   --color-coffee-500: #8a7766;
   --color-coffee-text: #2a1a12;
 
-  --color-cream-bg: #f6efe4;
-  --color-cream-card: #fffdf8;
+  --color-cream-bg: #ffffff;
+  --color-cream-card: #ffffff;
   --color-cream-border: #f0e6d6;
   --color-cream-muted: #e9dccb;
 
@@ -25,9 +25,9 @@
   --color-status-bad-text: #8f2a1e;
 
   /* Backward compatibility for existing components */
-  --color-coffee-100: #f5efe6;
-  --color-cream-50: #fffdf8;
-  --color-cream-100: #f6efe4;
+  --color-coffee-100: #ffffff;
+  --color-cream-50: #ffffff;
+  --color-cream-100: #ffffff;
   --color-cream-200: #f0e6d6;
   --color-cream-300: #e9dccb;
   --color-status-green: #285a33;
@@ -40,7 +40,7 @@
 
 body {
   margin: 0;
-  background-color: #f6efe4;
+  background-color: #ffffff;
   color: #2a1a12;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;

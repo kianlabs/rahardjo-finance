@@ -15,13 +15,13 @@ const buttonVariants = cva(
         amber:
           'bg-[#B07335] text-[#FFFDF8] hover:bg-[#9C632C] border border-[#B07335]',
         secondary:
-          'bg-[#F3E6D2] text-[#2A1A12] hover:bg-[#EBDBC3] border border-[#E8D9C3]',
+          'bg-white text-[#2A1A12] hover:bg-white border border-[#E8D9C3]',
         outline:
-          'border border-[#E9DCCB] bg-white/60 text-[#2A1A12] hover:bg-[#F6EFE4]',
+          'border border-[#E9DCCB] bg-white/60 text-[#2A1A12] hover:bg-white',
         destructive:
           'bg-[#F9DDD8] text-[#8F2A1E] border border-[#F0BCB5] hover:bg-[#F5C7C0]',
         ghost:
-          'text-[#2A1A12] hover:bg-[#F3E6D2]/60 shadow-none border border-transparent',
+          'text-[#2A1A12] hover:bg-white/60 shadow-none border border-transparent',
         link:
           'text-[#B07335] underline-offset-4 hover:underline shadow-none p-0 h-auto min-h-0',
       },

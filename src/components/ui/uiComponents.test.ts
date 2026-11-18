@@ -25,9 +25,9 @@ describe('UI Components Design System', () => {
 
     it('generates correct classes for secondary variant', () => {
       const cls = buttonVariants({ variant: 'secondary' })
-      expect(cls).toContain('bg-[#F3E6D2]')
+      expect(cls).toContain('bg-white')
       expect(cls).toContain('text-[#2A1A12]')
-      expect(cls).toContain('hover:bg-[#EBDBC3]')
+      expect(cls).toContain('hover:bg-white')
     })
 
     it('generates correct classes for outline variant', () => {
@@ -35,7 +35,7 @@ describe('UI Components Design System', () => {
       expect(cls).toContain('border-[#E9DCCB]')
       expect(cls).toContain('bg-white/60')
       expect(cls).toContain('text-[#2A1A12]')
-      expect(cls).toContain('hover:bg-[#F6EFE4]')
+      expect(cls).toContain('hover:bg-white')
     })
 
     it('generates correct classes for destructive variant', () => {
@@ -79,7 +79,7 @@ describe('UI Components Design System', () => {
 
     it('applies neutral status tone', () => {
       const cls = badgeVariants({ variant: 'neutral' })
-      expect(cls).toContain('bg-[#F0E6D6]')
+      expect(cls).toContain('bg-white')
       expect(cls).toContain('text-[#2A1A12]')
       expect(cls).toContain('border-[#E2D4BF]')
     })

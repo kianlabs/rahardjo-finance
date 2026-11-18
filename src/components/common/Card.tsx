@@ -12,7 +12,7 @@ interface CardProps {
 export function Card({ title, subtitle, children, className = '', action, badge }: CardProps) {
   return (
     <section
-      className={`bg-[#FFFDF8] border border-[#F0E6D6] rounded-2xl p-5 md:p-6 shadow-[0_1px_4px_rgba(43,27,20,0.04)] ${className}`}
+      className={`bg-white border border-[#F0E6D6] rounded-2xl p-5 md:p-6 shadow-[0_1px_4px_rgba(43,27,20,0.04)] ${className}`}
     >
       {(title || action || badge) && (
         <header className="flex items-start justify-between gap-4 pb-4 mb-4 border-b border-[#F0E6D6]/60">
