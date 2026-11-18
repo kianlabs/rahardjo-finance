@@ -32,7 +32,7 @@ interface BaristaDashboardProps {
 export function BaristaDashboard({ model, onNavigate }: BaristaDashboardProps) {
   return (
     <div className="grid gap-4 md:gap-6">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 lg:grid-cols-3">
         {ACTIONS.map(({ page, title, text, icon: Icon, primary }) => (
           <button
             key={page}

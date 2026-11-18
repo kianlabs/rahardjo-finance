@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { PackageOpen } from 'lucide-react'
+import { useDensity } from '@/app/density'
 import { EmptyState } from '@/components/ui/states'
 import type { ShiftLineInput } from '@/lib/shift/calc'
 import { ShiftItemCard } from './ShiftItemCard'
@@ -27,10 +28,12 @@ function matchesLine(line: ShiftLineInput, query: string, filter: ShiftLineFilte
   return true
 }
 
-// Phones always get labelled item cards; md+ defaults to the wide table with a sticky item column.
+// Phones (and touch tablets in portrait) get labelled item cards. Laptops default to the wide table;
+// touch devices default to cards even when the table is available.
 export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: ShiftTableProps) {
-  const isDesktop = useMediaQuery('(min-width: 768px)')
-  const [viewMode, setViewMode] = useState<ShiftViewMode>('table')
+  const isTouch = useDensity() === 'touch'
+  const isDesktop = useMediaQuery(isTouch ? '(min-width: 1024px)' : '(min-width: 768px)')
+  const [viewMode, setViewMode] = useState<ShiftViewMode>(isTouch ? 'card' : 'table')
   const [searchQuery, setSearchQuery] = useState('')
   const [filter, setFilter] = useState<ShiftLineFilter>('all')
 

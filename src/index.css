@@ -217,3 +217,52 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Touch density (BARISTA on phone/tablet, or any coarse pointer).
+ * Unlayered on purpose so it wins over Tailwind's md: compact sizes at tablet widths.
+ * min-height is used instead of height so explicit larger sizes still apply.
+ */
+[data-density='touch'] [data-slot='button']:not([data-size^='icon-xs']):not([data-size='xs']) {
+  min-height: 2.75rem;
+}
+[data-density='touch'] [data-slot='button'][data-size='lg'] {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+[data-density='touch'] [data-slot='button'][data-size='icon'],
+[data-density='touch'] [data-slot='button'][data-size='icon-sm'] {
+  min-width: 2.75rem;
+}
+[data-density='touch'] [data-slot='input'],
+[data-density='touch'] [data-slot='select-trigger'] {
+  min-height: 3rem;
+  font-size: 1rem;
+}
+[data-density='touch'] [data-slot='textarea'] {
+  font-size: 1rem;
+}
+[data-density='touch'] [data-slot='tabs-list'] {
+  height: auto;
+  min-height: 3rem;
+}
+[data-density='touch'] [data-slot='tabs-trigger'],
+[data-density='touch'] [data-slot='toggle-group-item'] {
+  min-height: 2.75rem;
+}
+[data-density='touch'] [data-slot='select-item'],
+[data-density='touch'] [data-slot='dropdown-menu-item'],
+[data-density='touch'] [data-slot='command-item'] {
+  min-height: 2.75rem;
+}
+[data-density='touch'] [data-slot='sidebar-menu-button'] {
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+}
+[data-density='touch'] [data-slot='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+[data-density='touch'] [data-slot='table-cell'] {
+  padding-block: 0.75rem;
+}

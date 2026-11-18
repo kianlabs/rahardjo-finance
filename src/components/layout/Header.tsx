@@ -41,7 +41,7 @@ export function Header({ title, subtitle, roleLabel, onOpenSearch }: HeaderProps
               <Search />
               <span className="hidden sm:inline">Cari modul…</span>
             </span>
-            <kbd className="pointer-events-none hidden rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:inline">
+            <kbd className="pointer-events-none hidden rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:inline [[data-density=touch]_&]:hidden">
               Ctrl K
             </kbd>
           </Button>

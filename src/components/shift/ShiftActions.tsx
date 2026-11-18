@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FilePlus, Loader2, Save, Send } from 'lucide-react'
+import { useDensity } from '@/app/density'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { ShiftLineInput } from '@/lib/shift/calc'
@@ -31,6 +32,7 @@ export function ShiftActions({
   onSubmitReport,
 }: ShiftActionsProps) {
   const [showConfirm, setShowConfirm] = useState(false)
+  const isTouch = useDensity() === 'touch'
 
   if (!hasReport) {
     return (
@@ -52,9 +54,10 @@ export function ShiftActions({
   if (!isDraft || !isOwner) return null
   const isBusy = isSaving || isSubmitting
 
+  // On touch devices the save/submit bar stays reachable above the bottom navigation.
   return (
     <>
-      <Card>
+      <Card className={isTouch ? 'sticky bottom-20 z-20 shadow-lg lg:bottom-4' : undefined}>
         <CardHeader>
           <CardTitle>Simpan atau kirim laporan</CardTitle>
           <CardDescription>Simpan draf selama shift berjalan. Kirim laporan setelah shift selesai.</CardDescription>
