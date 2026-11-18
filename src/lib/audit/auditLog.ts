@@ -24,7 +24,6 @@ export interface AuditLineItem {
   quantity: number
   unitSymbol?: string
   baseQuantity: number
-  unitCostSnapshot: number
 }
 
 export interface AuditRecord {
@@ -175,7 +174,6 @@ export function mapDbRecordToAuditRecord(raw: unknown): AuditRecord {
       quantity: Number(line.quantity) || 0,
       unitSymbol: typeof unit?.symbol === 'string' ? unit.symbol : undefined,
       baseQuantity: Number(line.base_quantity) || 0,
-      unitCostSnapshot: Number(line.unit_cost_snapshot) || 0,
     }
   })
 
@@ -226,7 +224,6 @@ export const AUDIT_SELECT_COLUMNS = `
     quantity,
     unit_id,
     base_quantity,
-    unit_cost_snapshot,
     items (
       id,
       code,

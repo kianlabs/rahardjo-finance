@@ -14,12 +14,20 @@ import { formatDateIndonesian } from '../lib/monthly/dateUtils'
 import type { PageId } from '../types/navigation'
 import { Field, FormError } from '../lib/finance/ui'
 import { useMonthClose } from '../lib/finance/useMonthClose'
+import { financeViewSections, type FinanceView } from '../lib/finance/view'
 import { formatMonthIndonesian, getMonthDateRange } from '../lib/monthly/dateUtils'
 import { useMonthlyRecap } from '../lib/monthly/useMonthlyRecap'
 
 const EMPTY_HPP_ERROR = 'HPP tidak mengembalikan ringkasan bulan ini.'
 
-export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => void }) {
+export function FinancePage({
+  onNavigate,
+  view = 'pnl',
+}: {
+  onNavigate?: (page: PageId) => void
+  view?: FinanceView
+}) {
+  const sections = financeViewSections(view)
   const yearMonth = currentYearMonth()
   const monthLabel = formatMonthIndonesian(yearMonth)
   const { data, error, isLoading, reload } = useMonthClose(yearMonth)
@@ -165,7 +173,9 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Toolbar aksi — judul halaman sudah ada di Header layout */}
+      {sections.showToolbar && (
+        <>
+          {/* Toolbar aksi — judul halaman sudah ada di Header layout */}
       <div className="flex items-center justify-end gap-2.5 flex-wrap pb-2 border-b border-neutral-200">
         <Button
           type="button"
@@ -190,6 +200,8 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
           <span>Atur Tarif</span>
         </Button>
       </div>
+        </>
+      )}
 
       {isLoading && !data && (
         <div className="space-y-6">
@@ -275,10 +287,9 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
             </span>
           </div>
 
-          {/* Main Two-Column Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-            {/* Left Column (2 Cols): Laporan Laba Rugi Table */}
-            <div className="lg:col-span-2 bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 shadow-xs space-y-4">
+          {/* Laba Rugi: tabel penuh. HPP & Pemakaian menampilkan kartu analisis di bawah. */}
+          {sections.showPnlTable && (
+            <div className="bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
                 <h2 className="text-base font-bold text-coffee-950 flex items-center gap-2">
                   <span>
@@ -395,9 +406,9 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                   : '* Tarif insentif atau pajak belum diatur. Atur melalui menu Atur Tarif di atas.'}
               </p>
             </div>
-
-            {/* Right Column (1 Col): Visual Analysis Cards */}
-            <div className="space-y-6">
+          )}
+          {sections.showHppCards && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
               {/* Card 1: HPP Aktual dibanding Skenario */}
               <div className="bg-white rounded-2xl border border-neutral-200 p-5 shadow-xs space-y-4">
                 <h3 className="text-sm font-bold text-coffee-950">
@@ -536,12 +547,12 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                 </p>
               </div>
             </div>
-          </div>
+          )}
         </>
       )}
 
       {/* Settings Panel (Collapsible or Shown on Demand) */}
-      {showSettings && (
+      {showSettings && sections.showRateSettings && (
         <Card className="border-neutral-200 bg-white shadow-xs animate-in fade-in duration-200">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-bold text-coffee-950">

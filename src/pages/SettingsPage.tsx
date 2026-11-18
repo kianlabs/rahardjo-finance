@@ -1,9 +1,18 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ChangeEvent } from 'react'
 import { Card } from '../components/common/Card'
 import { supabase } from '../lib/supabase'
-import { executeBackupNow, type BackupResult } from '../lib/backup/backupNow'
+import {
+  executeBackupNow,
+  executeRestore,
+  listBackupLogs,
+  validateBackupPayload,
+  type BackupLogEntry,
+  type BackupResult,
+  type RestoreSummary,
+} from '../lib/backup/backupNow'
 import {
   fetchAuditTrail,
+  formatAuditTimestamp,
   formatMovementBadge,
   type AuditRecord,
   MOVEMENT_TYPE_LABELS,
@@ -16,6 +25,8 @@ import {
   AlertCircle,
   Search,
   PackageOpen,
+  Upload,
+  History,
 } from 'lucide-react'
 
 export function SettingsPage() {
@@ -23,6 +34,23 @@ export function SettingsPage() {
   const [isBackingUp, setIsBackingUp] = useState(false)
   const [backupResult, setBackupResult] = useState<BackupResult | null>(null)
   const [backupError, setBackupError] = useState<string | null>(null)
+
+  // Restore State (BR-018: ADMIN-only, konfirmasi eksplisit, tercatat di backup_logs)
+  const [restoreFileName, setRestoreFileName] = useState<string | null>(null)
+  const [restoreJson, setRestoreJson] = useState<string | null>(null)
+  const [restorePreview, setRestorePreview] = useState<{
+    timestamp: string
+    totalRecords: number
+    tableCounts: Record<string, number>
+  } | null>(null)
+  const [restoreConfirmed, setRestoreConfirmed] = useState(false)
+  const [isRestoring, setIsRestoring] = useState(false)
+  const [restoreSummary, setRestoreSummary] = useState<RestoreSummary | null>(null)
+  const [restoreError, setRestoreError] = useState<string | null>(null)
+
+  // Backup History State
+  const [backupLogs, setBackupLogs] = useState<BackupLogEntry[]>([])
+  const [logsError, setLogsError] = useState<string | null>(null)
 
   // Audit Log State
   const [auditRecords, setAuditRecords] = useState<AuditRecord[]>([])
@@ -41,11 +69,88 @@ export function SettingsPage() {
     try {
       const result = await executeBackupNow(supabase)
       setBackupResult(result)
+      void loadBackupLogs()
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Terjadi kesalahan saat memproses backup data.'
       setBackupError(msg)
     } finally {
       setIsBackingUp(false)
+    }
+  }
+
+  // Load backup/restore history
+  const loadBackupLogs = async () => {
+    try {
+      const logs = await listBackupLogs(supabase)
+      setBackupLogs(logs)
+      setLogsError(null)
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Gagal memuat riwayat backup.'
+      setLogsError(msg)
+    }
+  }
+
+  useEffect(() => {
+    void loadBackupLogs()
+  }, [])
+
+  // Handle Restore file selection: parse + validate, show preview before confirm
+  const handleRestoreFile = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    setRestoreSummary(null)
+    setRestoreError(null)
+    setRestoreConfirmed(false)
+    if (!file) {
+      setRestoreFileName(null)
+      setRestoreJson(null)
+      setRestorePreview(null)
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : ''
+      setRestoreFileName(file.name)
+      setRestoreJson(text)
+      try {
+        const parsed: unknown = JSON.parse(text)
+        const validation = validateBackupPayload(parsed)
+        if (!validation.ok) {
+          setRestorePreview(null)
+          setRestoreError(validation.error)
+          return
+        }
+        setRestorePreview({
+          timestamp: validation.payload.metadata.timestamp,
+          totalRecords: validation.payload.metadata.totalRecords,
+          tableCounts: validation.payload.metadata.tableCounts,
+        })
+      } catch {
+        setRestorePreview(null)
+        setRestoreError('File backup tidak valid: bukan JSON yang benar.')
+      }
+    }
+    reader.onerror = () => {
+      setRestoreError('Gagal membaca file backup.')
+    }
+    reader.readAsText(file)
+  }
+
+  // Handle Restore Now (only after explicit checkbox confirmation)
+  const handleRestoreNow = async () => {
+    if (!restoreJson || !restoreConfirmed) return
+    setIsRestoring(true)
+    setRestoreError(null)
+    setRestoreSummary(null)
+    try {
+      const summary = await executeRestore(supabase, restoreJson)
+      setRestoreSummary(summary)
+      setRestoreConfirmed(false)
+      void loadBackupLogs()
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Terjadi kesalahan saat memulihkan data.'
+      setRestoreError(msg)
+    } finally {
+      setIsRestoring(false)
     }
   }
 
@@ -117,7 +222,7 @@ export function SettingsPage() {
               <div>
                 <h4 className="text-sm font-semibold text-coffee-950">Cadangkan Snapshot Data</h4>
                 <p className="text-xs text-coffee-700 mt-0.5 leading-relaxed">
-                  Menyimpan data master (items, categories, units, locations), operasional (shift reports, inventory movements), dan keuangan (expenses).
+                  Menyimpan seluruh data bisnis — master, operasional, keuangan, dan pengaturan (27 tabel) — termasuk biaya perolehan yang disembunyikan dari Barista.
                 </p>
               </div>
             </div>
@@ -179,6 +284,156 @@ export function SettingsPage() {
               </div>
             </div>
           )}
+
+          {/* Restore Section */}
+          <div className="pt-4 mt-2 border-t border-neutral-200 space-y-3">
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 bg-white border border-neutral-200 text-coffee-800 rounded-lg shrink-0">
+                <Upload className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-semibold text-coffee-950">Pulihkan Data dari Backup</h4>
+                <p className="text-xs text-coffee-700 mt-0.5 leading-relaxed">
+                  Restore mengganti SEMUA data saat ini dengan isi file backup (versi 1.0).
+                  Buat Backup Now dulu sebelum restore, dan pastikan file berasal dari sistem ini.
+                </p>
+              </div>
+            </div>
+
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-neutral-200 bg-white text-coffee-900 text-xs font-medium cursor-pointer hover:bg-neutral-100 transition-colors">
+              <Upload className="w-4 h-4 text-coffee-700" />
+              <span>{restoreFileName ?? 'Pilih file backup (.json)'}</span>
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={handleRestoreFile}
+                className="hidden"
+              />
+            </label>
+
+            {restorePreview && (
+              <div className="p-4 rounded-xl bg-white border border-neutral-200 text-xs text-coffee-800 space-y-2">
+                <p className="font-semibold text-coffee-950">
+                  File siap dipulihkan: {restoreFileName}
+                </p>
+                <p>
+                  Dibuat {formatAuditTimestamp(restorePreview.timestamp)} · Total{' '}
+                  {restorePreview.totalRecords} baris data
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.entries(restorePreview.tableCounts)
+                    .filter(([, count]) => count > 0)
+                    .map(([tbl, count]) => (
+                      <span
+                        key={tbl}
+                        className="bg-white px-2 py-0.5 rounded-md border border-neutral-200"
+                      >
+                        {tbl}: <strong>{count}</strong>
+                      </span>
+                    ))}
+                </div>
+                <label className="flex items-start gap-2 pt-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={restoreConfirmed}
+                    onChange={(e) => setRestoreConfirmed(e.target.checked)}
+                    className="mt-0.5 accent-coffee-800"
+                  />
+                  <span>
+                    Saya mengerti: restore akan{' '}
+                    <strong>menghapus semua data saat ini</strong> dan menggantinya dengan isi
+                    file ini.
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  onClick={handleRestoreNow}
+                  disabled={!restoreConfirmed || isRestoring}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-red-700 text-white hover:bg-red-800 transition-colors font-medium text-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {isRestoring ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                      <span>Sedang Memulihkan...</span>
+                    </>
+                  ) : (
+                    <span>Pulihkan Data Sekarang</span>
+                  )}
+                </button>
+              </div>
+            )}
+
+            {restoreSummary && (
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-1">
+                <p className="font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  Restore berhasil: {restoreSummary.totalRestored} baris dipulihkan.
+                </p>
+                {restoreSummary.totalSkipped > 0 && (
+                  <p>
+                    {restoreSummary.totalSkipped} baris dilewati (merujuk pengguna yang sudah
+                    tidak ada).
+                  </p>
+                )}
+              </div>
+            )}
+
+            {restoreError && (
+              <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                <div className="text-xs">
+                  <p className="font-semibold">Gagal memulihkan data:</p>
+                  <p className="mt-0.5">{restoreError}</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Backup History */}
+          <div className="pt-4 mt-2 border-t border-neutral-200 space-y-2">
+            <h4 className="text-sm font-semibold text-coffee-950 flex items-center gap-2">
+              <History className="w-4 h-4 text-coffee-700" />
+              Riwayat Backup &amp; Restore
+            </h4>
+            {logsError ? (
+              <p className="text-xs text-rose-700">{logsError}</p>
+            ) : backupLogs.length === 0 ? (
+              <p className="text-xs text-coffee-600">
+                Belum ada riwayat backup atau restore tercatat.
+              </p>
+            ) : (
+              <ul className="divide-y divide-neutral-200 text-xs">
+                {backupLogs.map((log) => (
+                  <li
+                    key={log.id}
+                    className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1"
+                  >
+                    <span className="font-semibold text-coffee-950">
+                      {log.action === 'restore' ? 'Restore' : 'Backup'}
+                    </span>
+                    <span className="text-coffee-600">
+                      {formatAuditTimestamp(log.createdAt)}
+                    </span>
+                    <span className="text-coffee-800">{log.totalRecords} baris</span>
+                    <span
+                      className={
+                        log.status === 'success'
+                          ? 'text-emerald-700 font-medium'
+                          : 'text-rose-700 font-medium'
+                      }
+                    >
+                      {log.status === 'success' ? 'Berhasil' : 'Gagal'}
+                    </span>
+                    {log.filename && (
+                      <span className="text-coffee-600 font-mono text-[11px]">
+                        {log.filename}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </Card>
 

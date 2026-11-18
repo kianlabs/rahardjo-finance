@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  AUDIT_SELECT_COLUMNS,
   fetchAuditTrail,
   formatAuditLinesSummary,
   formatAuditTimestamp,
@@ -85,7 +86,6 @@ describe('auditLog', () => {
           quantity: 2.5,
           unitSymbol: 'kg',
           baseQuantity: 2500,
-          unitCostSnapshot: 120000,
         },
         {
           id: 'l2',
@@ -94,7 +94,6 @@ describe('auditLog', () => {
           quantity: 10,
           unitSymbol: 'liter',
           baseQuantity: 10000,
-          unitCostSnapshot: 18000,
         },
       ]
 
@@ -125,7 +124,6 @@ describe('auditLog', () => {
             item_id: 'item-1',
             quantity: 5,
             base_quantity: 5,
-            unit_cost_snapshot: 50000,
             items: { code: 'SYR-VAN', name: 'Vanilla Syrup' },
             units: { symbol: 'btl', name: 'Botol' },
           },
@@ -142,6 +140,15 @@ describe('auditLog', () => {
       expect(mapped.lines[0].itemName).toBe('Vanilla Syrup')
       expect(mapped.lines[0].unitSymbol).toBe('btl')
       expect(mapped.itemsSummary).toBe('Vanilla Syrup (5 btl)')
+    })
+  })
+
+  describe('AUDIT_SELECT_COLUMNS', () => {
+    it('tidak pernah meminta unit_cost_snapshot (kolom biaya dicabut dari role authenticated)', () => {
+      expect(AUDIT_SELECT_COLUMNS).not.toContain('unit_cost_snapshot')
+      // Kolom yang masih boleh dibaca harus tetap ada.
+      expect(AUDIT_SELECT_COLUMNS).toContain('inventory_movement_lines')
+      expect(AUDIT_SELECT_COLUMNS).toContain('base_quantity')
     })
   })
 
