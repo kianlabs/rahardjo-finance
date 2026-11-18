@@ -41,8 +41,8 @@ export function MonthlyEditModal({ item, onClose, onSaved }: MonthlyEditModalPro
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-coffee-950/50 p-4">
-      <div className="w-full max-w-md rounded-xl bg-cream-50 p-6 shadow-xl border border-cream-200">
-        <div className="flex items-center justify-between pb-3 border-b border-cream-200">
+      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-neutral-200">
+        <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
           <div>
             <h3 className="text-base font-semibold text-coffee-950">Atur Batas Bulanan</h3>
             <p className="text-xs text-coffee-700">{item.itemName} ({item.unitSymbol})</p>
@@ -70,7 +70,7 @@ export function MonthlyEditModal({ item, onClose, onSaved }: MonthlyEditModalPro
               value={limit}
               onChange={(e) => setLimit(e.target.value)}
               placeholder="Kosongkan jika tidak ada batas"
-              className="mt-1 w-full rounded-md border border-cream-300 bg-white px-3 py-2 text-sm text-coffee-950 focus:border-coffee-700 focus:outline-hidden"
+              className="mt-1 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-coffee-950 focus:border-coffee-700 focus:outline-hidden"
             />
           </div>
 
@@ -84,7 +84,7 @@ export function MonthlyEditModal({ item, onClose, onSaved }: MonthlyEditModalPro
               value={threshold}
               onChange={(e) => setThreshold(e.target.value)}
               placeholder="Harus ≤ batas pemakaian"
-              className="mt-1 w-full rounded-md border border-cream-300 bg-white px-3 py-2 text-sm text-coffee-950 focus:border-coffee-700 focus:outline-hidden"
+              className="mt-1 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-coffee-950 focus:border-coffee-700 focus:outline-hidden"
             />
           </div>
 
@@ -93,7 +93,7 @@ export function MonthlyEditModal({ item, onClose, onSaved }: MonthlyEditModalPro
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-lg px-4 py-2 text-xs font-semibold text-coffee-800 hover:bg-cream-200"
+              className="rounded-lg px-4 py-2 text-xs font-semibold text-coffee-800 hover:bg-neutral-100"
             >
               Batal
             </button>

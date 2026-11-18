@@ -95,17 +95,17 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
           ? 'border-red-300 bg-red-50/40'
           : isNegative
           ? 'border-red-300 bg-white'
-          : 'border-cream-200 bg-white hover:border-coffee-300'
+          : 'border-neutral-200 bg-white hover:border-coffee-300'
       }`}
     >
       {/* Card Header: Item info & Sisa Fisik Badge */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-cream-200">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-neutral-200">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h4 className="text-base font-bold text-coffee-950">
               {line.item_name || line.item_code}
             </h4>
-            <span className="text-[11px] font-mono font-medium text-coffee-600 bg-cream-100 px-2 py-0.5 rounded">
+            <span className="text-[11px] font-mono font-medium text-coffee-600 bg-white px-2 py-0.5 rounded">
               {line.item_code}
             </span>
             <span className="text-xs font-bold text-coffee-900 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">
@@ -155,7 +155,7 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
       {/* Grid: 2 Groups of Inputs */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* GROUP 1: Stok Awal & Tambahan Gudang */}
-        <div className="bg-cream-50/70 p-3.5 sm:p-4 rounded-xl border border-cream-200 space-y-3">
+        <div className="bg-white/70 p-3.5 sm:p-4 rounded-xl border border-neutral-200 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-coffee-900 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-coffee-700" />
@@ -171,7 +171,7 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
                 <Lock className="w-2.5 h-2.5 text-coffee-500" />
                 Sisa Lalu
               </label>
-              <div className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] flex items-center justify-end bg-cream-100 rounded-xl border border-cream-300 text-coffee-700">
+              <div className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] flex items-center justify-end bg-white rounded-xl border border-neutral-200 text-coffee-700">
                 {line.opening_qty}
               </div>
             </div>
@@ -190,7 +190,7 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
                 value={line.incoming_1_qty === 0 ? '' : line.incoming_1_qty}
                 placeholder="0"
                 onChange={handleNumChange('incoming_1_qty')}
-                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
+                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-neutral-200 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-white disabled:text-coffee-500"
               />
             </div>
 
@@ -208,14 +208,14 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
                 value={line.incoming_2_qty === 0 ? '' : line.incoming_2_qty}
                 placeholder="0"
                 onChange={handleNumChange('incoming_2_qty')}
-                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
+                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-neutral-200 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-white disabled:text-coffee-500"
               />
             </div>
           </div>
         </div>
 
         {/* GROUP 2: Pemakaian, Kalibrasi & Waste */}
-        <div className="bg-cream-50/70 p-3.5 sm:p-4 rounded-xl border border-cream-200 space-y-3">
+        <div className="bg-white/70 p-3.5 sm:p-4 rounded-xl border border-neutral-200 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-coffee-900 flex items-center gap-1.5">
               <Coffee className="w-3.5 h-3.5 text-coffee-700" />
@@ -239,7 +239,7 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
                 value={line.sold_qty === 0 ? '' : line.sold_qty}
                 placeholder="0"
                 onChange={handleNumChange('sold_qty')}
-                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
+                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-neutral-200 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-white disabled:text-coffee-500"
               />
             </div>
 
@@ -258,7 +258,7 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
                 value={line.calibration_qty === 0 ? '' : line.calibration_qty}
                 placeholder="0"
                 onChange={handleNumChange('calibration_qty')}
-                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500"
+                className="w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] bg-white rounded-xl border border-neutral-200 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-white disabled:text-coffee-500"
               />
             </div>
 
@@ -280,8 +280,8 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
                 className={`w-full text-right text-base sm:text-xs font-bold px-2.5 py-2.5 min-h-[44px] rounded-xl border transition-all ${
                   line.waste_qty > 0
                     ? 'border-red-400 bg-red-50/50 text-red-950'
-                    : 'border-cream-300 bg-white text-coffee-950'
-                } focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-500`}
+                    : 'border-neutral-200 bg-white text-coffee-950'
+                } focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:bg-white disabled:text-coffee-500`}
               />
             </div>
           </div>
@@ -350,7 +350,7 @@ function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps
       )}
 
       {/* Calculation Formula Strip */}
-      <div className="text-[11px] text-coffee-700 bg-cream-50 px-3 py-2 rounded-xl flex items-center justify-between flex-wrap gap-2 border border-cream-200">
+      <div className="text-[11px] text-coffee-700 bg-white px-3 py-2 rounded-xl flex items-center justify-between flex-wrap gap-2 border border-neutral-200">
         <span className="font-medium text-coffee-600">Rumus Sisa Fisik:</span>
         <span className="font-mono text-coffee-900">
           {line.opening_qty} (Awal) + {line.incoming_1_qty + line.incoming_2_qty} (Masuk) -{' '}
@@ -396,7 +396,7 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
 
   if (lines.length === 0) {
     return (
-      <div className="py-12 px-4 text-center rounded-2xl border border-dashed border-cream-300 bg-cream-50/60 space-y-2">
+      <div className="py-12 px-4 text-center rounded-2xl border border-dashed border-neutral-200 bg-white/60 space-y-2">
         <Coffee className="w-8 h-8 text-coffee-400 mx-auto" />
         <p className="text-sm font-semibold text-coffee-900">Belum ada bahan baku untuk shift ini</p>
         <p className="text-xs text-coffee-600 max-w-md mx-auto">
@@ -409,8 +409,8 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
   return (
     <div className="space-y-4">
       {/* Section Header: Step 2 & 3 Explanation */}
-      <div className="bg-white p-4 rounded-2xl border border-cream-200 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-cream-200">
+      <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-neutral-200">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-coffee-800 text-cream-50 text-xs font-bold shadow-xs">
               2 &amp; 3
@@ -426,7 +426,7 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
           </div>
 
           {/* View Mode Switcher (Card vs Table) */}
-          <div className="flex items-center gap-1 bg-cream-100 p-1 rounded-xl self-start sm:self-auto border border-cream-200">
+          <div className="flex items-center gap-1 bg-white p-1 rounded-xl self-start sm:self-auto border border-neutral-200">
             <button
               type="button"
               onClick={() => setViewMode('card')}
@@ -464,7 +464,7 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari bahan baku (kopi, susu, sirup, cup)..."
-              className="w-full text-xs font-medium pl-9 pr-4 py-2 bg-white rounded-xl border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:outline-none focus:ring-2 focus:ring-coffee-700 shadow-2xs"
+              className="w-full text-xs font-medium pl-9 pr-4 py-2 bg-white rounded-xl border border-neutral-200 text-coffee-950 placeholder:text-coffee-400 focus:outline-none focus:ring-2 focus:ring-coffee-700 shadow-2xs"
             />
           </div>
 
@@ -476,7 +476,7 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
               className={`text-xs px-2.5 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
                 filterType === 'all'
                   ? 'bg-coffee-800 text-white'
-                  : 'bg-cream-100 text-coffee-800 hover:bg-cream-200'
+                  : 'bg-white text-coffee-800 hover:bg-neutral-100'
               }`}
             >
               Semua ({lines.length})
@@ -487,7 +487,7 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
               className={`text-xs px-2.5 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                 filterType === 'waste'
                   ? 'bg-amber-700 text-white'
-                  : 'bg-cream-100 text-coffee-800 hover:bg-cream-200'
+                  : 'bg-white text-coffee-800 hover:bg-neutral-100'
               }`}
             >
               <Coffee className="w-3 h-3" />
@@ -524,7 +524,7 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
             />
           ))}
           {filteredLines.length === 0 && (
-            <div className="col-span-full py-8 text-center text-xs text-coffee-600 bg-cream-50 rounded-xl border border-cream-200">
+            <div className="col-span-full py-8 text-center text-xs text-coffee-600 bg-white rounded-xl border border-neutral-200">
               Tidak ada bahan baku yang cocok dengan pencarian &quot;{searchQuery}&quot;.
             </div>
           )}
@@ -533,16 +533,16 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
 
       {/* RENDER MODE: TABLE VIEW (Desktop / Compact View with Sticky Header & Sticky Item Column) */}
       {viewMode === 'table' && (
-        <div className="overflow-x-auto rounded-2xl border border-cream-200 bg-white shadow-xs">
+        <div className="overflow-x-auto rounded-2xl border border-neutral-200 bg-white shadow-xs">
           <table className="w-full text-left border-collapse min-w-[980px]">
             <thead>
-              <tr className="border-b border-cream-200 bg-cream-100 text-coffee-900 text-xs font-bold">
+              <tr className="border-b border-neutral-200 bg-white text-coffee-900 text-xs font-bold">
                 {TABLE_HEADERS.map((h, i) => (
                   <th
                     key={h.label}
                     className={`py-3 px-3.5 ${h.align} ${
                       i === 0
-                        ? 'sticky left-0 z-20 bg-cream-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]'
+                        ? 'sticky left-0 z-20 bg-white shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)]'
                         : ''
                     }`}
                   >
@@ -552,7 +552,7 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-cream-100">
+            <tbody className="divide-y divide-neutral-200">
               {filteredLines.map((line) => (
                 <ShiftTableRow
                   key={line.item_id}

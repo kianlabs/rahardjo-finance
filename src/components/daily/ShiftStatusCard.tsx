@@ -14,7 +14,7 @@ const statusConfig: Record<
   NOT_CREATED: {
     label: 'Belum Dibuat',
     sublabel: 'Belum ada data shift',
-    badgeClass: 'bg-cream-100 text-coffee-800 border-cream-200',
+    badgeClass: 'bg-white text-coffee-800 border-neutral-200',
     icon: Clock,
   },
   DRAFT: {
@@ -32,7 +32,7 @@ const statusConfig: Record<
   LOCKED: {
     label: 'Terkunci',
     sublabel: 'Final & Terkunci',
-    badgeClass: 'bg-[#E9DCCB] text-[#2B1B14] border-[#E9DCCB]',
+    badgeClass: 'bg-neutral-100 text-[#2B1B14] border-neutral-200',
     icon: Lock,
   },
 };

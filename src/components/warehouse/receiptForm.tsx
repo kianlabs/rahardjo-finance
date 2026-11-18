@@ -93,8 +93,8 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl border border-cream-200">
-        <div className="px-5 py-4 border-b border-cream-200 flex items-center justify-between">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl border border-neutral-200">
+        <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold text-coffee-950">Penerimaan barang</h2>
             <p className="text-[11px] text-coffee-600">Draf masuk ke Gudang Utama. Stok bertambah setelah posting.</p>
@@ -102,7 +102,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-coffee-500 hover:text-coffee-800 hover:bg-cream-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-coffee-500 hover:text-coffee-800 hover:bg-neutral-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -134,7 +134,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
                 value={vendorId}
                 onChange={(event) => setVendorId(event.target.value)}
                 disabled={isSubmitting}
-                className="w-full px-3 py-2 bg-white border border-cream-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
+                className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
               >
                 <option value="">Pilih vendor</option>
                 {options.vendors.map((vendor) => (
@@ -154,7 +154,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
                 value={receivedDate}
                 onChange={(event) => setReceivedDate(event.target.value)}
                 disabled={isSubmitting}
-                className="w-full px-3 py-2 bg-white border border-cream-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
+                className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
               />
             </div>
             <div>
@@ -168,7 +168,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
                 value={invoiceNumber}
                 onChange={(event) => setInvoiceNumber(event.target.value)}
                 disabled={isSubmitting}
-                className="w-full px-3 py-2 bg-white border border-cream-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
+                className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
               />
             </div>
             <div>
@@ -182,7 +182,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 disabled={isSubmitting}
-                className="w-full px-3 py-2 bg-white border border-cream-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
+                className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
               />
             </div>
           </div>
@@ -194,7 +194,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
                 type="button"
                 onClick={() => setLines((current) => [...current, blankLine(options)])}
                 disabled={isSubmitting || options.items.length === 0}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-cream-200 text-coffee-800 font-semibold cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-neutral-200 text-coffee-800 font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Tambah baris
@@ -218,7 +218,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
                         updateLine(index, { itemId, unitId: item?.baseUnitId ?? '' })
                       }}
                       disabled={isSubmitting}
-                      className="w-full px-3 py-2 bg-white border border-cream-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
+                      className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
                     >
                       {options.items.map((item) => (
                         <option key={item.id} value={item.id}>
@@ -236,7 +236,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
                       value={line.unitId}
                       onChange={(event) => updateLine(index, { unitId: event.target.value })}
                       disabled={isSubmitting}
-                      className="w-full px-3 py-2 bg-white border border-cream-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
+                      className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
                     >
                       {unitChoices.map((unit) => (
                         <option key={unit.id} value={unit.id}>
@@ -258,7 +258,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
                       onChange={(event) => updateLine(index, { quantity: event.target.value })}
                       disabled={isSubmitting}
                       placeholder="0"
-                      className="w-full px-3 py-2 bg-white border border-cream-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
+                      className="w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800"
                     />
                   </div>
                   <div className="col-span-1">
@@ -283,7 +283,7 @@ export function ReceiptForm({ options, onClose, onCreated }: ReceiptFormProps) {
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-3 py-2 rounded-lg border border-cream-200 text-coffee-700 font-semibold cursor-pointer"
+              className="px-3 py-2 rounded-lg border border-neutral-200 text-coffee-700 font-semibold cursor-pointer"
             >
               Batal
             </button>

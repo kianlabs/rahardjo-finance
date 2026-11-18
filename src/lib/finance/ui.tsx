@@ -26,7 +26,7 @@ export function FormError({ message }: { message: string | null }) {
 export function EmptyList({ list }: { list: FinanceListEmptyKey }) {
   const state = financeListEmpty[list]
   return (
-    <div className="py-6 text-center border-2 border-dashed border-cream-200 rounded-lg">
+    <div className="py-6 text-center border-2 border-dashed border-neutral-200 rounded-lg">
       <h3 className="text-sm font-semibold text-coffee-950">{state.title}</h3>
       <p className="text-xs text-coffee-600 max-w-md mx-auto mt-1">{state.detail}</p>
     </div>
@@ -50,17 +50,17 @@ export function FinanceSummary({
   return (
     <div className="space-y-4">
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div className="rounded-lg border border-cream-200 bg-cream-100 p-3">
+        <div className="rounded-lg border border-neutral-200 bg-white p-3">
           <dt className="font-semibold text-coffee-700">Omzet shift tercatat</dt>
           <dd className="mt-1 text-sm">{formatRupiah(pnl.recordedRevenue)}</dd>
           <p className="mt-1 text-coffee-600">Jumlah omzet yang tercatat pada shift {monthLabel}. Bukan definisi omzet kotor atau bersih.</p>
         </div>
-        <div className="rounded-lg border border-cream-200 bg-cream-100 p-3">
+        <div className="rounded-lg border border-neutral-200 bg-white p-3">
           <dt className="font-semibold text-coffee-700">Perbandingan 40% omzet</dt>
           <dd className="mt-1 text-sm">{formatRupiah(pnl.comparison40)}</dd>
           <p className="mt-1 text-coffee-600">40% dari omzet shift tercatat bulan yang sama. Ini pembanding, bukan HPP aktual.</p>
         </div>
-        <div className="rounded-lg border border-cream-200 bg-white p-3">
+        <div className="rounded-lg border border-neutral-200 bg-white p-3">
           <dt className="font-semibold text-coffee-700">HPP aktual</dt>
           <dd className="mt-1 text-sm">
             <Amount value={pnl.actualHpp} />
@@ -77,7 +77,7 @@ export function FinanceSummary({
           )}
         </div>
         {scope === 'full' && (
-          <div className="rounded-lg border border-cream-200 bg-white p-3">
+          <div className="rounded-lg border border-neutral-200 bg-white p-3">
             <dt className="font-semibold text-coffee-700">Pengeluaran lain</dt>
             <dd className="mt-1 text-sm">{formatRupiah(pnl.otherExpenses)}</dd>
             <p className="mt-1 text-coffee-600">Jumlah pengeluaran pada bulan ini. Angka ini tidak dipotong dari laba di bawah.</p>
@@ -91,12 +91,12 @@ export function FinanceSummary({
         </p>
       ) : (
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="rounded-lg border border-cream-200 p-3">
+          <div className="rounded-lg border border-neutral-200 p-3">
             <dt className="font-semibold text-coffee-700">Laba kotor</dt>
             <dd className="mt-1 text-sm">{formatRupiah(pnl.grossProfit)}</dd>
             <p className="mt-1 text-coffee-600">Omzet shift tercatat dikurangi HPP aktual.</p>
           </div>
-          <div className="rounded-lg border border-cream-200 p-3">
+          <div className="rounded-lg border border-neutral-200 p-3">
             <dt className="font-semibold text-coffee-700">Insentif</dt>
             <dd className="mt-1 text-sm">
               {pnl.incentive === null || pnl.incentiveRate === null
@@ -104,7 +104,7 @@ export function FinanceSummary({
                 : `${formatRupiah(pnl.incentive)} (${formatPercentFromRate(pnl.incentiveRate)} dari laba kotor)`}
             </dd>
           </div>
-          <div className="rounded-lg border border-cream-200 p-3">
+          <div className="rounded-lg border border-neutral-200 p-3">
             <dt className="font-semibold text-coffee-700">Pajak</dt>
             <dd className="mt-1 text-sm">
               {pnl.tax === null || pnl.taxRate === null
@@ -112,7 +112,7 @@ export function FinanceSummary({
                 : `${formatRupiah(pnl.tax)} (${formatPercentFromRate(pnl.taxRate)} dari laba kotor)`}
             </dd>
           </div>
-          <div className="rounded-lg border border-cream-200 p-3">
+          <div className="rounded-lg border border-neutral-200 p-3">
             <dt className="font-semibold text-coffee-700">Laba kotor setelah insentif dan pajak</dt>
             <dd className="mt-1 text-sm">
               <Amount value={pnl.profitAfterIncentiveAndTax} />
@@ -125,10 +125,10 @@ export function FinanceSummary({
       )}
 
       {pnl.items.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-cream-200">
+        <div className="overflow-x-auto rounded-xl border border-neutral-200">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-cream-200 bg-cream-100/60 text-left text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
+              <tr className="border-b border-neutral-200 bg-white/60 text-left text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
                 <th className="px-3 py-2">Item</th>
                 <th className="px-3 py-2 text-right">Konsumsi</th>
                 <th className="px-3 py-2 text-right">Biaya rata-rata</th>
@@ -137,7 +137,7 @@ export function FinanceSummary({
             </thead>
             <tbody>
               {pnl.items.map((item) => (
-                <tr key={item.itemId} className="border-b border-cream-200 text-coffee-900">
+                <tr key={item.itemId} className="border-b border-neutral-200 text-coffee-900">
                   <td className="px-3 py-2">{item.itemName}</td>
                   <td className="px-3 py-2 text-right">{formatQuantity(item.consumedBaseQty)}</td>
                   <td className="px-3 py-2 text-right">

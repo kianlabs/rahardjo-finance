@@ -13,7 +13,7 @@ export function DailyItemTable({ items, onBack, onSave }: DailyItemTableProps) {
   const totalSold = items.reduce((sum, row) => sum + row.soldQty, 0)
   const totalCalibration = items.reduce((sum, row) => sum + row.calibrationQty, 0)
   return (
-    <Card className="bg-white border-cream-200 shadow-2xs">
+    <Card className="bg-white border-neutral-200 shadow-2xs">
       <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 gap-2">
         <div>
           <CardTitle className="text-base font-bold text-coffee-950">
@@ -31,7 +31,7 @@ export function DailyItemTable({ items, onBack, onSave }: DailyItemTableProps) {
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="border-b border-cream-200 bg-cream-50/80">
+              <TableRow className="border-b border-neutral-200 bg-white/80">
                 <TableHead className="w-10 text-center font-bold text-coffee-800 text-xs">No</TableHead>
                 <TableHead className="font-bold text-coffee-800 text-xs">Item</TableHead>
                 <TableHead className="text-center font-bold text-coffee-800 text-xs">Satuan</TableHead>
@@ -52,7 +52,7 @@ export function DailyItemTable({ items, onBack, onSave }: DailyItemTableProps) {
                 </TableRow>
               ) : (
                 items.map((row, index) => (
-                  <TableRow key={row.itemId} className="hover:bg-cream-50/60">
+                  <TableRow key={row.itemId} className="hover:bg-neutral-100/60">
                     <TableCell className="text-center font-medium text-coffee-600 py-3">
                       {index + 1}
                     </TableCell>
@@ -91,7 +91,7 @@ export function DailyItemTable({ items, onBack, onSave }: DailyItemTableProps) {
         </div>
 
         {/* Mockup baseline formula note & Action buttons */}
-        <div className="mt-4 pt-4 border-t border-cream-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div className="mt-4 pt-4 border-t border-neutral-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="text-coffee-600 font-mono text-[11px]">
             Close = Open + Incoming 1 + Incoming 2 - Sold - Pemakaian Kalibrasi
           </div>

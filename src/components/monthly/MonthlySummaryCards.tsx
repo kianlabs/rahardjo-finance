@@ -30,7 +30,7 @@ export function MonthlySummaryCards({ summary }: MonthlySummaryCardsProps) {
         <p className="mt-1 text-xs text-amber-700">Item mendekati batas toleransi</p>
       </div>
 
-      <div className="bg-cream-50 border border-cream-200 rounded-xl p-4 shadow-xs">
+      <div className="bg-white border border-neutral-200 rounded-xl p-4 shadow-xs">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-coffee-700">
             Belum Ada Batas

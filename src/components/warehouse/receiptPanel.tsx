@@ -107,7 +107,7 @@ export function ReceiptPanel({ onPosted }: ReceiptPanelProps) {
       )}
 
       {loading ? (
-        <div className="p-6 rounded-xl border border-cream-200 bg-white text-center">
+        <div className="p-6 rounded-xl border border-neutral-200 bg-white text-center">
           <Loader2 className="w-5 h-5 mx-auto animate-spin text-coffee-800" />
         </div>
       ) : (

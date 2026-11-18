@@ -10,7 +10,7 @@ interface WarehouseTableRowProps {
 
 export function WarehouseTableRow({ item, showCosts, onTransfer }: WarehouseTableRowProps) {
   return (
-    <tr className="hover:bg-cream-50/60 transition-colors">
+    <tr className="hover:bg-neutral-100/60 transition-colors">
       <td className="py-3 px-4 font-mono font-medium text-coffee-600 text-xs">
         {item.itemCode}
       </td>
@@ -76,7 +76,7 @@ export function WarehouseTableRow({ item, showCosts, onTransfer }: WarehouseTabl
           onClick={() => onTransfer(item)}
           disabled={item.warehouseStock <= 0}
           title={item.warehouseStock <= 0 ? 'Stok Gudang kosong' : 'Ambil dari Gudang ke Bar'}
-          className="inline-flex items-center gap-1.5 px-3 min-h-[36px] text-xs font-bold rounded-xl border border-cream-300 bg-white hover:bg-cream-100 text-coffee-900 shadow-2xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 px-3 min-h-[36px] text-xs font-bold rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100 text-coffee-900 shadow-2xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <ArrowRightLeft className="w-3.5 h-3.5 text-coffee-700" />
           <span>Ambil</span>

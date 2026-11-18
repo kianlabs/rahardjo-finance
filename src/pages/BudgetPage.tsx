@@ -133,7 +133,7 @@ export function BudgetPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs tabular-nums">
               <thead>
-                <tr className="border-b border-cream-200 text-left text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
+                <tr className="border-b border-neutral-200 text-left text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
                   <th className="py-2 pr-3">Kategori</th>
                   <th className="py-2 pr-3 text-right">Rencana</th>
                   <th className="py-2 pr-3 text-right">Aktual</th>
@@ -142,7 +142,7 @@ export function BudgetPage() {
               </thead>
               <tbody>
                 {lines.map((line) => (
-                  <tr key={line.id} className="border-b border-cream-200 text-coffee-900">
+                  <tr key={line.id} className="border-b border-neutral-200 text-coffee-900">
                     <td className="py-2 pr-3">{line.categoryName}</td>
                     <td className="py-2 pr-3 text-right">{formatRupiah(line.plannedAmount)}</td>
                     <td className="py-2 pr-3 text-right">{formatRupiah(line.actualAmount)}</td>

@@ -2,7 +2,7 @@ import { AlertCircle, Loader2, PackageOpen, RefreshCw } from 'lucide-react'
 
 export function WarehouseLoadingState() {
   return (
-    <div className="bg-white rounded-xl border border-cream-200/90 p-12 text-center shadow-2xs">
+    <div className="bg-white rounded-xl border border-neutral-200/90 p-12 text-center shadow-2xs">
       <Loader2 className="w-8 h-8 mx-auto animate-spin text-coffee-800 mb-3" />
       <p className="text-sm font-semibold text-coffee-900">Memuat data inventaris gudang...</p>
       <p className="text-xs text-coffee-600 mt-1">Mengambil saldo stok dari server Supabase</p>
@@ -12,7 +12,7 @@ export function WarehouseLoadingState() {
 
 export function WarehouseEmptyState({ onAddItem }: { onAddItem?: () => void }) {
   return (
-    <div className="bg-white rounded-xl border border-cream-200/90 p-12 text-center shadow-2xs">
+    <div className="bg-white rounded-xl border border-neutral-200/90 p-12 text-center shadow-2xs">
       <PackageOpen className="w-12 h-12 mx-auto text-coffee-500 mb-3 opacity-60" />
       <h3 className="text-sm font-bold text-coffee-900">Stok Belum Tersedia</h3>
       <p className="text-xs text-coffee-700 mt-1 max-w-md mx-auto">

@@ -109,7 +109,7 @@ export function SettingsPage() {
         subtitle="Unduh arsip lengkap database dalam format JSON v1.0 untuk pemulihan darurat dan arsip offline"
       >
         <div className="space-y-4 pt-1">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-cream-100 border border-cream-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-white border border-neutral-200">
             <div className="flex items-start gap-3">
               <div className="p-2.5 bg-coffee-800 text-cream-50 rounded-lg shrink-0">
                 <DatabaseBackup className="w-5 h-5" />
@@ -191,7 +191,7 @@ export function SettingsPage() {
             type="button"
             onClick={handleRefreshAudit}
             disabled={isLoadingAudit}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-cream-300 bg-cream-50 hover:bg-cream-100 text-coffee-800 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-100 text-coffee-800 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
             title="Muat ulang audit log"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoadingAudit ? 'animate-spin' : ''}`} />
@@ -210,7 +210,7 @@ export function SettingsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari no. mutasi, item, referensi, atau catatan..."
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-cream-200 bg-white placeholder-coffee-500 focus:outline-none focus:ring-1 focus:ring-coffee-700 focus:border-coffee-700"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-neutral-200 bg-white placeholder-coffee-500 focus:outline-none focus:ring-1 focus:ring-coffee-700 focus:border-coffee-700"
               />
             </div>
 
@@ -226,7 +226,7 @@ export function SettingsPage() {
                   setIsLoadingAudit(true)
                   setSelectedMovementType(e.target.value)
                 }}
-                className="text-xs rounded-lg border border-cream-200 bg-white px-2.5 py-2 text-coffee-900 focus:outline-none focus:ring-1 focus:ring-coffee-700 focus:border-coffee-700"
+                className="text-xs rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-coffee-900 focus:outline-none focus:ring-1 focus:ring-coffee-700 focus:border-coffee-700"
               >
                 <option value="ALL">Semua Tipe Mutasi</option>
                 {Object.entries(MOVEMENT_TYPE_LABELS).map(([type, label]) => (
@@ -256,11 +256,11 @@ export function SettingsPage() {
           )}
 
           {/* Table Container */}
-          <div className="bg-white rounded-xl border border-cream-200 shadow-2xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-neutral-200 shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-cream-50/90 border-b border-cream-200 text-coffee-600 font-semibold uppercase tracking-wider text-[10px]">
+                  <tr className="bg-white/90 border-b border-neutral-200 text-coffee-600 font-semibold uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-4">Waktu</th>
                     <th className="py-3 px-4">No. Mutasi</th>
                     <th className="py-3 px-4">Tipe Mutasi</th>
@@ -269,7 +269,7 @@ export function SettingsPage() {
                     <th className="py-3 px-4">Catatan</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-cream-100 text-coffee-900">
+                <tbody className="divide-y divide-neutral-200 text-coffee-900">
                   {isLoadingAudit ? (
                     <tr>
                       <td colSpan={6} className="py-12 text-center text-coffee-600">
@@ -293,7 +293,7 @@ export function SettingsPage() {
                     filteredRecords.map((rec) => {
                       const badge = formatMovementBadge(rec.movementType)
                       return (
-                        <tr key={rec.id} className="hover:bg-cream-50/50 transition-colors">
+                        <tr key={rec.id} className="hover:bg-neutral-100/50 transition-colors">
                           <td className="py-3 px-4 whitespace-nowrap text-coffee-700 font-medium">
                             {rec.formattedDate}
                           </td>
@@ -326,7 +326,7 @@ export function SettingsPage() {
 
             {/* Table Footer */}
             {!isLoadingAudit && filteredRecords.length > 0 && (
-              <div className="py-2.5 px-4 bg-cream-50 border-t border-cream-200 text-[11px] text-coffee-600 flex justify-between items-center">
+              <div className="py-2.5 px-4 bg-white border-t border-neutral-200 text-[11px] text-coffee-600 flex justify-between items-center">
                 <span>Menampilkan {filteredRecords.length} catatan audit log</span>
                 <span className="flex items-center gap-1 text-emerald-700 font-medium">
                   <ShieldCheck className="w-3.5 h-3.5" />

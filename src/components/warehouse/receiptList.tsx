@@ -24,7 +24,7 @@ function formatDate(isoDate: string): string {
 function statusClass(status: string): string {
   if (status === 'POSTED') return 'bg-emerald-50 text-emerald-800 border-emerald-200'
   if (status === 'VOID') return 'bg-red-50 text-red-700 border-red-200'
-  return 'bg-cream-100 text-coffee-800 border-cream-200'
+  return 'bg-white text-coffee-800 border-neutral-200'
 }
 
 export function ReceiptList({
@@ -42,9 +42,9 @@ export function ReceiptList({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-cream-200 bg-white shadow-2xs">
+    <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-2xs">
       <table className="w-full text-xs text-left">
-        <thead className="bg-cream-50 text-coffee-600">
+        <thead className="bg-white text-coffee-600">
           <tr>
             <th className="px-3 py-2 font-semibold">Nomor</th>
             <th className="px-3 py-2 font-semibold">Tanggal</th>
@@ -59,7 +59,7 @@ export function ReceiptList({
             const isPosting = postingId === receipt.id
             const isConfirming = confirmId === receipt.id
             return (
-              <tr key={receipt.id} className="border-t border-cream-100">
+              <tr key={receipt.id} className="border-t border-neutral-200">
                 <td className="px-3 py-2 font-medium text-coffee-950">
                   <div>{receipt.receiptNumber}</div>
                   {receipt.invoiceNumber && (
@@ -99,7 +99,7 @@ export function ReceiptList({
                         type="button"
                         onClick={onCancelPost}
                         disabled={isPosting}
-                        className="px-2.5 py-1 rounded-lg border border-cream-200 text-coffee-700 font-semibold cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg border border-neutral-200 text-coffee-700 font-semibold cursor-pointer"
                       >
                         Batal
                       </button>

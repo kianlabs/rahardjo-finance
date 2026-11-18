@@ -9,17 +9,17 @@ interface MonthlyUsageTableProps {
 export function MonthlyUsageTable({ items, onEdit }: MonthlyUsageTableProps) {
   if (items.length === 0) {
     return (
-      <div className="py-12 text-center text-xs text-coffee-600 bg-cream-50 border border-cream-200 rounded-xl">
+      <div className="py-12 text-center text-xs text-coffee-600 bg-white border border-neutral-200 rounded-xl">
         Belum ada bahan baku aktif yang ditemukan.
       </div>
     )
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-cream-200 bg-cream-50 shadow-xs">
+    <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-xs">
       <table className="w-full border-collapse text-left">
         <thead>
-          <tr className="border-b border-cream-200 bg-cream-100/60 text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
+          <tr className="border-b border-neutral-200 bg-white/60 text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
             <th className="py-3 px-3">Bahan Baku</th>
             <th className="py-3 px-3">Kategori</th>
             <th className="py-3 px-3 text-right">Terjual</th>

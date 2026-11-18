@@ -116,7 +116,7 @@ export function ShiftCorrectionPanel({ reportId, lines, notes, onCorrected }: Sh
             setSuccess(null)
           }}
           placeholder="Tuliskan kesalahan yang diperbaiki, misalnya salah hitung atau salah ketik catatan."
-          className="w-full rounded-lg border border-cream-300 bg-white p-3 text-sm text-coffee-950 placeholder:text-coffee-600/50 focus:outline-none focus:ring-1 focus:ring-coffee-700"
+          className="w-full rounded-lg border border-neutral-200 bg-white p-3 text-sm text-coffee-950 placeholder:text-coffee-600/50 focus:outline-none focus:ring-1 focus:ring-coffee-700"
         />
       </div>
 

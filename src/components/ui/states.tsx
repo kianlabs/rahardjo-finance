@@ -10,7 +10,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {}
 export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
-      className={`animate-pulse rounded-xl bg-cream-200/80 ${className || ''}`}
+      className={`animate-pulse rounded-xl bg-neutral-100/80 ${className || ''}`}
       {...props}
     />
   )
@@ -38,9 +38,9 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`py-12 px-4 text-center rounded-2xl border-2 border-dashed border-cream-300 bg-cream-50/50 flex flex-col items-center justify-center space-y-3 ${className}`}
+      className={`py-12 px-4 text-center rounded-2xl border-2 border-dashed border-neutral-200 bg-white/50 flex flex-col items-center justify-center space-y-3 ${className}`}
     >
-      <div className="w-12 h-12 rounded-2xl bg-cream-200/80 text-coffee-700 flex items-center justify-center shadow-2xs">
+      <div className="w-12 h-12 rounded-2xl bg-neutral-100/80 text-coffee-700 flex items-center justify-center shadow-2xs">
         {icon || <Coffee className="w-6 h-6 text-coffee-600" />}
       </div>
       <div className="max-w-md space-y-1">
@@ -119,8 +119,8 @@ export interface AccessDeniedProps {
 
 export function AccessDeniedState({ onBackToHome }: AccessDeniedProps) {
   return (
-    <div className="py-16 px-6 text-center rounded-3xl border border-cream-200 bg-white shadow-xs max-w-lg mx-auto space-y-4 my-8">
-      <div className="w-16 h-16 rounded-3xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto shadow-2xs">
+    <div className="py-16 px-6 text-center rounded-3xl border border-neutral-200 bg-white shadow-xs max-w-lg mx-auto space-y-4 my-8">
+      <div className="w-16 h-16 rounded-3xl bg-neutral-100 text-coffee-700 flex items-center justify-center mx-auto shadow-2xs">
         <ShieldAlert className="w-8 h-8" />
       </div>
       <div className="space-y-1.5">

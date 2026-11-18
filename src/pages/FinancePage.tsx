@@ -166,14 +166,14 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Toolbar aksi — judul halaman sudah ada di Header layout */}
-      <div className="flex items-center justify-end gap-2.5 flex-wrap pb-2 border-b border-cream-200">
+      <div className="flex items-center justify-end gap-2.5 flex-wrap pb-2 border-b border-neutral-200">
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={handleExportCsv}
           disabled={!pnl || isLoading}
-          className="flex items-center gap-1.5 min-h-[44px] bg-white border-cream-300 text-coffee-900"
+          className="flex items-center gap-1.5 min-h-[44px] bg-white border-neutral-200 text-coffee-900"
         >
           <Download className="w-4 h-4 text-coffee-700" />
           <span>Ekspor Laporan</span>
@@ -184,7 +184,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
           variant="outline"
           size="sm"
           onClick={() => setShowSettings(!showSettings)}
-          className="flex items-center gap-1.5 min-h-[44px] bg-white border-cream-300 text-coffee-900"
+          className="flex items-center gap-1.5 min-h-[44px] bg-white border-neutral-200 text-coffee-900"
         >
           <Settings2 className="w-4 h-4 text-coffee-700" />
           <span>Atur Tarif</span>
@@ -242,16 +242,16 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
           )}
 
           {/* Mode Selector Strip */}
-          <div className="flex flex-wrap items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white border border-cream-200 shadow-xs">
+          <div className="flex flex-wrap items-center gap-3 p-3.5 sm:p-4 rounded-2xl bg-white border border-neutral-200 shadow-xs">
             <span className="text-xs sm:text-sm font-bold text-coffee-950">Hitung laba rugi dengan:</span>
-            <div role="group" aria-label="Pilih dasar HPP" className="inline-flex p-1 rounded-xl bg-cream-100 border border-cream-200 gap-1">
+            <div role="group" aria-label="Pilih dasar HPP" className="inline-flex p-1 rounded-xl bg-white border border-neutral-200 gap-1">
               <button
                 type="button"
                 onClick={() => setMode('actual')}
                 className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   mode === 'actual'
                     ? 'bg-coffee-900 text-cream-50 shadow-xs'
-                    : 'text-coffee-800 hover:text-coffee-950 hover:bg-cream-200/60'
+                    : 'text-coffee-800 hover:text-coffee-950 hover:bg-neutral-100/60'
                 }`}
               >
                 HPP Aktual (Weighted Average)
@@ -262,7 +262,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                 className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   mode === 'scenario'
                     ? 'bg-coffee-900 text-cream-50 shadow-xs'
-                    : 'text-coffee-800 hover:text-coffee-950 hover:bg-cream-200/60'
+                    : 'text-coffee-800 hover:text-coffee-950 hover:bg-neutral-100/60'
                 }`}
               >
                 Skenario 40%
@@ -278,8 +278,8 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
           {/* Main Two-Column Layout */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
             {/* Left Column (2 Cols): Laporan Laba Rugi Table */}
-            <div className="lg:col-span-2 bg-white rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-cream-200">
+            <div className="lg:col-span-2 bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
                 <h2 className="text-base font-bold text-coffee-950 flex items-center gap-2">
                   <span>
                     {netProfit !== null
@@ -306,7 +306,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                   Pendapatan
                 </div>
                 {/* 1. Pendapatan */}
-                <div className="flex justify-between items-center py-2.5 border-b border-cream-200 font-semibold text-coffee-950">
+                <div className="flex justify-between items-center py-2.5 border-b border-neutral-200 font-semibold text-coffee-950">
                   <span>Pendapatan (Terjual)</span>
                   <span className="font-mono tabular-nums">
                     <Money value={grossRev} />
@@ -314,7 +314,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                 </div>
 
                 {/* 2. HPP */}
-                <div className="flex justify-between items-center py-2.5 border-b border-cream-200 text-coffee-800">
+                <div className="flex justify-between items-center py-2.5 border-b border-neutral-200 text-coffee-800">
                   <span>
                     {mode === 'actual'
                       ? 'HPP aktual, Weighted Average'
@@ -326,7 +326,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                 </div>
 
                 {/* 3. Laba Kotor (Highlighted Subtotal) */}
-                <div className="flex justify-between items-center p-3 rounded-xl bg-amber-100/70 border border-amber-200 font-bold text-coffee-950 my-2">
+                <div className="flex justify-between items-center p-3 rounded-xl bg-white border border-neutral-200 font-bold text-coffee-950 my-2">
                   <span>Laba Kotor</span>
                   <span className="font-mono tabular-nums text-sm sm:text-base">
                     <Amount value={grossProfit} />
@@ -343,7 +343,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                   </div>
                 )}
                 {opexItems.map(([label, val]) => (
-                  <div key={label} className="flex justify-between items-center py-2 pl-3 border-b border-cream-100 text-coffee-800">
+                  <div key={label} className="flex justify-between items-center py-2 pl-3 border-b border-neutral-200 text-coffee-800">
                     <span>{label}</span>
                     <span className="font-mono tabular-nums">
                       <Amount value={val} negative />
@@ -358,7 +358,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                 </div>
 
                 {/* 5. Insentif & Pajak */}
-                <div className="flex justify-between items-center py-2.5 border-b border-cream-200 text-coffee-800">
+                <div className="flex justify-between items-center py-2.5 border-b border-neutral-200 text-coffee-800">
                   <span>
                     Insentif {incentiveRate !== null ? formatPercentFromRate(incentiveRate) : '—'} dari laba kotor
                   </span>
@@ -366,7 +366,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                     <Amount value={incentiveAmount} negative />
                   </span>
                 </div>
-                <div className="flex justify-between items-center py-2.5 border-b border-cream-200 text-coffee-800">
+                <div className="flex justify-between items-center py-2.5 border-b border-neutral-200 text-coffee-800">
                   <span>
                     Pajak {taxRate !== null ? formatPercentFromRate(taxRate) : '—'} dari laba kotor
                   </span>
@@ -399,7 +399,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
             {/* Right Column (1 Col): Visual Analysis Cards */}
             <div className="space-y-6">
               {/* Card 1: HPP Aktual dibanding Skenario */}
-              <div className="bg-white rounded-2xl border border-cream-200 p-5 shadow-xs space-y-4">
+              <div className="bg-white rounded-2xl border border-neutral-200 p-5 shadow-xs space-y-4">
                 <h3 className="text-sm font-bold text-coffee-950">
                   {actualHppVal !== null
                     ? `HPP aktual ${actualHppPct.toFixed(1).replace('.', ',')}% — ${Math.abs(diffPct).toFixed(1).replace('.', ',')} poin ${diffPct >= 0 ? 'di bawah' : 'di atas'} skenario 40%`
@@ -416,7 +416,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                         : 'Belum dihitung'}
                     </span>
                   </div>
-                  <div className="h-3 rounded-full bg-cream-100 overflow-hidden border border-cream-200">
+                  <div className="h-3 rounded-full bg-white overflow-hidden border border-neutral-200">
                     <div
                       className="h-full bg-coffee-900 rounded-full transition-all"
                       style={{ width: `${Math.min(100, (actualHppPct / 50) * 100)}%` }}
@@ -430,7 +430,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                     <span>Skenario 40%</span>
                     <span className="font-mono tabular-nums">40,0% · {formatRupiah(rule40HppVal)}</span>
                   </div>
-                  <div className="h-3 rounded-full bg-cream-100 overflow-hidden border border-cream-200">
+                  <div className="h-3 rounded-full bg-white overflow-hidden border border-neutral-200">
                     <div
                       className="h-full bg-amber-600 rounded-full transition-all"
                       style={{ width: '80%' }}
@@ -447,7 +447,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                     </span>
                   </div>
                 ) : (
-                  <div className="p-3 rounded-xl bg-cream-100 border border-cream-200 text-coffee-700 text-xs font-semibold space-y-2">
+                  <div className="p-3 rounded-xl bg-white border border-neutral-200 text-coffee-700 text-xs font-semibold space-y-2">
                     <p>HPP aktual belum bisa dihitung — belum ada data konsumsi atau biaya perolehan bulan ini.</p>
                     <Button
                       variant="outline"
@@ -466,7 +466,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
               </div>
 
               {/* Card 2: Pemakaian Bahan dalam HPP */}
-              <div className="bg-white rounded-2xl border border-cream-200 p-5 shadow-xs space-y-4">
+              <div className="bg-white rounded-2xl border border-neutral-200 p-5 shadow-xs space-y-4">
                 <h3 className="text-sm font-bold text-coffee-950">
                   {usageGrandTotal > 0
                     ? `Pemakaian bulan ini — Terjual ${soldPct.toFixed(0)}% · Kalibrasi ${calPct.toFixed(0)}% · Rusak ${wastePct.toFixed(0)}%`
@@ -492,7 +492,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                 ) : (
                   <>
                     {/* Segmented Bar */}
-                    <div className="flex h-3.5 rounded-full overflow-hidden border border-cream-200" role="img" aria-label="Breakdown pemakaian bahan dalam HPP">
+                    <div className="flex h-3.5 rounded-full overflow-hidden border border-neutral-200" role="img" aria-label="Breakdown pemakaian bahan dalam HPP">
                       <div style={{ width: `${soldPct}%` }} className="bg-coffee-900" title={`Terjual ${soldPct.toFixed(1)}%`} />
                       <div style={{ width: `${calPct}%` }} className="bg-amber-600" title={`Kalibrasi ${calPct.toFixed(1)}%`} />
                       <div style={{ width: `${wastePct}%` }} className="bg-amber-300" title={`Rusak / Kedaluwarsa ${wastePct.toFixed(1)}%`} />
@@ -542,7 +542,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
 
       {/* Settings Panel (Collapsible or Shown on Demand) */}
       {showSettings && (
-        <Card className="border-cream-200 bg-white shadow-xs animate-in fade-in duration-200">
+        <Card className="border-neutral-200 bg-white shadow-xs animate-in fade-in duration-200">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-bold text-coffee-950">
               Pengaturan Tarif Insentif &amp; Pajak
@@ -560,7 +560,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                       inputMode="decimal"
                       value={incentivePercent}
                       onChange={(e) => setIncentivePercent(e.target.value)}
-                      className="flex min-h-[44px] w-full rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs font-bold text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
+                      className="flex min-h-[44px] w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-bold text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
                       placeholder="Contoh: 5"
                     />
                     <Button type="submit" size="sm" disabled={isSaving} className="min-h-[44px] bg-coffee-900 text-cream-50">
@@ -577,7 +577,7 @@ export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => voi
                       inputMode="decimal"
                       value={taxPercent}
                       onChange={(e) => setTaxPercent(e.target.value)}
-                      className="flex min-h-[44px] w-full rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs font-bold text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
+                      className="flex min-h-[44px] w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-bold text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
                       placeholder="Contoh: 10"
                     />
                     <Button type="submit" size="sm" disabled={isSaving} className="min-h-[44px] bg-coffee-900 text-cream-50">

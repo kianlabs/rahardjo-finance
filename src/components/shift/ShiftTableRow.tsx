@@ -47,20 +47,20 @@ export function ShiftTableRow({ line, isReadOnly, error, onChange }: ShiftTableR
 
   return (
     <tr
-      className={`border-b border-cream-200 transition-colors group ${
-        error ? 'bg-red-50/60' : 'hover:bg-cream-100/50'
+      className={`border-b border-neutral-200 transition-colors group ${
+        error ? 'bg-red-50/60' : 'hover:bg-neutral-100/50'
       }`}
     >
       {/* 1. STICKY ITEM COLUMN (Crucial for mobile/tablet horizontal scroll) */}
-      <td className="sticky left-0 z-10 bg-white group-hover:bg-cream-50/90 py-3 px-3.5 border-r border-cream-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] min-w-[170px] max-w-[210px]">
+      <td className="sticky left-0 z-10 bg-white group-hover:bg-neutral-100/90 py-3 px-3.5 border-r border-neutral-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] min-w-[170px] max-w-[210px]">
         <div className="font-bold text-coffee-950 text-xs sm:text-sm leading-snug">
           {line.item_name || line.item_code}
         </div>
         <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-          <span className="text-[10px] font-mono text-coffee-600 bg-cream-100 px-1.5 py-0.5 rounded">
+          <span className="text-[10px] font-mono text-coffee-600 bg-white px-1.5 py-0.5 rounded">
             {line.item_code}
           </span>
-          <span className="text-[10px] font-bold text-coffee-800 bg-cream-200/80 px-2 py-0.5 rounded-full">
+          <span className="text-[10px] font-bold text-coffee-800 bg-neutral-100/80 px-2 py-0.5 rounded-full">
             {line.unit_symbol || '-'}
           </span>
         </div>
@@ -73,8 +73,8 @@ export function ShiftTableRow({ line, isReadOnly, error, onChange }: ShiftTableR
       </td>
 
       {/* 2. SISA SHIFT LALU (Readonly/Disabled as requested by Coordinator audit) */}
-      <td className="py-2.5 px-2.5 text-right whitespace-nowrap bg-cream-50/40">
-        <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cream-100 text-coffee-800 border border-cream-200 text-xs font-semibold">
+      <td className="py-2.5 px-2.5 text-right whitespace-nowrap bg-white/40">
+        <div className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white text-coffee-800 border border-neutral-200 text-xs font-semibold">
           <Lock className="w-3 h-3 text-coffee-500" />
           <span>{line.opening_qty}</span>
         </div>
@@ -103,8 +103,8 @@ export function ShiftTableRow({ line, isReadOnly, error, onChange }: ShiftTableR
                 } ${
                   val > 0
                     ? 'border-coffee-400 bg-white text-coffee-950 font-bold'
-                    : 'border-cream-300 bg-cream-50/50 text-coffee-900'
-                } focus:outline-none focus:bg-white focus:ring-2 focus:ring-coffee-700 disabled:bg-cream-100/70 disabled:text-coffee-500 disabled:cursor-not-allowed`}
+                    : 'border-neutral-200 bg-white/50 text-coffee-900'
+                } focus:outline-none focus:bg-white focus:ring-2 focus:ring-coffee-700 disabled:bg-white/70 disabled:text-coffee-500 disabled:cursor-not-allowed`}
               />
             </div>
           </td>
@@ -126,8 +126,8 @@ export function ShiftTableRow({ line, isReadOnly, error, onChange }: ShiftTableR
             className={`w-full text-xs px-2.5 py-1.5 rounded-lg border transition-all ${
               isWasteMissing
                 ? 'border-red-400 bg-red-50 text-red-950 placeholder:text-red-400 focus:ring-2 focus:ring-red-500'
-                : 'border-cream-300 bg-white text-coffee-950 placeholder:text-coffee-400 focus:ring-2 focus:ring-coffee-700'
-            } disabled:bg-cream-100/60 disabled:text-coffee-500 disabled:placeholder:text-coffee-400`}
+                : 'border-neutral-200 bg-white text-coffee-950 placeholder:text-coffee-400 focus:ring-2 focus:ring-coffee-700'
+            } disabled:bg-white/60 disabled:text-coffee-500 disabled:placeholder:text-coffee-400`}
           />
 
           {!isReadOnly && line.waste_qty > 0 && (
@@ -140,7 +140,7 @@ export function ShiftTableRow({ line, isReadOnly, error, onChange }: ShiftTableR
                   className={`text-[10px] px-1.5 py-0.5 rounded font-medium transition-colors ${
                     line.waste_reason === reason
                       ? 'bg-coffee-800 text-cream-50'
-                      : 'bg-cream-100 text-coffee-700 hover:bg-cream-200'
+                      : 'bg-white text-coffee-700 hover:bg-neutral-100'
                   }`}
                 >
                   {reason}

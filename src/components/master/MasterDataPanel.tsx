@@ -14,7 +14,7 @@ import {
 } from '../../lib/master/data'
 
 const fieldClass =
-  'w-full px-3 py-2 bg-white border border-cream-200 rounded-lg text-sm text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800'
+  'w-full px-3 py-2 bg-white border border-neutral-200 rounded-lg text-sm text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800'
 
 function parseAmount(raw: string): number | null {
   const trimmed = raw.trim().replace(',', '.')

@@ -13,7 +13,7 @@ export function MonthlyUsageRow({ item, onEdit }: MonthlyUsageRowProps) {
   const threshText = item.monthlyWarningThreshold !== null ? `${item.monthlyWarningThreshold} ${item.unitSymbol}` : '-'
 
   return (
-    <tr className="border-b border-cream-200 hover:bg-cream-100/50 transition-colors text-xs text-coffee-900">
+    <tr className="border-b border-neutral-200 hover:bg-neutral-100/50 transition-colors text-xs text-coffee-900">
       <td className="py-3 px-3">
         <div className="font-semibold text-coffee-950">{item.itemName}</div>
         <div className="text-[10px] text-coffee-600">{item.itemCode}</div>
@@ -36,7 +36,7 @@ export function MonthlyUsageRow({ item, onEdit }: MonthlyUsageRowProps) {
         <button
           type="button"
           onClick={() => onEdit(item)}
-          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-coffee-800 hover:text-coffee-950 hover:bg-cream-200 rounded-md transition-colors"
+          className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-coffee-800 hover:text-coffee-950 hover:bg-neutral-100 rounded-md transition-colors"
           title="Atur Batas Bulanan"
         >
           <Edit2 className="w-3 h-3" />

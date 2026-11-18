@@ -17,7 +17,7 @@ export function DailyShiftNotesCard({ shifts }: DailyShiftNotesCardProps) {
       subtitle="Catatan yang dilaporkan oleh masing-masing incharge shift"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div className="p-3.5 bg-cream-100 rounded-lg border border-cream-200">
+        <div className="p-3.5 bg-white rounded-lg border border-neutral-200">
           <div className="flex items-center gap-1.5 font-semibold text-coffee-950 mb-1.5">
             <MessageSquare className="w-3.5 h-3.5 text-coffee-700" />
             <span>Shift 1 (Pagi)</span>
@@ -27,7 +27,7 @@ export function DailyShiftNotesCard({ shifts }: DailyShiftNotesCardProps) {
           </p>
         </div>
 
-        <div className="p-3.5 bg-cream-100 rounded-lg border border-cream-200">
+        <div className="p-3.5 bg-white rounded-lg border border-neutral-200">
           <div className="flex items-center gap-1.5 font-semibold text-coffee-950 mb-1.5">
             <MessageSquare className="w-3.5 h-3.5 text-coffee-700" />
             <span>Shift 2 (Sore - Malam)</span>

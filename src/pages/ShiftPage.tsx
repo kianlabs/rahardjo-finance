@@ -52,7 +52,7 @@ export function ShiftPage({ userId }: ShiftPageProps) {
 
           {/* Quick Barista Persona Pill */}
           <div className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl backdrop-blur-xs shrink-0 self-start md:self-auto border border-white/10">
-            <div className="w-10 h-10 rounded-xl bg-amber-400 text-coffee-950 flex items-center justify-center font-bold text-base shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-[#E9DCCB] text-coffee-950 flex items-center justify-center font-bold text-base shadow-xs">
               {profile?.fullName ? profile.fullName.charAt(0).toUpperCase() : 'B'}
             </div>
             <div>
@@ -116,7 +116,7 @@ export function ShiftPage({ userId }: ShiftPageProps) {
         />
 
         {shift.isLoading ? (
-          <div className="py-16 text-center rounded-2xl bg-cream-50/70 border border-cream-200 space-y-3">
+          <div className="py-16 text-center rounded-2xl bg-white/70 border border-neutral-200 space-y-3">
             <Coffee className="w-8 h-8 text-coffee-600 mx-auto animate-bounce" />
             <div className="text-sm font-semibold text-coffee-950">Memuat data shift operasional...</div>
             <p className="text-xs text-coffee-600">Menyiapkan inventaris bar dan rincian transaksi</p>
@@ -132,7 +132,7 @@ export function ShiftPage({ userId }: ShiftPageProps) {
             />
 
             {/* Shift Notes */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-xs space-y-2">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold text-coffee-950">
                   Catatan Kejadian Khusus di Bar (Opsional)
@@ -166,8 +166,8 @@ export function ShiftPage({ userId }: ShiftPageProps) {
             />
           </>
         ) : (
-          <div className="py-12 px-6 text-center rounded-2xl border-2 border-dashed border-cream-300 bg-cream-50/60 space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">
+          <div className="py-12 px-6 text-center rounded-2xl border-2 border-dashed border-neutral-200 bg-white/60 space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-neutral-100 text-coffee-700 flex items-center justify-center mx-auto">
               <FileSpreadsheet className="w-6 h-6" />
             </div>
             <div className="max-w-md mx-auto">

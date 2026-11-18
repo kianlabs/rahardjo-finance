@@ -25,7 +25,7 @@ interface ShiftRevenueCardProps {
 
 function RevenueLockedNotice() {
   return (
-    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-xs space-y-3">
+    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-coffee-800 text-cream-50 text-xs font-bold">
@@ -33,12 +33,12 @@ function RevenueLockedNotice() {
           </span>
           <h3 className="text-sm font-bold text-coffee-950">Setoran Omzet Kasir</h3>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full bg-cream-100 text-coffee-800 font-medium border border-cream-200">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full bg-white text-coffee-800 font-medium border border-neutral-200">
           <Lock className="w-3.5 h-3.5 text-coffee-600" />
           Akses Khusus Admin
         </span>
       </div>
-      <div className="flex items-center gap-2.5 text-xs text-coffee-800 bg-white/80 p-3.5 rounded-xl border border-cream-200">
+      <div className="flex items-center gap-2.5 text-xs text-coffee-800 bg-white/80 p-3.5 rounded-xl border border-neutral-200">
         <ShieldCheck className="w-4 h-4 shrink-0 text-coffee-700" />
         <span>
           Data setoran omzet telah diamankan dalam sistem. Sesuai SOP kedai, laporan keuangan &amp; omzet hanya dapat ditinjau oleh Admin/Owner.
@@ -135,9 +135,9 @@ export function ShiftRevenueCard({
   }
 
   return (
-    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-xs space-y-4">
+    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
       {/* Header & Status */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-cream-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-neutral-200">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-coffee-800 text-cream-50 text-xs font-bold shadow-xs">
             4
@@ -204,7 +204,7 @@ export function ShiftRevenueCard({
               value={directTotalRaw}
               onChange={(e) => handleDirectChange(e.target.value)}
               placeholder="Contoh: 1.500.000"
-              className="w-full text-base sm:text-lg font-bold pl-11 pr-4 min-h-[48px] bg-white rounded-xl border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:outline-none focus:ring-2 focus:ring-coffee-700 shadow-xs"
+              className="w-full text-base sm:text-lg font-bold pl-11 pr-4 min-h-[48px] bg-white rounded-xl border border-neutral-200 text-coffee-950 placeholder:text-coffee-400 focus:outline-none focus:ring-2 focus:ring-coffee-700 shadow-xs"
             />
           </div>
         </div>
@@ -212,7 +212,7 @@ export function ShiftRevenueCard({
         /* Split Input: Tunai & Non-Tunai */
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           {/* Uang Tunai */}
-          <div className="space-y-1.5 p-3.5 bg-white rounded-xl border border-cream-200 shadow-xs">
+          <div className="space-y-1.5 p-3.5 bg-white rounded-xl border border-neutral-200 shadow-xs">
             <div className="flex items-center justify-between">
               <label htmlFor="omzet-cash" className="text-xs font-bold text-coffee-900 flex items-center gap-1.5">
                 <Banknote className="w-4 h-4 text-emerald-600" />
@@ -231,14 +231,14 @@ export function ShiftRevenueCard({
                 value={cashRaw}
                 onChange={(e) => handleCashChange(e.target.value)}
                 placeholder="0"
-                className="w-full text-base sm:text-lg font-bold pl-10 pr-3 min-h-[48px] bg-cream-50/50 rounded-xl border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-700"
+                className="w-full text-base sm:text-lg font-bold pl-10 pr-3 min-h-[48px] bg-white/50 rounded-xl border border-neutral-200 text-coffee-950 placeholder:text-coffee-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-700"
               />
             </div>
             <p className="text-[10px] text-coffee-600">Fisik kas kecil / cash hasil penjualan</p>
           </div>
 
           {/* Non-Tunai QRIS / EDC */}
-          <div className="space-y-1.5 p-3.5 bg-white rounded-xl border border-cream-200 shadow-xs">
+          <div className="space-y-1.5 p-3.5 bg-white rounded-xl border border-neutral-200 shadow-xs">
             <div className="flex items-center justify-between">
               <label htmlFor="omzet-non-cash" className="text-xs font-bold text-coffee-900 flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4 text-coffee-700" />
@@ -257,7 +257,7 @@ export function ShiftRevenueCard({
                 value={nonCashRaw}
                 onChange={(e) => handleNonCashChange(e.target.value)}
                 placeholder="0"
-                className="w-full text-base sm:text-lg font-bold pl-10 pr-3 min-h-[48px] bg-cream-50/50 rounded-xl border border-cream-300 text-coffee-950 placeholder:text-coffee-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-700"
+                className="w-full text-base sm:text-lg font-bold pl-10 pr-3 min-h-[48px] bg-white/50 rounded-xl border border-neutral-200 text-coffee-950 placeholder:text-coffee-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-coffee-700"
               />
             </div>
             <p className="text-[10px] text-coffee-600">Total settlement QRIS, kartu debit &amp; transfer</p>
@@ -287,7 +287,7 @@ export function ShiftRevenueCard({
           type="button"
           onClick={handleSave}
           disabled={isSaving || activeTotal <= 0}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-500 text-coffee-950 text-xs sm:text-sm font-bold hover:bg-amber-400 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-coffee-950 text-cream-50 text-xs sm:text-sm font-bold hover:bg-coffee-900 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
         >
           {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {revenueEntered ? 'Perbarui Setoran Omzet' : 'Simpan Setoran Omzet'}

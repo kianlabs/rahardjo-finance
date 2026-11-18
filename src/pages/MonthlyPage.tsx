@@ -47,14 +47,14 @@ export function MonthlyPage({
   return (
     <div className="space-y-6 text-coffee-950">
       {/* Toolbar — judul halaman sudah ada di Header layout */}
-      <div className="flex items-center justify-end gap-2 pb-2 border-b border-cream-200">
+      <div className="flex items-center justify-end gap-2 pb-2 border-b border-neutral-200">
         <MonthlyMonthPicker value={selectedMonth} onChange={setSelectedMonth} disabled={isLoading} />
 
         <Button
           variant="outline"
           size="sm"
           onClick={handleExportCsv}
-          className="flex items-center gap-1.5 bg-white border-cream-300 text-coffee-800 shadow-2xs"
+          className="flex items-center gap-1.5 bg-white border-neutral-200 text-coffee-800 shadow-2xs"
         >
           <Download className="w-3.5 h-3.5 text-coffee-700" />
           <span>Export Excel</span>
@@ -71,10 +71,10 @@ export function MonthlyPage({
       )}
 
       {/* Main Table Card with Tabs */}
-      <Card className="bg-white border-cream-200 shadow-2xs">
+      <Card className="bg-white border-neutral-200 shadow-2xs">
         <CardHeader className="pb-3">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="bg-cream-100/90 border-cream-200">
+            <TabsList className="bg-white/90 border-neutral-200">
               <TabsTrigger value="ringkasan">Ringkasan</TabsTrigger>
               <TabsTrigger value="sold">Sold</TabsTrigger>
               <TabsTrigger value="kalibrasi">Pemakaian Kalibrasi</TabsTrigger>
@@ -105,7 +105,7 @@ export function MonthlyPage({
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="border-b border-cream-200 bg-cream-50/80">
+                  <TableRow className="border-b border-neutral-200 bg-white/80">
                     <TableHead className="font-bold text-coffee-900 text-xs uppercase tracking-wider">
                       Item
                     </TableHead>
@@ -137,7 +137,7 @@ export function MonthlyPage({
 
                 <TableBody className="text-xs">
                   {items.map((item) => (
-                    <TableRow key={item.itemId} className="hover:bg-cream-100/60">
+                    <TableRow key={item.itemId} className="hover:bg-neutral-100/60">
                       <TableCell className="font-semibold text-coffee-950 py-3">
                         <div>{item.itemName}</div>
                         <div className="text-[10px] text-coffee-500 font-normal">{item.categoryName}</div>
@@ -181,7 +181,7 @@ export function MonthlyPage({
       </Card>
 
       {/* Bottom Card: Peringatan Batas Pemakaian HPP — sumber data sama (items) */}
-      <Card className="bg-white border-cream-200 shadow-2xs">
+      <Card className="bg-white border-neutral-200 shadow-2xs">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-bold text-coffee-950">
             {warningItems.length === 0
@@ -196,7 +196,7 @@ export function MonthlyPage({
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="border-b border-cream-200 bg-cream-50/80">
+                <TableRow className="border-b border-neutral-200 bg-white/80">
                   <TableHead className="font-bold text-coffee-900 text-xs">Item</TableHead>
                   <TableHead className="text-right font-bold text-coffee-900 text-xs">Total Pemakaian</TableHead>
                   <TableHead className="text-right font-bold text-coffee-900 text-xs">Batas Bulanan</TableHead>

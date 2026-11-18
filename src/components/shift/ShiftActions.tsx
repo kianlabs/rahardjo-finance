@@ -68,7 +68,7 @@ export function ShiftActions({
           type="button"
           onClick={onCreateDraft}
           disabled={isSaving}
-          className="inline-flex items-center justify-center gap-2 px-6 min-h-[48px] rounded-xl bg-amber-400 text-coffee-950 text-sm font-extrabold hover:bg-amber-300 transition-all shadow-md cursor-pointer disabled:opacity-50 shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-6 min-h-[48px] rounded-xl bg-white text-coffee-950 text-sm font-extrabold hover:bg-neutral-100 transition-all shadow-md cursor-pointer disabled:opacity-50 shrink-0"
         >
           {isSaving ? (
             <>
@@ -94,8 +94,8 @@ export function ShiftActions({
 
   return (
     <>
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-sm space-y-3">
-        <div className="flex items-center justify-between pb-2 border-b border-cream-200">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm space-y-3">
+        <div className="flex items-center justify-between pb-2 border-b border-neutral-200">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-coffee-800 text-cream-50 text-xs font-bold shadow-xs">
               5
@@ -115,7 +115,7 @@ export function ShiftActions({
             type="button"
             onClick={onSaveDraft}
             disabled={isSaving || isSubmitting}
-            className="inline-flex items-center justify-center gap-2 px-5 min-h-[48px] rounded-xl border-2 border-coffee-700 text-coffee-900 bg-white text-xs sm:text-sm font-bold hover:bg-cream-100 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-5 min-h-[48px] rounded-xl border-2 border-coffee-700 text-coffee-900 bg-white text-xs sm:text-sm font-bold hover:bg-neutral-100 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
           >
             {isSaving ? (
               <Loader2 className="w-4 h-4 animate-spin text-coffee-800" />
@@ -181,11 +181,11 @@ export function ShiftActions({
                   </span>
                 )}
               </div>
-              <div className="max-h-52 overflow-y-auto space-y-1 rounded-xl border border-cream-200 p-2 bg-cream-50/50">
+              <div className="max-h-52 overflow-y-auto space-y-1 rounded-xl border border-neutral-200 p-2 bg-white/50">
                 {lines.map((l) => (
                   <div
                     key={l.item_id}
-                    className="flex justify-between items-center text-xs p-2 rounded-lg bg-white border border-cream-100"
+                    className="flex justify-between items-center text-xs p-2 rounded-lg bg-white border border-neutral-200"
                   >
                     <span className="font-semibold text-coffee-950 truncate max-w-[200px]">
                       {l.item_name || l.item_code}
@@ -227,7 +227,7 @@ export function ShiftActions({
               type="button"
               onClick={() => setShowConfirm(false)}
               disabled={isSubmitting}
-              className="px-4 min-h-[44px] rounded-xl border border-cream-300 text-xs sm:text-sm font-semibold text-coffee-800 bg-white hover:bg-cream-100 transition-colors cursor-pointer text-center"
+              className="px-4 min-h-[44px] rounded-xl border border-neutral-200 text-xs sm:text-sm font-semibold text-coffee-800 bg-white hover:bg-neutral-100 transition-colors cursor-pointer text-center"
             >
               Periksa Lagi
             </button>

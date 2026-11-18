@@ -136,12 +136,12 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       <div className="space-y-5 animate-pulse">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-32 rounded-2xl bg-[#E9DCCB]/40" />
+            <div key={i} className="h-32 rounded-2xl bg-neutral-200/70" />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 h-64 rounded-2xl bg-[#E9DCCB]/40" />
-          <div className="lg:col-span-5 h-64 rounded-2xl bg-[#E9DCCB]/40" />
+          <div className="lg:col-span-7 h-64 rounded-2xl bg-neutral-200/70" />
+          <div className="lg:col-span-5 h-64 rounded-2xl bg-neutral-200/70" />
         </div>
       </div>
     )
@@ -292,7 +292,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
               onClick={() => onNavigate?.('shift')}
               className="flex items-start gap-4 p-5 rounded-2xl bg-coffee-950 text-cream-50 text-left cursor-pointer shadow-md hover:bg-coffee-900 transition-colors min-h-[110px]"
             >
-              <div className="w-11 h-11 rounded-xl bg-amber-400 text-coffee-950 flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-white/15 text-cream-50 flex items-center justify-center shrink-0">
                 <ClipboardList className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -307,7 +307,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             <button
               type="button"
               onClick={() => onNavigate?.('warehouse')}
-              className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-[#F0E6D6] text-left cursor-pointer shadow-2xs hover:border-coffee-700 transition-colors min-h-[110px]"
+              className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-neutral-200 text-left cursor-pointer shadow-2xs hover:border-coffee-700 transition-colors min-h-[110px]"
             >
               <div className="w-11 h-11 rounded-xl bg-[#E3F0E0] text-[#285A33] flex items-center justify-center shrink-0">
                 <Package className="w-5 h-5" />
@@ -324,7 +324,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             <button
               type="button"
               onClick={() => onNavigate?.('daily')}
-              className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-[#F0E6D6] text-left cursor-pointer shadow-2xs hover:border-coffee-700 transition-colors min-h-[110px]"
+              className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-neutral-200 text-left cursor-pointer shadow-2xs hover:border-coffee-700 transition-colors min-h-[110px]"
             >
               <div className="w-11 h-11 rounded-xl bg-[#FBEBC2] text-[#6B4600] flex items-center justify-center shrink-0">
                 <Clock className="w-5 h-5" />
@@ -350,7 +350,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <span className="text-xs text-[#8A7766]">2 Shift per Hari</span>
               </div>
 
-              <div className="divide-y divide-cream-100">
+              <div className="divide-y divide-neutral-200">
                 {[shift1, shift2].map((shift) => (
                   <div
                     key={shift.shiftCode}
@@ -361,7 +361,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                           shift.shiftCode === 'SHIFT_1'
                             ? 'bg-[#FBEBC2] text-[#6B4600]'
-                            : 'bg-[#E9DCCB] text-[#2B1B14]'
+                            : 'bg-neutral-100 text-[#2B1B14]'
                         }`}
                       >
                         {shift.shiftCode === 'SHIFT_1' ? (
@@ -415,7 +415,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                     <CardTitle>Checklist Shift Barista</CardTitle>
                     <CardDescription>Panduan operasional buka dan tutup bar</CardDescription>
                   </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white text-[#6D503F] border border-[#F0E6D6]">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white text-[#6D503F] border border-neutral-200">
                     {checklist.filter((c) => c.completed).length} / {checklist.length} Selesai
                   </span>
                 </div>
@@ -424,7 +424,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 {checklist.map((item) => (
                   <label
                     key={item.id}
-                    className="flex items-start gap-3 p-2.5 rounded-xl border border-[#F0E6D6] hover:bg-white/50 cursor-pointer transition-colors"
+                    className="flex items-start gap-3 p-2.5 rounded-xl border border-neutral-200 hover:bg-white/50 cursor-pointer transition-colors"
                   >
                     <input
                       type="checkbox"
@@ -473,7 +473,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-cream-100">
+                <div className="divide-y divide-neutral-200">
                   {model.stockAlerts.map((sa) => (
                     <div key={sa.itemId} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -534,7 +534,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       {isAdmin && (
         <div className="space-y-6">
           {/* R1: satu angka jawaban dominan — pendapatan bulan berjalan */}
-          <div className="rounded-2xl border border-[#F0E6D6] bg-white p-5 sm:p-6 shadow-2xs">
+          <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6 shadow-2xs">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wider text-[#8A7766]">
@@ -565,7 +565,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
             {/* Card 2: Total Item Bahan */}
-            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-neutral-200 shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-medium text-[#8A7766]">Total Bahan Baku</span>
                 <div className="p-1.5 rounded-lg bg-white text-[#B07335]">
@@ -581,7 +581,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </Card>
 
             {/* Card 3: Perlu Restock & Habis */}
-            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-neutral-200 shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-medium text-[#8A7766]">Stok Perlu Perhatian</span>
                 <div className="p-1.5 rounded-lg bg-[#FBEBC2] text-[#6B4600]">
@@ -597,7 +597,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             </Card>
 
             {/* Card 4: Status Shift Hari Ini */}
-            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
+            <Card className="p-4 bg-white border border-neutral-200 shadow-2xs">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-medium text-[#8A7766]">Laporan Shift Hari Ini</span>
                 <div className="p-1.5 rounded-lg bg-[#E3F0E0] text-[#285A33]">
@@ -641,7 +641,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                     </p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-cream-100">
+                  <div className="divide-y divide-neutral-200">
                     {workItems.map((item) => (
                       <div
                         key={item.key}
@@ -653,7 +653,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                               item.badgeVariant === 'destructive'
                                 ? 'bg-[#F9DDD8] text-[#8F2A1E]'
                                 : item.badgeVariant === 'neutral'
-                                  ? 'bg-[#E9DCCB] text-[#2B1B14]'
+                                  ? 'bg-neutral-100 text-[#2B1B14]'
                                   : 'bg-[#FBEBC2] text-[#6B4600]'
                             }`}
                           >
@@ -792,7 +792,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 </Button>
               </CardHeader>
               <CardContent className="pt-0">
-                <div className="divide-y divide-cream-100">
+                <div className="divide-y divide-neutral-200">
                   {[shift1, shift2].map((shift) => (
                     <div
                       key={shift.shiftCode}
@@ -803,7 +803,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                           className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                             shift.shiftCode === 'SHIFT_1'
                               ? 'bg-[#FBEBC2] text-[#6B4600]'
-                              : 'bg-[#E9DCCB] text-[#2B1B14]'
+                              : 'bg-neutral-100 text-[#2B1B14]'
                           }`}
                         >
                           {shift.shiftCode === 'SHIFT_1' ? (
@@ -857,7 +857,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('daily')}
-                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-cream-100 text-left cursor-pointer transition-colors"
+                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-neutral-100 text-left cursor-pointer transition-colors"
                 >
                   <div className="w-7 h-7 rounded-lg bg-[#FBEBC2] text-[#6B4600] flex items-center justify-center shrink-0">
                     <Clock className="w-4 h-4" />
@@ -871,7 +871,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('warehouse')}
-                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-cream-100 text-left cursor-pointer transition-colors"
+                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-neutral-100 text-left cursor-pointer transition-colors"
                 >
                   <div className="w-7 h-7 rounded-lg bg-[#E3F0E0] text-[#285A33] flex items-center justify-center shrink-0">
                     <Package className="w-4 h-4" />
@@ -885,7 +885,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('monthly')}
-                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-cream-100 text-left cursor-pointer transition-colors"
+                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-neutral-100 text-left cursor-pointer transition-colors"
                 >
                   <div className="w-7 h-7 rounded-lg bg-white text-[#B07335] flex items-center justify-center shrink-0">
                     <Sparkles className="w-4 h-4" />
@@ -899,9 +899,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate?.('master')}
-                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-cream-100 text-left cursor-pointer transition-colors"
+                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-neutral-100 text-left cursor-pointer transition-colors"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-[#E9DCCB] text-[#2B1B14] flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-neutral-100 text-[#2B1B14] flex items-center justify-center shrink-0">
                     <Database className="w-4 h-4" />
                   </div>
                   <div>

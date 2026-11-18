@@ -20,11 +20,11 @@ export function WarehouseTable({
   const colSpan = showCosts ? 10 : 8
 
   return (
-    <div className="bg-white rounded-xl border border-cream-200/90 shadow-2xs overflow-hidden">
+    <div className="bg-white rounded-xl border border-neutral-200/90 shadow-2xs overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-cream-50/80 border-b border-cream-200 text-coffee-600 font-semibold uppercase tracking-wider text-[10px]">
+            <tr className="bg-white/80 border-b border-neutral-200 text-coffee-600 font-semibold uppercase tracking-wider text-[10px]">
               <th className="py-3 px-4">Kode</th>
               <th className="py-3 px-4">Item</th>
               <th className="py-3 px-4">Satuan</th>
@@ -41,7 +41,7 @@ export function WarehouseTable({
               <th className="py-3 px-4 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-cream-100 text-coffee-900">
+          <tbody className="divide-y divide-neutral-200 text-coffee-900">
             {items.length === 0 ? (
               <tr>
                 <td colSpan={colSpan} className="py-12 text-center text-coffee-500">

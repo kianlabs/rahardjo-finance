@@ -39,7 +39,7 @@ export function WarehouseTransferFields({
           value={selectedItemId}
           onChange={(e) => onSelectItemId(e.target.value)}
           disabled={disabled}
-          className="w-full px-3 min-h-[44px] bg-white border border-cream-300 rounded-xl text-xs sm:text-sm font-semibold text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
+          className="w-full px-3 min-h-[44px] bg-white border border-neutral-200 rounded-xl text-xs sm:text-sm font-semibold text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
         >
           {items.map((item) => (
             <option key={item.itemId} value={item.itemId}>
@@ -72,7 +72,7 @@ export function WarehouseTransferFields({
           placeholder="Contoh: 500 atau 1000"
           disabled={disabled}
           className={`w-full px-3.5 min-h-[48px] bg-white border ${
-            isOverStock ? 'border-red-400 ring-1 ring-red-400' : 'border-cream-300'
+            isOverStock ? 'border-red-400 ring-1 ring-red-400' : 'border-neutral-200'
           } rounded-xl text-base sm:text-lg font-bold text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700`}
         />
         {isOverStock ? (
@@ -88,7 +88,7 @@ export function WarehouseTransferFields({
       {/* Live Preview: Gudang setelah & Bar setelah */}
       {currentItem && (
         <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <div className="p-3 rounded-xl bg-cream-50 border border-cream-200">
+          <div className="p-3 rounded-xl bg-white border border-neutral-200">
             <div className="text-[11px] text-coffee-600 font-medium">Gudang setelah</div>
             <div
               className={`text-sm sm:text-base font-bold font-mono mt-0.5 ${
@@ -98,7 +98,7 @@ export function WarehouseTransferFields({
               {afterWh.toLocaleString('id-ID')} {currentItem.baseUnit}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-cream-50 border border-cream-200">
+          <div className="p-3 rounded-xl bg-white border border-neutral-200">
             <div className="text-[11px] text-coffee-600 font-medium">Bar setelah</div>
             <div className="text-sm sm:text-base font-bold font-mono text-emerald-800 mt-0.5">
               {afterBar.toLocaleString('id-ID')} {currentItem.baseUnit}
@@ -119,7 +119,7 @@ export function WarehouseTransferFields({
           onChange={(e) => onNotesChange(e.target.value)}
           placeholder="Alasan atau keterangan transfer..."
           disabled={disabled}
-          className="w-full px-3.5 min-h-[44px] bg-white border border-cream-300 rounded-xl text-xs sm:text-sm text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
+          className="w-full px-3.5 min-h-[44px] bg-white border border-neutral-200 rounded-xl text-xs sm:text-sm text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700"
         />
       </div>
     </div>

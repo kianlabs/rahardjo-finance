@@ -38,7 +38,7 @@ const statusBadgeConfig: Record<
 > = {
   NOT_CREATED: {
     label: 'Belum Dibuat',
-    bgClass: 'bg-cream-100 text-coffee-800 border-cream-200',
+    bgClass: 'bg-white text-coffee-800 border-neutral-200',
     icon: Clock,
   },
   DRAFT: {
@@ -53,7 +53,7 @@ const statusBadgeConfig: Record<
   },
   LOCKED: {
     label: 'Terkunci',
-    bgClass: 'bg-[#E9DCCB] text-[#2B1B14] border-[#E9DCCB]',
+    bgClass: 'bg-neutral-100 text-[#2B1B14] border-neutral-200',
     icon: Lock,
   },
 };
@@ -78,13 +78,13 @@ function ShiftComparisonCard({
   const StatusIcon = statusConfig.icon;
 
   return (
-    <div className="rounded-2xl border border-[#F0E6D6] bg-white transition-all p-5 shadow-xs space-y-4">
+    <div className="rounded-2xl border border-neutral-200 bg-white transition-all p-5 shadow-xs space-y-4">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3 pb-3 border-b border-cream-200">
+      <div className="flex items-start justify-between gap-3 pb-3 border-b border-neutral-200">
         <div className="flex items-center gap-3">
           <div
             className={`p-2.5 rounded-xl ${
-              isShift1 ? 'bg-amber-500 text-coffee-950 shadow-xs' : 'bg-coffee-900 text-cream-50 shadow-xs'
+              isShift1 ? 'bg-coffee-800 text-cream-50 shadow-xs' : 'bg-coffee-900 text-cream-50 shadow-xs'
             }`}
           >
             <Icon className="w-5 h-5" />
@@ -94,7 +94,7 @@ function ShiftComparisonCard({
               <h3 className="text-base font-extrabold text-coffee-950">
                 {isShift1 ? 'Shift 1 (Pagi)' : 'Shift 2 (Sore / Malam)'}
               </h3>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-cream-200 text-coffee-700">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-neutral-200 text-coffee-700">
                 {isShift1 ? '07:00 – 15:00' : '15:00 – 23:00'}
               </span>
             </div>
@@ -116,7 +116,7 @@ function ShiftComparisonCard({
       {/* Barista Incharge */}
       <div className="flex items-center justify-between py-2 text-xs">
         <div className="flex items-center gap-2 text-coffee-800">
-          <div className="w-6 h-6 rounded-full bg-cream-200 text-coffee-900 flex items-center justify-center font-bold text-[10px]">
+          <div className="w-6 h-6 rounded-full bg-neutral-100 text-coffee-900 flex items-center justify-center font-bold text-[10px]">
             <User className="w-3.5 h-3.5 text-coffee-700" />
           </div>
           <span className="text-coffee-600">Barista Jaga:</span>
@@ -160,7 +160,7 @@ function ShiftComparisonCard({
 
       {/* Barista Notes Snippet */}
       {summary?.notes ? (
-        <div className="py-2 border-t border-cream-200 text-xs text-coffee-800 space-y-1">
+        <div className="py-2 border-t border-neutral-200 text-xs text-coffee-800 space-y-1">
           <span className="text-[10px] font-bold text-coffee-600 uppercase tracking-wider block">
             Catatan Operasional Barista:
           </span>
@@ -258,7 +258,7 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
 
       {/* Loading state */}
       {isLoading && (
-        <div className="p-16 text-center bg-cream-50/70 border border-cream-200 rounded-2xl text-coffee-800 text-sm space-y-2">
+        <div className="p-16 text-center bg-white/70 border border-neutral-200 rounded-2xl text-coffee-800 text-sm space-y-2">
           <Coffee className="w-8 h-8 text-coffee-600 mx-auto animate-bounce" />
           <div className="font-bold text-coffee-950">Memuat rekapitulasi harian...</div>
           <p className="text-xs text-coffee-600">Mengagregasi data shift dan menghitung serah terima stok</p>

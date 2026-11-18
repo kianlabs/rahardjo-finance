@@ -31,13 +31,13 @@ export function MonthlyMonthPicker({ value, onChange, disabled }: MonthlyMonthPi
   }
 
   return (
-    <div className="flex items-center gap-2 bg-cream-50 border border-cream-200 rounded-lg p-1.5 shadow-xs">
+    <div className="flex items-center gap-2 bg-white border border-neutral-200 rounded-lg p-1.5 shadow-xs">
       <button
         type="button"
         onClick={handlePrevMonth}
         disabled={disabled}
         aria-label="Bulan Sebelumnya"
-        className="p-1.5 text-coffee-700 hover:text-coffee-950 hover:bg-cream-200 rounded-md transition-colors disabled:opacity-40"
+        className="p-1.5 text-coffee-700 hover:text-coffee-950 hover:bg-neutral-100 rounded-md transition-colors disabled:opacity-40"
       >
         <ChevronLeft className="w-4 h-4" />
       </button>
@@ -68,7 +68,7 @@ export function MonthlyMonthPicker({ value, onChange, disabled }: MonthlyMonthPi
         onClick={handleNextMonth}
         disabled={disabled}
         aria-label="Bulan Berikutnya"
-        className="p-1.5 text-coffee-700 hover:text-coffee-950 hover:bg-cream-200 rounded-md transition-colors disabled:opacity-40"
+        className="p-1.5 text-coffee-700 hover:text-coffee-950 hover:bg-neutral-100 rounded-md transition-colors disabled:opacity-40"
       >
         <ChevronRight className="w-4 h-4" />
       </button>

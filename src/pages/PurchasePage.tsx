@@ -250,7 +250,7 @@ export function PurchasePage() {
             {purchases.map((purchase) => {
               const draft = paymentDraft(purchase.id)
               return (
-                <article key={purchase.id} className="rounded-lg border border-cream-200 p-3 space-y-3">
+                <article key={purchase.id} className="rounded-lg border border-neutral-200 p-3 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-semibold text-coffee-950">{purchase.vendorName}</h3>
@@ -274,7 +274,7 @@ export function PurchasePage() {
                   <table className="w-full text-xs">
                     <tbody>
                       {purchase.lines.map((line) => (
-                        <tr key={line.id} className="border-b border-cream-200">
+                        <tr key={line.id} className="border-b border-neutral-200">
                           <td className="py-1">{line.itemName}</td>
                           <td className="py-1 text-right">{formatQuantity(line.quantity)}</td>
                           <td className="py-1 text-right">{formatRupiah(line.lineTotal)}</td>

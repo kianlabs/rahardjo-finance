@@ -49,7 +49,7 @@ function getRelativeDateStr(offsetDays: number): string {
 function renderStatusBadge(hasReport: boolean, status: ShiftReportStatus | null) {
   if (!hasReport) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full bg-cream-100 text-coffee-800 font-semibold border border-cream-200">
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full bg-white text-coffee-800 font-semibold border border-neutral-200">
         <Clock className="w-3.5 h-3.5 text-coffee-600" />
         Belum Dibuat
       </span>
@@ -65,7 +65,7 @@ function renderStatusBadge(hasReport: boolean, status: ShiftReportStatus | null)
   }
   if (status === 'LOCKED') {
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full bg-[#E9DCCB] text-[#2B1B14] font-semibold border border-[#E9DCCB]">
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full bg-neutral-100 text-[#2B1B14] font-semibold border border-neutral-200">
         <Lock className="w-3.5 h-3.5 text-[#2B1B14]" />
         Terkunci
       </span>
@@ -94,9 +94,9 @@ export function ShiftSelector({
   const handleDateChange = (e: ChangeEvent<HTMLInputElement>) => onChangeDate(e.target.value)
 
   return (
-    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-sm space-y-4">
+    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-neutral-200 shadow-sm space-y-4">
       {/* Step Header & Status */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-cream-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-neutral-200">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-coffee-800 text-cream-50 text-xs font-bold shadow-xs">
             1
@@ -127,7 +127,7 @@ export function ShiftSelector({
                 className={`text-[11px] px-2 py-0.5 rounded font-medium transition-colors ${
                   selectedDate === todayStr
                     ? 'bg-coffee-800 text-cream-50'
-                    : 'bg-cream-100 text-coffee-700 hover:bg-cream-200'
+                    : 'bg-white text-coffee-700 hover:bg-neutral-100'
                 }`}
               >
                 Hari Ini
@@ -138,7 +138,7 @@ export function ShiftSelector({
                 className={`text-[11px] px-2 py-0.5 rounded font-medium transition-colors ${
                   selectedDate === yesterdayStr
                     ? 'bg-coffee-800 text-cream-50'
-                    : 'bg-cream-100 text-coffee-700 hover:bg-cream-200'
+                    : 'bg-white text-coffee-700 hover:bg-neutral-100'
                 }`}
               >
                 Kemarin
@@ -152,7 +152,7 @@ export function ShiftSelector({
               type="date"
               value={selectedDate}
               onChange={handleDateChange}
-              className="w-full text-sm font-medium px-3.5 py-2.5 bg-white rounded-xl border border-cream-300 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 focus:border-coffee-700 shadow-xs"
+              className="w-full text-sm font-medium px-3.5 py-2.5 bg-white rounded-xl border border-neutral-200 text-coffee-950 focus:outline-none focus:ring-2 focus:ring-coffee-700 focus:border-coffee-700 shadow-xs"
             />
           </div>
           <p className="text-[11px] text-coffee-700 font-medium pl-1">
@@ -181,7 +181,7 @@ export function ShiftSelector({
                   className={`text-left p-3 rounded-xl border transition-all relative cursor-pointer ${
                     isSelected
                       ? 'bg-coffee-900 text-cream-50 border-coffee-900 ring-2 ring-coffee-700 shadow-sm'
-                      : 'bg-white text-coffee-900 border-cream-300 hover:border-coffee-400 hover:bg-cream-50/70 shadow-xs'
+                      : 'bg-white text-coffee-900 border-neutral-200 hover:border-coffee-400 hover:bg-neutral-100/70 shadow-xs'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -190,11 +190,11 @@ export function ShiftSelector({
                         className={`p-1.5 rounded-lg ${
                           isSelected
                             ? isMorning
-                              ? 'bg-amber-400 text-coffee-950'
+                              ? 'bg-coffee-800 text-cream-50'
                               : 'bg-[#6D503F] text-cream-50'
                             : isMorning
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-[#E9DCCB] text-[#2B1B14]'
+                            ? 'bg-neutral-100 text-coffee-700'
+                            : 'bg-neutral-100 text-[#2B1B14]'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -209,7 +209,7 @@ export function ShiftSelector({
                       </div>
                     </div>
                     {isSelected && (
-                      <span className="shrink-0 p-0.5 rounded-full bg-cream-50 text-coffee-950">
+                      <span className="shrink-0 p-0.5 rounded-full bg-white text-coffee-950">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                       </span>
                     )}

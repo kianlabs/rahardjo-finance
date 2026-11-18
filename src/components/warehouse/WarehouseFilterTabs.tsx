@@ -41,7 +41,7 @@ export function WarehouseFilterTabs({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Cari item / kode bahan..."
-            className="w-full pl-9 pr-4 py-2 bg-white border border-cream-200 rounded-lg text-xs placeholder:text-coffee-500 focus:outline-none focus:ring-1 focus:ring-coffee-800 text-coffee-950 shadow-2xs"
+            className="w-full pl-9 pr-4 py-2 bg-white border border-neutral-200 rounded-lg text-xs placeholder:text-coffee-500 focus:outline-none focus:ring-1 focus:ring-coffee-800 text-coffee-950 shadow-2xs"
           />
         </div>
 
@@ -51,7 +51,7 @@ export function WarehouseFilterTabs({
             <select
               value={selectedCategory}
               onChange={(e) => onCategoryChange(e.target.value)}
-              className="pl-8 pr-6 py-2 bg-white border border-cream-200 rounded-lg text-xs text-coffee-800 font-medium focus:outline-none focus:ring-1 focus:ring-coffee-800 shadow-2xs cursor-pointer appearance-none"
+              className="pl-8 pr-6 py-2 bg-white border border-neutral-200 rounded-lg text-xs text-coffee-800 font-medium focus:outline-none focus:ring-1 focus:ring-coffee-800 shadow-2xs cursor-pointer appearance-none"
             >
               <option value="all">Semua Kategori</option>
               {categories.map((cat) => (

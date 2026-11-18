@@ -11,19 +11,19 @@ const buttonVariants = cva(
         default:
           'bg-[#2B1B14] text-[#FFFDF8] hover:bg-[#3A261C] hover:brightness-[0.92] border border-[#2B1B14]',
         primary:
-          'bg-[#B07335] text-[#FFFDF8] hover:bg-[#9C632C] border border-[#B07335]',
+          'bg-[#2B1B14] text-[#FFFDF8] hover:bg-[#3A261C] border border-[#2B1B14]',
         amber:
-          'bg-[#B07335] text-[#FFFDF8] hover:bg-[#9C632C] border border-[#B07335]',
+          'bg-[#2B1B14] text-[#FFFDF8] hover:bg-[#3A261C] border border-[#2B1B14]',
         secondary:
-          'bg-white text-[#2A1A12] hover:bg-white border border-[#E8D9C3]',
+          'bg-white text-[#2A1A12] hover:bg-white border border-neutral-200',
         outline:
-          'border border-[#E9DCCB] bg-white/60 text-[#2A1A12] hover:bg-white',
+          'border border-neutral-200 bg-white text-[#2A1A12] hover:bg-neutral-50',
         destructive:
           'bg-[#F9DDD8] text-[#8F2A1E] border border-[#F0BCB5] hover:bg-[#F5C7C0]',
         ghost:
           'text-[#2A1A12] hover:bg-white/60 shadow-none border border-transparent',
         link:
-          'text-[#B07335] underline-offset-4 hover:underline shadow-none p-0 h-auto min-h-0',
+          'text-coffee-700 underline-offset-4 hover:underline shadow-none p-0 h-auto min-h-0',
       },
       size: {
         default: 'h-10 min-h-[44px] px-4 py-2 text-xs font-semibold rounded-[10px]',

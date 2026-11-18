@@ -1,15 +1,16 @@
-import { Coffee } from 'lucide-react'
+import { BrandMark } from '../common/BrandMark'
 
 export function LoginHeader() {
   return (
     <div className="flex flex-col items-center text-center mb-6">
-      <div className="w-14 h-14 rounded-2xl bg-[#B07335] text-cream-50 flex items-center justify-center shadow-md mb-3">
-        <Coffee className="w-7 h-7" />
-      </div>
-      <h1 className="text-2xl font-bold font-serif text-[#2B1B14] tracking-tight">
-        Rahardjo Coffee
+      <BrandMark className="h-12 w-auto text-[#2B1B14] mb-3" />
+      <h1 className="text-2xl font-bold tracking-[0.18em] text-[#2B1B14]">
+        RAHARDJO
       </h1>
-      <p className="text-xs text-[#6B5A4E] mt-1 font-medium">
+      <p className="text-[11px] font-medium tracking-[0.35em] text-[#6B5A4E] mt-1">
+        COFFEE
+      </p>
+      <p className="text-xs text-[#6B5A4E] mt-2 font-medium">
         Finance &amp; Inventory Management
       </p>
       <span className="inline-block mt-2 text-[11px] font-semibold text-coffee-800 bg-white px-2.5 py-0.5 rounded-full">

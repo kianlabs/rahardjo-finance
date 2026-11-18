@@ -14,7 +14,7 @@ export function DailyDatePicker({ value, onChange, disabled }: DailyDatePickerPr
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-cream-50 border border-cream-200 rounded-xl">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white border border-neutral-200 rounded-xl">
       <div className="flex items-center gap-2 text-coffee-950 font-medium text-sm">
         <Calendar className="w-4 h-4 text-coffee-700" />
         <span>Pilih Tanggal Laporan:</span>
@@ -25,7 +25,7 @@ export function DailyDatePicker({ value, onChange, disabled }: DailyDatePickerPr
           value={value}
           disabled={disabled}
           onChange={(e) => onChange(e.target.value)}
-          className="px-3 py-1.5 text-sm bg-white border border-cream-300 rounded-lg text-coffee-900 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:opacity-50"
+          className="px-3 py-1.5 text-sm bg-white border border-neutral-200 rounded-lg text-coffee-900 focus:outline-none focus:ring-2 focus:ring-coffee-700 disabled:opacity-50"
         />
         <button
           type="button"

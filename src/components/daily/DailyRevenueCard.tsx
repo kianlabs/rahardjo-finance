@@ -17,7 +17,7 @@ export function DailyRevenueCard({ showRevenue, revenue }: DailyRevenueCardProps
       subtitle="Omzet per shift yang diinput Admin. Total hanya menjumlahkan shift final."
     >
       {!showRevenue && (
-        <div className="p-4 bg-cream-100 border border-cream-200 rounded-lg flex items-center gap-3">
+        <div className="p-4 bg-white border border-neutral-200 rounded-lg flex items-center gap-3">
           <Coins className="w-5 h-5 text-coffee-600 shrink-0" />
           <p className="text-xs sm:text-sm text-coffee-800">Omzet hanya dapat dilihat Admin</p>
         </div>

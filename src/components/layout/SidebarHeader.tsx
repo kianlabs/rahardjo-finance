@@ -1,4 +1,5 @@
-import { Coffee, X } from 'lucide-react'
+import { X } from 'lucide-react'
+import { BrandMark } from '../common/BrandMark'
 
 interface SidebarHeaderProps {
   onClose?: () => void
@@ -8,15 +9,13 @@ export function SidebarHeader({ onClose }: SidebarHeaderProps) {
   return (
     <div className="flex items-center justify-between gap-3 px-2 py-1 shrink-0">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-[12px] bg-[#B07335] flex items-center justify-center shrink-0 shadow-sm">
-          <Coffee className="w-[22px] h-[22px] text-[#FFFDF8] stroke-[1.8]" />
-        </div>
+        <BrandMark className="h-[30px] w-auto text-[#FFFDF8] shrink-0" />
         <div>
-          <div className="font-serif text-[18px] font-semibold text-[#FFFDF8] leading-tight">
-            Rahardjo Coffee
+          <div className="text-[15px] font-bold tracking-[0.18em] text-[#FFFDF8] leading-tight">
+            RAHARDJO
           </div>
-          <div className="text-[12px] text-[#B9A592] leading-tight">
-            Finance &amp; Inventory
+          <div className="text-[10px] font-medium tracking-[0.35em] text-[#B9A592] leading-tight mt-0.5">
+            COFFEE
           </div>
         </div>
       </div>

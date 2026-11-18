@@ -14,7 +14,7 @@ export function ShiftNotes({ notes, onChangeNotes, isReadOnly, error, inputId = 
   }
 
   return (
-    <div className="bg-cream-50 p-4 rounded-xl border border-cream-200">
+    <div className="bg-white p-4 rounded-xl border border-neutral-200">
       <div className="flex items-center justify-between mb-1.5">
         <label htmlFor={inputId} className="text-xs font-semibold text-coffee-950">
           Catatan Operasional Shift
@@ -34,7 +34,7 @@ export function ShiftNotes({ notes, onChangeNotes, isReadOnly, error, inputId = 
         value={notes}
         onChange={handleChange}
         placeholder="Tuliskan catatan kejadian operasional shift di sini..."
-        className="w-full text-sm p-3 rounded-lg border border-cream-300 bg-white text-coffee-950 placeholder:text-coffee-600/50 focus:outline-none focus:ring-1 focus:ring-coffee-700 disabled:bg-cream-100 disabled:text-coffee-600"
+        className="w-full text-sm p-3 rounded-lg border border-neutral-200 bg-white text-coffee-950 placeholder:text-coffee-600/50 focus:outline-none focus:ring-1 focus:ring-coffee-700 disabled:bg-white disabled:text-coffee-600"
       />
       {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
     </div>

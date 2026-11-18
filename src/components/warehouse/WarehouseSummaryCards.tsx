@@ -14,7 +14,7 @@ export function WarehouseSummaryCards({ summary, showCosts }: WarehouseSummaryCa
   // If costs hidden (Barista), show: Total Item, Stok Aman, Item Perlu Restock, Item Habis
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <Card className="p-4 bg-white border border-cream-200/90 shadow-2xs">
+      <Card className="p-4 bg-white border border-neutral-200/90 shadow-2xs">
         <p className="text-xs font-medium text-coffee-600">Total Item</p>
         <p className="text-2xl font-bold font-mono tabular-nums text-coffee-950 mt-1">
           {summary.totalItems}
@@ -23,7 +23,7 @@ export function WarehouseSummaryCards({ summary, showCosts }: WarehouseSummaryCa
       </Card>
 
       {showCosts ? (
-        <Card className="p-4 bg-white border border-cream-200/90 shadow-2xs">
+        <Card className="p-4 bg-white border border-neutral-200/90 shadow-2xs">
           <p className="text-xs font-medium text-coffee-600">Total Nilai Stok</p>
           <p className="text-xl md:text-2xl font-bold font-mono tabular-nums text-coffee-950 mt-1 truncate">
             <Money value={summary.totalStockValue} />
@@ -31,7 +31,7 @@ export function WarehouseSummaryCards({ summary, showCosts }: WarehouseSummaryCa
           <p className="text-[10px] text-coffee-500 mt-1">per {formatDateIndonesian(todayIsoDate())}</p>
         </Card>
       ) : (
-        <Card className="p-4 bg-white border border-cream-200/90 shadow-2xs">
+        <Card className="p-4 bg-white border border-neutral-200/90 shadow-2xs">
           <p className="text-xs font-medium text-coffee-600">Stok Aman</p>
           <p className="text-2xl font-bold font-mono tabular-nums text-emerald-600 mt-1">
             {summary.safeCount}
@@ -39,14 +39,14 @@ export function WarehouseSummaryCards({ summary, showCosts }: WarehouseSummaryCa
         </Card>
       )}
 
-      <Card className="p-4 bg-white border border-cream-200/90 shadow-2xs">
+      <Card className="p-4 bg-white border border-neutral-200/90 shadow-2xs">
         <p className="text-xs font-medium text-coffee-600">Item Perlu Restock</p>
         <p className="text-2xl font-bold font-mono tabular-nums text-amber-600 mt-1">
           {summary.needRestockCount}
         </p>
       </Card>
 
-      <Card className="p-4 bg-white border border-cream-200/90 shadow-2xs">
+      <Card className="p-4 bg-white border border-neutral-200/90 shadow-2xs">
         <p className="text-xs font-medium text-coffee-600">Item Habis</p>
         <p className="text-2xl font-bold font-mono tabular-nums text-red-600 mt-1">
           {summary.outOfStockCount}

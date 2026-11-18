@@ -10,10 +10,10 @@ interface DailyItemTableRowProps {
 export function DailyItemTableRow({ row, index }: DailyItemTableRowProps) {
   const rowBgClass = row.hasMismatch
     ? 'bg-amber-50/80 hover:bg-amber-100/70 border-l-4 border-l-amber-500'
-    : 'hover:bg-cream-100/50';
+    : 'hover:bg-neutral-100/50';
 
   return (
-    <tr className={`border-b border-cream-200 text-xs transition-colors ${rowBgClass}`}>
+    <tr className={`border-b border-neutral-200 text-xs transition-colors ${rowBgClass}`}>
       <td className="px-3 py-2.5 text-coffee-600 text-center font-medium">{index + 1}</td>
       <td className="px-3 py-2.5 font-medium text-coffee-950">
         <div>{row.itemName}</div>

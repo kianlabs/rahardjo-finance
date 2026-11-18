@@ -6,7 +6,7 @@ interface DailyRevenueContentProps {
 export function DailyRevenueContent({ revenue }: DailyRevenueContentProps) {
   return (
     <div>
-      <ul className="divide-y divide-cream-200 border-b border-cream-200">
+      <ul className="divide-y divide-neutral-200 border-b border-neutral-200">
         {revenue.shifts.map((shift) => (
           <DailyRevenueShiftRow key={shift.shiftCode} shift={shift} />
         ))}

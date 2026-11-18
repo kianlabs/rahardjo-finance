@@ -127,7 +127,7 @@ export function ExpensePage() {
           ) : categories.length === 0 ? (
             <EmptyList list="expenseCategories" />
           ) : (
-            <ul className="divide-y divide-cream-200 text-xs">
+            <ul className="divide-y divide-neutral-200 text-xs">
               {categories.map((category) => (
                 <li key={category.id} className="flex items-center justify-between gap-3 py-2">
                   <span className={category.isActive ? 'text-coffee-950' : 'text-coffee-600'}>
@@ -185,7 +185,7 @@ export function ExpensePage() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-cream-200 text-left text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
+                <tr className="border-b border-neutral-200 text-left text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
                   <th className="py-2 pr-3">Tanggal</th>
                   <th className="py-2 pr-3">Kategori</th>
                   <th className="py-2 pr-3 text-right">Jumlah</th>
@@ -194,7 +194,7 @@ export function ExpensePage() {
               </thead>
               <tbody>
                 {expenses.map((expense) => (
-                  <tr key={expense.id} className="border-b border-cream-200 text-coffee-900">
+                  <tr key={expense.id} className="border-b border-neutral-200 text-coffee-900">
                     <td className="py-2 pr-3">{expense.expenseDate}</td>
                     <td className="py-2 pr-3">{expense.categoryName}</td>
                     <td className="py-2 pr-3 text-right">{formatRupiah(expense.amount)}</td>
