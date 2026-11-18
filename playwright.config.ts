@@ -22,11 +22,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     locale: 'id-ID',
-    // Local Supabase runs in UTC and matches stock transfers to shift reports by the UTC date
-    // (occurred_at::date). Running the browser in UTC keeps both dates equal at any hour, so the
-    // suite does not depend on the wall clock. Known gap: between 00:00 and 07:00 WIB the real
-    // app and the database disagree on "today" (see PR notes).
-    timezoneId: 'UTC',
+    // Shift reports and transfers are matched by the WIB date (migration 20261119000001).
+    timezoneId: 'Asia/Jakarta',
     acceptDownloads: true,
   },
   projects: [
@@ -39,6 +36,13 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      // Edge Function admin-accounts (Pengguna page). The gateway answers 401 without a JWT once it is up.
+      command: 'npx -y supabase@3.2.0 functions serve',
+      url: `${env.apiUrl}/functions/v1/admin-accounts`,
+      reuseExistingServer: true,
+      timeout: 180_000,
+    },
     {
       command: 'node tests/e2e/support/https-proxy.mjs',
       port: PROXY_PORT,

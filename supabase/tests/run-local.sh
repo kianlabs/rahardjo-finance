@@ -39,6 +39,19 @@ for _ in $(seq 1 60); do
 done
 docker exec "$CONTAINER" pg_isready -U postgres -d postgres >/dev/null
 
+# The image runs a temporary server for initdb and then restarts, so pg_isready can pass
+# just before that restart. Wait until real queries succeed three times in a row.
+ok=0
+for _ in $(seq 1 60); do
+  if docker exec "$CONTAINER" psql -U postgres -d postgres -tAc 'select 1' >/dev/null 2>&1; then
+    ok=$((ok + 1))
+    [ "$ok" -ge 3 ] && break
+  else
+    ok=0
+  fi
+  sleep 1
+done
+
 psql_file() {
   echo "== $1 =="
   docker exec -i "$CONTAINER" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$1"
@@ -50,7 +63,7 @@ for migration in "$REPO_DIR"/supabase/migrations/*.sql; do
 done
 
 if [ "$#" -eq 0 ]; then
-  TESTS="01 02 03 04 05 06 07"
+  TESTS="01 02 03 04 05 06 07 08"
 else
   TESTS="$*"
 fi
