@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ChevronsUpDown, LogOut, Pencil } from 'lucide-react'
+import { ChevronsUpDown, KeyRound, LogOut, Pencil } from 'lucide-react'
 
+import { ChangePinDialog } from '@/components/auth/ChangePinDialog'
 import { EditNameModal } from '@/components/auth/EditNameModal'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -32,6 +33,7 @@ export function UserMenu() {
   const { profile, signOut } = useAuth()
   const { isMobile } = useSidebar()
   const [isEditOpen, setIsEditOpen] = useState(false)
+  const [isPinOpen, setIsPinOpen] = useState(false)
   const [localName, setLocalName] = useState<string | null>(null)
 
   const roleName = profile?.role === 'ADMIN' ? 'Finance / Owner' : 'Barista'
@@ -75,6 +77,10 @@ export function UserMenu() {
               <Pencil />
               Ubah nama
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setIsPinOpen(true)}>
+              <KeyRound />
+              Ganti PIN
+            </DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onSelect={() => void signOut()}>
               <LogOut />
               Keluar
@@ -83,6 +89,7 @@ export function UserMenu() {
         </DropdownMenu>
       </SidebarMenuItem>
 
+      <ChangePinDialog isOpen={isPinOpen} onClose={() => setIsPinOpen(false)} />
       {profile && (
         <EditNameModal
           isOpen={isEditOpen}
