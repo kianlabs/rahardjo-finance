@@ -4,7 +4,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ReceiptFormOptions } from '@/lib/data/receipts'
-import { unitsForItem, type ReceiptLineDraft } from './receiptFormat'
+import { formatRupiah } from '@/lib/finance/money'
+import { lineSubtotal, unitsForItem, type ReceiptLineDraft } from './receiptFormat'
 
 interface ReceiptLineRowProps {
   index: number
@@ -12,12 +13,25 @@ interface ReceiptLineRowProps {
   options: ReceiptFormOptions
   disabled: boolean
   canRemove: boolean
+  showCosts?: boolean
+  priceError?: string
   onChange: (patch: Partial<ReceiptLineDraft>) => void
   onRemove: () => void
 }
 
-export function ReceiptLineRow({ index, line, options, disabled, canRemove, onChange, onRemove }: ReceiptLineRowProps) {
+export function ReceiptLineRow({
+  index,
+  line,
+  options,
+  disabled,
+  canRemove,
+  showCosts = false,
+  priceError,
+  onChange,
+  onRemove,
+}: ReceiptLineRowProps) {
   const unitChoices = unitsForItem(options, line.itemId)
+  const subtotal = lineSubtotal(line)
 
   function handleItemChange(itemId: string) {
     const item = options.items.find((candidate) => candidate.id === itemId)
@@ -90,6 +104,35 @@ export function ReceiptLineRow({ index, line, options, disabled, canRemove, onCh
           <Trash2 />
         </Button>
       </div>
+      {showCosts && (
+        <div className="grid gap-2 sm:col-span-12 sm:grid-cols-12 sm:items-end">
+          <div className="grid gap-2 sm:col-span-6">
+            <Label htmlFor={`receipt-price-${index}`}>
+              Harga satuan (Rp) <span className="text-danger-foreground">*</span>
+            </Label>
+            <Input
+              id={`receipt-price-${index}`}
+              type="text"
+              inputMode="decimal"
+              value={line.unitPrice}
+              onChange={(event) => onChange({ unitPrice: event.target.value })}
+              disabled={disabled}
+              placeholder="0"
+              aria-invalid={priceError ? true : undefined}
+              aria-describedby={priceError ? `receipt-price-error-${index}` : undefined}
+              className="num text-right text-base md:text-sm"
+            />
+            {priceError && (
+              <p id={`receipt-price-error-${index}`} role="alert" className="text-xs text-danger-foreground">
+                {priceError}
+              </p>
+            )}
+          </div>
+          <p className="num text-sm text-muted-foreground sm:col-span-6 sm:pb-2 sm:text-right">
+            Subtotal {subtotal === null ? '—' : formatRupiah(subtotal)}
+          </p>
+        </div>
+      )}
     </div>
   )
 }

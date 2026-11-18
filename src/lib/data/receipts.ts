@@ -1,5 +1,9 @@
 import { supabase } from '../supabase'
-import { receiptInputSchema, resolveConversionFactor } from '../warehouse/receiptSchema'
+import {
+  resolveConversionFactor,
+  validateReceiptInput,
+  type ReceiptValidationOptions,
+} from '../warehouse/receiptSchema'
 
 export interface ReceiptSummary {
   id: string
@@ -194,8 +198,11 @@ export async function fetchReceiptFormOptions(): Promise<ReceiptOptionsResult> {
   }
 }
 
-export async function createDraftReceipt(input: unknown): Promise<ReceiptMutationResult> {
-  const parsed = receiptInputSchema.safeParse(input)
+export async function createDraftReceipt(
+  input: unknown,
+  options: ReceiptValidationOptions = {}
+): Promise<ReceiptMutationResult> {
+  const parsed = validateReceiptInput(input, options)
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message || 'Data penerimaan tidak valid.' }
   }
@@ -258,6 +265,7 @@ export async function createDraftReceipt(input: unknown): Promise<ReceiptMutatio
         received_quantity: line.quantity,
         received_unit_id: line.unitId,
         conversion_factor: resolved.conversionFactor,
+        unit_price: line.unitPrice ?? 0,
       })
     }
 
