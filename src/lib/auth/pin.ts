@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { supabase } from '../supabase'
 import { pinSchema } from './credentials'
 
-const WEAK_PIN_MESSAGE = 'PIN terlalu mudah ditebak'
+export const WEAK_PIN_MESSAGE = 'PIN terlalu mudah ditebak'
 const COMMON_WEAK_PINS = new Set(['123123', '112233'])
 
 export interface ChangePinResult {

@@ -25,6 +25,7 @@ const PurchasePage = lazy(() => import('@/pages/PurchasePage').then((m) => ({ de
 const ReportsPage = lazy(() => import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const ShiftPage = lazy(() => import('@/pages/ShiftPage').then((m) => ({ default: m.ShiftPage })))
+const UsersPage = lazy(() => import('@/pages/UsersPage').then((m) => ({ default: m.UsersPage })))
 const WarehousePage = lazy(() => import('@/pages/WarehousePage').then((m) => ({ default: m.WarehousePage })))
 
 function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: boolean): ReactNode {
@@ -55,6 +56,8 @@ function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: b
       return <ReportsPage />
     case 'settings':
       return <SettingsPage />
+    case 'users':
+      return <UsersPage />
   }
 }
 

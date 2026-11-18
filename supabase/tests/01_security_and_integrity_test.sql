@@ -522,7 +522,7 @@ BEGIN
     PERFORM set_config('request.jwt.claim.sub', v_barista_a_id::text, true);
     INSERT INTO public.shift_reports (
         report_date, shift_id, incharge_id, status
-    ) VALUES (CURRENT_DATE, v_shift_1_id, v_barista_a_id, 'DRAFT')
+    ) VALUES ((now() AT TIME ZONE 'Asia/Jakarta')::date, v_shift_1_id, v_barista_a_id, 'DRAFT')
     RETURNING id INTO v_shift_report_id;
 
     -- 11A: Barista lapor incoming 5.000 gr (melebihi transfer aktual 3.000 gr)
@@ -573,7 +573,7 @@ BEGIN
 
     INSERT INTO public.shift_reports (
         report_date, shift_id, incharge_id, status
-    ) VALUES (CURRENT_DATE, v_shift_2_id, v_barista_b_id, 'DRAFT')
+    ) VALUES ((now() AT TIME ZONE 'Asia/Jakarta')::date, v_shift_2_id, v_barista_b_id, 'DRAFT')
     RETURNING id INTO v_shift_rep2_id;
 
     INSERT INTO public.shift_report_lines (

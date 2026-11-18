@@ -12,6 +12,7 @@ export type PageId =
   | 'finance'
   | 'settings'
   | 'reports'
+  | 'users'
 
 export type NavGroup = 'operational' | 'finance' | 'system'
 
@@ -131,6 +132,14 @@ export const PAGES: Record<PageId, PageMeta> = {
     section: 'main',
     group: 'system',
   },
+  users: {
+    id: 'users',
+    label: 'Pengguna',
+    title: 'Pengguna & Akses',
+    subtitle: 'Tambah akun staf, reset PIN, dan aktif/nonaktifkan akses',
+    section: 'main',
+    group: 'system',
+  },
 }
 
 // Nav items ordered according to UI prototype (1_beranda.html)
@@ -154,4 +163,5 @@ export const FINANCE_NAV_ITEMS: PageId[] = [
 export const SYSTEM_NAV_ITEMS: PageId[] = [
   'settings',
   'reports',
+  'users',
 ]
