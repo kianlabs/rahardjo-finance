@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ExportMenu } from '@/components/common/ExportMenu'
 import { DailyDatePicker } from '@/components/daily/DailyDatePicker'
 import { DailyDraftAlert } from '@/components/daily/DailyDraftAlert'
 import { DailyItemTable } from '@/components/daily/DailyItemTable'
@@ -12,6 +13,7 @@ import { ErrorState, Skeleton } from '@/components/ui/states'
 import { getTodayDateString, type DailyReportAggregate } from '@/lib/daily/aggregate'
 import type { DailyRevenueSummary } from '@/lib/daily/revenue'
 import { fetchDailyReportData } from '@/lib/data/dailyReport'
+import { buildDailyTables } from '@/lib/export/tables'
 import { formatDateIndonesian } from '@/lib/monthly/dateUtils'
 
 interface DailyReportPageProps {
@@ -78,7 +80,16 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
             Gabungan Shift 1 dan Shift 2: serah terima stok meja bar dan pemakaian bahan.
           </p>
         </div>
-        <DailyDatePicker value={selectedDate} onChange={setSelectedDate} disabled={isLoading} />
+        <div className="flex flex-wrap items-center gap-2">
+          <DailyDatePicker value={selectedDate} onChange={setSelectedDate} disabled={isLoading} />
+          <ExportMenu
+            filename={`laporan-harian-${selectedDate}`}
+            getTables={() =>
+              buildDailyTables(reportData?.items ?? [], { showRevenue, revenue: visibleRevenue })
+            }
+            disabled={isLoading || !reportData}
+          />
+        </div>
       </div>
 
       {errorMessage && <ErrorState title="Rekap harian gagal dimuat" message={errorMessage} />}

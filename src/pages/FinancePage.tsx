@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Download, Settings2 } from 'lucide-react'
+import { Settings2 } from 'lucide-react'
 
+import { ExportMenu } from '@/components/common/ExportMenu'
 import { FinanceHppSection } from '@/components/finance/FinanceHppSection'
 import { FinancePnlSection } from '@/components/finance/FinancePnlSection'
 import { HppStatusAlert } from '@/components/finance/HppStatusAlert'
@@ -8,7 +9,7 @@ import { RateSettingsDialog } from '@/components/finance/RateSettingsDialog'
 import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
-import { downloadCsv, exportFinanceSummaryCsv } from '@/lib/export/csv'
+import { buildFinanceTables } from '@/lib/export/tables'
 import { currentYearMonth } from '@/lib/finance/presentation'
 import { financeViewSections, type FinanceView } from '@/lib/finance/view'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
@@ -35,20 +36,17 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
   const error = monthClose.error ? errorMessage(monthClose.error) : null
   const isLoading = monthClose.isPending
 
-  function handleExportCsv() {
-    if (!pnl) return
-    const csvContent = exportFinanceSummaryCsv(pnl, { monthLabel, yearMonth })
-    downloadCsv(`laporan-keuangan-${yearMonth}.csv`, csvContent)
-  }
-
   return (
     <div className="grid gap-4 md:gap-6">
       {sections.showToolbar && (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button type="button" variant="outline" onClick={handleExportCsv} disabled={!pnl || isLoading}>
-            <Download />
-            Ekspor laporan
-          </Button>
+          <ExportMenu
+            label="Ekspor laporan"
+            filename={`laporan-keuangan-${yearMonth}`}
+            getTables={() => (pnl ? buildFinanceTables(pnl, monthLabel) : [])}
+            disabled={!pnl || isLoading}
+            className="h-9"
+          />
           <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
             <Settings2 />
             Atur tarif

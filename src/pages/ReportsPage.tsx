@@ -1,10 +1,8 @@
-import { Download } from 'lucide-react'
-
+import { ExportMenu } from '@/components/common/ExportMenu'
 import { FinanceSummaryCards } from '@/components/finance/FinanceSummaryCards'
-import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ErrorState, Skeleton } from '@/components/ui/states'
-import { downloadCsv, exportFinanceSummaryCsv } from '@/lib/export/csv'
+import { buildFinanceTables } from '@/lib/export/tables'
 import { currentYearMonth } from '@/lib/finance/presentation'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
 import { useMonthCloseQuery } from '@/queries/finance'
@@ -17,25 +15,22 @@ export function ReportsPage() {
   const pnl = monthClose.data?.pnl
   const isLoading = monthClose.isPending
 
-  const handleExport = () => {
-    if (!pnl) return
-    const csvContent = exportFinanceSummaryCsv(pnl, { monthLabel, yearMonth })
-    downloadCsv(`laporan-keuangan-${yearMonth}.csv`, csvContent)
-  }
-
   return (
     <div className="grid gap-4 md:gap-6">
       <Card>
         <CardHeader>
           <CardTitle>Ringkasan {monthLabel}</CardTitle>
           <CardDescription>
-            Rekap laba rugi, HPP aktual, dan rincian konsumsi bahan. Unduh sebagai CSV untuk arsip atau akuntan.
+            Rekap laba rugi, HPP aktual, dan rincian konsumsi bahan. Ekspor ke Excel atau CSV untuk arsip atau akuntan.
           </CardDescription>
           <CardAction>
-            <Button type="button" onClick={handleExport} disabled={!pnl || isLoading}>
-              <Download />
-              Unduh CSV
-            </Button>
+            <ExportMenu
+              label="Ekspor laporan"
+              filename={`laporan-keuangan-${yearMonth}`}
+              getTables={() => (pnl ? buildFinanceTables(pnl, monthLabel) : [])}
+              disabled={!pnl || isLoading}
+              className="h-9"
+            />
           </CardAction>
         </CardHeader>
       </Card>

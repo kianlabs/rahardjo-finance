@@ -1,16 +1,15 @@
 import { useMemo, useState } from 'react'
-import { Download } from 'lucide-react'
+import { ExportMenu } from '@/components/common/ExportMenu'
 import { MonthlyEditModal } from '@/components/monthly/MonthlyEditModal'
 import { MonthlyLimitWatchCard } from '@/components/monthly/MonthlyLimitWatchCard'
 import { MonthlyMonthPicker } from '@/components/monthly/MonthlyMonthPicker'
 import { MonthlySummaryCards } from '@/components/monthly/MonthlySummaryCards'
 import { MonthlyUsageTable } from '@/components/monthly/MonthlyUsageTable'
 import type { MonthlyTab } from '@/components/monthly/monthlyColumns'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { exportMonthlyUsageCsv } from '@/lib/export/csv'
+import { buildMonthlyTable } from '@/lib/export/tables'
 import { formatMonthIndonesian, getCurrentYearMonth } from '@/lib/monthly/dateUtils'
 import type { MonthlyItemUsage } from '@/lib/monthly/types'
 import { useMonthlyRecap } from '@/lib/monthly/useMonthlyRecap'
@@ -52,14 +51,11 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <MonthlyMonthPicker value={selectedMonth} onChange={setSelectedMonth} disabled={isLoading} />
-          <Button
-            variant="outline"
-            className="h-11 md:h-9"
-            onClick={() => exportMonthlyUsageCsv(items, { yearMonth: selectedMonth })}
-          >
-            <Download />
-            Export Excel
-          </Button>
+          <ExportMenu
+            filename={`rekap-bulanan-${selectedMonth}`}
+            getTables={() => [buildMonthlyTable(items)]}
+            disabled={isLoading || items.length === 0}
+          />
         </div>
       </div>
 
