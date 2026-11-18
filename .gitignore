@@ -55,3 +55,9 @@ GEMINI.md
 # Supabase local state
 supabase/.temp/
 supabase/.branches/
+
+# Playwright E2E (local-only artifacts)
+test-results/
+playwright-report/
+tests/e2e/.cache/
+tests/e2e/.auth/
