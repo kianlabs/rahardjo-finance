@@ -10,7 +10,7 @@ export function WarehouseLoadingState() {
   )
 }
 
-export function WarehouseEmptyState() {
+export function WarehouseEmptyState({ onAddItem }: { onAddItem?: () => void }) {
   return (
     <div className="bg-white rounded-xl border border-cream-200/90 p-12 text-center shadow-2xs">
       <PackageOpen className="w-12 h-12 mx-auto text-coffee-500 mb-3 opacity-60" />
@@ -18,6 +18,15 @@ export function WarehouseEmptyState() {
       <p className="text-xs text-coffee-700 mt-1 max-w-md mx-auto">
         Belum ada data stok. Stok awal diisi dari stock opname bersama.
       </p>
+      {onAddItem && (
+        <button
+          type="button"
+          onClick={onAddItem}
+          className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-lg bg-coffee-950 hover:bg-coffee-900 text-cream-50 text-xs font-semibold cursor-pointer transition-colors"
+        >
+          Tambah Bahan Baku
+        </button>
+      )}
     </div>
   )
 }

@@ -409,7 +409,7 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
   return (
     <div className="space-y-4">
       {/* Section Header: Step 2 & 3 Explanation */}
-      <div className="bg-gradient-to-br from-cream-50 via-white to-cream-100/60 p-4 rounded-2xl border border-cream-200 shadow-xs space-y-3">
+      <div className="bg-white p-4 rounded-2xl border border-cream-200 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-cream-200">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-coffee-800 text-cream-50 text-xs font-bold shadow-xs">

@@ -25,7 +25,7 @@ interface ShiftRevenueCardProps {
 
 function RevenueLockedNotice() {
   return (
-    <div className="bg-gradient-to-br from-cream-50 to-cream-100/70 p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-xs space-y-3">
+    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-xs space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-coffee-800 text-cream-50 text-xs font-bold">
@@ -135,7 +135,7 @@ export function ShiftRevenueCard({
   }
 
   return (
-    <div className="bg-gradient-to-br from-cream-50 via-white to-cream-100/60 p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-xs space-y-4">
+    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-xs space-y-4">
       {/* Header & Status */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-cream-200">
         <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ export function ShiftRevenueCard({
           <div className="space-y-1.5 p-3.5 bg-white rounded-xl border border-cream-200 shadow-xs">
             <div className="flex items-center justify-between">
               <label htmlFor="omzet-non-cash" className="text-xs font-bold text-coffee-900 flex items-center gap-1.5">
-                <CreditCard className="w-4 h-4 text-indigo-600" />
+                <CreditCard className="w-4 h-4 text-coffee-700" />
                 Non-Tunai (QRIS &amp; EDC)
               </label>
               <span className="text-[10px] text-coffee-500 font-medium">Digital &amp; Debit</span>

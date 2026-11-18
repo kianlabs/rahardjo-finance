@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatDateIndonesian,
   formatMonthIndonesian,
   getCurrentYearMonth,
   getMonthDateRange,
+  getPreviousYearMonth,
 } from './dateUtils'
 
 describe('dateUtils', () => {
@@ -45,5 +47,16 @@ describe('dateUtils', () => {
     expect(formatMonthIndonesian('2026-01')).toBe('Januari 2026')
     expect(formatMonthIndonesian('2026-12')).toBe('Desember 2026')
     expect(formatMonthIndonesian('invalid')).toBe('invalid')
+  })
+
+  it('calculates previous month including year turnover', () => {
+    expect(getPreviousYearMonth('2026-11')).toBe('2026-10')
+    expect(getPreviousYearMonth('2026-01')).toBe('2025-12')
+  })
+
+  it('formats an ISO date in Indonesian short form', () => {
+    expect(formatDateIndonesian('2026-11-18')).toBe('18 Nov 2026')
+    expect(formatDateIndonesian('2026-01-05')).toBe('5 Jan 2026')
+    expect(formatDateIndonesian('bukan-tanggal')).toBe('bukan-tanggal')
   })
 })

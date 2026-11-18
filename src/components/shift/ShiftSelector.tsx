@@ -65,8 +65,8 @@ function renderStatusBadge(hasReport: boolean, status: ShiftReportStatus | null)
   }
   if (status === 'LOCKED') {
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full bg-blue-100 text-blue-800 font-semibold border border-blue-300">
-        <Lock className="w-3.5 h-3.5 text-blue-600" />
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full bg-[#E9DCCB] text-[#2B1B14] font-semibold border border-[#E9DCCB]">
+        <Lock className="w-3.5 h-3.5 text-[#2B1B14]" />
         Terkunci
       </span>
     )
@@ -94,7 +94,7 @@ export function ShiftSelector({
   const handleDateChange = (e: ChangeEvent<HTMLInputElement>) => onChangeDate(e.target.value)
 
   return (
-    <div className="bg-gradient-to-br from-cream-50 via-white to-cream-100/60 p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-sm space-y-4">
+    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-sm space-y-4">
       {/* Step Header & Status */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-cream-200">
         <div className="flex items-center gap-2">
@@ -191,10 +191,10 @@ export function ShiftSelector({
                           isSelected
                             ? isMorning
                               ? 'bg-amber-400 text-coffee-950'
-                              : 'bg-indigo-400 text-coffee-950'
+                              : 'bg-[#6D503F] text-cream-50'
                             : isMorning
                             ? 'bg-amber-100 text-amber-800'
-                            : 'bg-indigo-100 text-indigo-800'
+                            : 'bg-[#E9DCCB] text-[#2B1B14]'
                         }`}
                       >
                         <Icon className="w-4 h-4" />

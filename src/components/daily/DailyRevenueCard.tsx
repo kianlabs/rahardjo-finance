@@ -1,7 +1,7 @@
 import { Coins } from 'lucide-react';
 import { Card } from '../common/Card';
 import { DailyRevenueContent } from './DailyRevenueContent';
-import type { DailyRevenueSummary } from '../../lib/daily/revenue';
+import { formatRupiah, type DailyRevenueSummary } from '../../lib/daily/revenue';
 interface DailyRevenueCardProps {
   showRevenue: boolean;
   revenue: DailyRevenueSummary | null;
@@ -9,7 +9,11 @@ interface DailyRevenueCardProps {
 export function DailyRevenueCard({ showRevenue, revenue }: DailyRevenueCardProps) {
   return (
     <Card
-      title="Omzet Harian"
+      title={
+        showRevenue && revenue
+          ? `Omzet hari ini ${formatRupiah(revenue.totalFinal)}`
+          : 'Omzet Harian'
+      }
       subtitle="Omzet per shift yang diinput Admin. Total hanya menjumlahkan shift final."
     >
       {!showRevenue && (

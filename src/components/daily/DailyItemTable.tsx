@@ -10,12 +10,16 @@ interface DailyItemTableProps {
 }
 
 export function DailyItemTable({ items, onBack, onSave }: DailyItemTableProps) {
+  const totalSold = items.reduce((sum, row) => sum + row.soldQty, 0)
+  const totalCalibration = items.reduce((sum, row) => sum + row.calibrationQty, 0)
   return (
     <Card className="bg-white border-cream-200 shadow-2xs">
       <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 gap-2">
         <div>
           <CardTitle className="text-base font-bold text-coffee-950">
-            Rekap Bahan Baku Harian
+            {items.length === 0
+              ? 'Belum ada data bahan baku hari ini'
+              : `Rekap bahan harian — ${items.length} bahan · terjual ${totalSold.toLocaleString('id-ID')} · kalibrasi ${totalCalibration.toLocaleString('id-ID')}`}
           </CardTitle>
           <p className="text-xs text-coffee-600 mt-0.5">
             Ringkasan mutasi stok meja bar dari Shift 1 dan Shift 2

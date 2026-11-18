@@ -35,8 +35,7 @@ export function ShiftPage({ userId }: ShiftPageProps) {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Top Header Card */}
-      <div className="bg-gradient-to-r from-coffee-950 via-coffee-900 to-coffee-800 p-6 rounded-3xl text-cream-50 shadow-md relative overflow-hidden">
-        <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-48 h-48 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="bg-coffee-950 p-6 rounded-3xl text-cream-50 shadow-md relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-cream-200 text-xs font-semibold backdrop-blur-xs mb-2">

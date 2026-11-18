@@ -34,17 +34,17 @@ function renderPageContent(
     case 'master':
       return <MasterDataPanel canEdit={true} />
     case 'warehouse':
-      return <WarehousePage showCosts={isAdmin} />
+      return <WarehousePage showCosts={isAdmin} onNavigate={onNavigate} />
     case 'daily':
       return <DailyReportPage showRevenue={isAdmin} />
     case 'shift':
       return <ShiftPage />
     case 'monthly':
-      return <MonthlyPage canEditLimits={isAdmin} />
+      return <MonthlyPage canEditLimits={isAdmin} onNavigate={onNavigate} />
     case 'hpp':
-      return <FinancePage />
+      return <FinancePage onNavigate={onNavigate} />
     case 'finance':
-      return <FinancePage />
+      return <FinancePage onNavigate={onNavigate} />
     case 'budget':
       return <BudgetPage />
     case 'purchase':

@@ -3,16 +3,15 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  Calculator,
   CheckCircle2,
   ClipboardList,
   Clock,
-  Coffee,
   Database,
   Moon,
   Package,
   Sparkles,
   Sun,
-  TrendingUp,
 } from 'lucide-react'
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 
@@ -25,9 +24,11 @@ import {
   CardHeader,
   CardTitle,
 } from '../components/ui/card'
+import { Money } from '../components/common/Money'
 import { useAuth } from '../lib/auth/useAuth'
-import { formatRupiah } from '../lib/daily/revenue'
 import { loadDashboard } from '../lib/dashboard/load'
+import { todayIsoDate } from '../lib/finance/presentation'
+import { formatDateIndonesian } from '../lib/monthly/dateUtils'
 import type { DashboardModel, TodayShiftStatus } from '../lib/dashboard/summary'
 import type { PageId } from '../types/navigation'
 
@@ -193,7 +194,88 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
     submittedAt: null,
   }
 
-  const hasAlerts = model.usageAlerts.length > 0 || model.stockAlerts.length > 0
+  const todayLabel = formatDateIndonesian(todayIsoDate())
+
+  // R1: pembanding pendapatan bulan lalu (data asli, null = gagal dimuat).
+  const prevRevenue = model.prevRevenue
+  const prevMonthLabel = model.prevMonthLabel
+  let compareText: string | null = null
+  let compareTone: 'good' | 'destructive' | 'neutral' = 'neutral'
+  if (prevRevenue !== null && prevMonthLabel) {
+    if (prevRevenue > 0) {
+      const pct = ((model.revenue - prevRevenue) / prevRevenue) * 100
+      if (pct > 0.5) {
+        compareText = `Naik ${pct.toFixed(0)}% vs ${prevMonthLabel}`
+        compareTone = 'good'
+      } else if (pct < -0.5) {
+        compareText = `Turun ${Math.abs(pct).toFixed(0)}% vs ${prevMonthLabel}`
+        compareTone = 'destructive'
+      } else {
+        compareText = `Sama dengan ${prevMonthLabel}`
+      }
+    } else if (model.revenue > 0) {
+      compareText = `Pendapatan pertama sejak ${prevMonthLabel}`
+      compareTone = 'good'
+    } else {
+      compareText = `Belum ada pendapatan di ${prevMonthLabel} juga`
+    }
+  }
+
+  // R1: antrean kerja — hanya pengecualian, masing-masing dengan satu aksi.
+  type WorkQueueItem = {
+    key: string
+    title: string
+    detail: string
+    badgeLabel: string
+    badgeVariant: 'good' | 'warn' | 'warning' | 'destructive' | 'neutral'
+    actionLabel: string
+    actionPage: PageId
+  }
+  const workItems: WorkQueueItem[] = [
+    ...model.stockAlerts.map((sa) => ({
+      key: `stock-${sa.itemId}`,
+      title: sa.itemName,
+      detail: `Sisa stok fisik: ${sa.totalStock.toLocaleString('id-ID')} ${sa.baseUnit}`,
+      badgeLabel: sa.status === 'habis' ? 'Stok Habis' : 'Perlu Restock',
+      badgeVariant: (sa.status === 'habis' ? 'destructive' : 'warning') as WorkQueueItem['badgeVariant'],
+      actionLabel: 'Restock',
+      actionPage: 'warehouse' as PageId,
+    })),
+    ...model.usageAlerts.map((ua) => ({
+      key: `usage-${ua.itemId}`,
+      title: ua.itemName,
+      detail: `Pemakaian: ${ua.totalUsage.toLocaleString('id-ID')} / ${ua.monthlyUsageLimit.toLocaleString('id-ID')} ${ua.unitSymbol} (${ua.percentageOfLimit !== null ? `${ua.percentageOfLimit.toFixed(1)}%` : '0%'})`,
+      badgeLabel: ua.status === 'OVER_LIMIT' ? 'Melebihi Kuota' : 'Mendekati Batas',
+      badgeVariant: (ua.status === 'OVER_LIMIT' ? 'destructive' : 'warning') as WorkQueueItem['badgeVariant'],
+      actionLabel: 'Lihat Rekap',
+      actionPage: 'monthly' as PageId,
+    })),
+    ...shifts
+      .filter((s) => s.status === 'NOT_CREATED')
+      .map((s) => ({
+        key: `shift-${s.shiftCode}`,
+        title: `${s.shiftName} belum dibuat`,
+        detail: 'Barista belum mengisi laporan shift hari ini.',
+        badgeLabel: 'Belum Dibuat',
+        badgeVariant: 'neutral' as WorkQueueItem['badgeVariant'],
+        actionLabel: 'Buat Shift',
+        actionPage: 'shift' as PageId,
+      })),
+    ...(!model.hasConsumption
+      ? [
+          {
+            key: 'hpp-empty',
+            title: 'HPP bulan ini belum bisa dihitung',
+            detail: 'Belum ada konsumsi bahan tercatat bulan ini.',
+            badgeLabel: 'Belum dihitung',
+            badgeVariant: 'warn' as WorkQueueItem['badgeVariant'],
+            actionLabel: 'Lihat Laba Rugi',
+            actionPage: 'finance' as PageId,
+          },
+        ]
+      : []),
+  ]
+  const hasAlerts = workItems.length > 0
   const submittedShiftsCount = shifts.filter((s) => s.status === 'SUBMITTED' || s.status === 'LOCKED').length
 
   return (
@@ -203,69 +285,58 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
          ======================================================== */}
       {!isAdmin && (
         <div className="space-y-6">
-          {/* Big CTA Hero Card for Barista */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2B1B14] via-[#3A261C] to-[#4A3025] p-6 text-[#FFFDF8] shadow-md border border-[#2B1B14]">
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
-              <div className="space-y-2 max-w-xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#E9DCCB] text-xs font-semibold backdrop-blur-xs">
-                  <Coffee className="w-3.5 h-3.5 text-[#B07335]" />
-                  <span>Alur Kerja Harian Barista</span>
-                </div>
-                <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#FFFDF8] tracking-tight">
-                  Laporan Shift Operasional Bar
-                </h2>
-                <p className="text-xs sm:text-sm text-[#E9DCCB] leading-relaxed">
-                  Catat bahan baku masuk dari gudang, kalibrasi grinder mesin kopi, sisa fisik meja bar, dan setoran omzet kasir shift Anda.
-                </p>
-              </div>
-
-              <div className="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={() => onNavigate?.('shift')}
-                  className="shadow-sm font-semibold flex items-center justify-center gap-2 min-h-[48px] px-6 text-sm"
-                >
-                  <ClipboardList className="w-4 h-4" />
-                  <span>Buka Formulir Laporan Shift</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Metric Cards for Barista */}
+          {/* R8: tiga aksi utama yang besar dan jelas — bisa dipakai dalam 5 detik */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-[#8A7766]">Total Bahan Baku</span>
-                <Package className="w-4 h-4 text-[#B07335]" />
+            <button
+              type="button"
+              onClick={() => onNavigate?.('shift')}
+              className="flex items-start gap-4 p-5 rounded-2xl bg-coffee-950 text-cream-50 text-left cursor-pointer shadow-md hover:bg-coffee-900 transition-colors min-h-[110px]"
+            >
+              <div className="w-11 h-11 rounded-xl bg-amber-400 text-coffee-950 flex items-center justify-center shrink-0">
+                <ClipboardList className="w-5 h-5" />
               </div>
-              <div className="text-2xl font-bold font-mono text-[#2A1A12]">{totalItemCount}</div>
-              <div className="text-[11px] text-[#8A7766] mt-1">Katalog bahan baku kedai</div>
-            </Card>
+              <div className="min-w-0">
+                <div className="text-base font-bold leading-tight">Buat Laporan Shift</div>
+                <div className="text-xs text-cream-200 mt-1 leading-relaxed">
+                  Catat stok masuk, kalibrasi &amp; setoran omzet
+                </div>
+              </div>
+              <ArrowRight className="w-5 h-5 ml-auto shrink-0 self-center text-amber-300" />
+            </button>
 
-            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-[#8A7766]">Stok Aman</span>
-                <CheckCircle2 className="w-4 h-4 text-[#285A33]" />
+            <button
+              type="button"
+              onClick={() => onNavigate?.('warehouse')}
+              className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-[#F0E6D6] text-left cursor-pointer shadow-2xs hover:border-coffee-700 transition-colors min-h-[110px]"
+            >
+              <div className="w-11 h-11 rounded-xl bg-[#E3F0E0] text-[#285A33] flex items-center justify-center shrink-0">
+                <Package className="w-5 h-5" />
               </div>
-              <div className="text-2xl font-bold font-mono text-[#285A33]">{safeCount}</div>
-              <div className="text-[11px] text-[#285A33] mt-1 font-medium">{safePct}% dalam batas aman</div>
-            </Card>
+              <div className="min-w-0">
+                <div className="text-base font-bold leading-tight text-[#2A1A12]">Cek Stok</div>
+                <div className="text-xs text-[#8A7766] mt-1 leading-relaxed">
+                  Stok gudang &amp; meja bar, ambil ke bar
+                </div>
+              </div>
+              <ArrowRight className="w-5 h-5 ml-auto shrink-0 self-center text-[#B07335]" />
+            </button>
 
-            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-[#8A7766]">Perlu Restock / Habis</span>
-                <AlertTriangle className="w-4 h-4 text-[#B07335]" />
+            <button
+              type="button"
+              onClick={() => onNavigate?.('daily')}
+              className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-[#F0E6D6] text-left cursor-pointer shadow-2xs hover:border-coffee-700 transition-colors min-h-[110px]"
+            >
+              <div className="w-11 h-11 rounded-xl bg-[#FBEBC2] text-[#6B4600] flex items-center justify-center shrink-0">
+                <Clock className="w-5 h-5" />
               </div>
-              <div className="text-2xl font-bold font-mono text-[#B07335]">
-                {restockCount + outCount}
+              <div className="min-w-0">
+                <div className="text-base font-bold leading-tight text-[#2A1A12]">Lihat Laporan Harian</div>
+                <div className="text-xs text-[#8A7766] mt-1 leading-relaxed">
+                  Rekap per shift hari ini
+                </div>
               </div>
-              <div className="text-[11px] text-[#8A7766] mt-1">
-                {restockCount} menipis, {outCount} habis
-              </div>
-            </Card>
+              <ArrowRight className="w-5 h-5 ml-auto shrink-0 self-center text-[#B07335]" />
+            </button>
           </div>
 
           {/* Today's Shifts & Checklist Grid */}
@@ -274,85 +345,65 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             <div className="lg:col-span-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-serif text-base font-semibold text-[#2A1A12]">
-                  Status Shift Hari Ini
+                  Shift hari ini: {submittedShiftsCount}/2 tersubmit
                 </h3>
                 <span className="text-xs text-[#8A7766]">2 Shift per Hari</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Shift 1 Card */}
-                <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-[#FBEBC2] text-[#6B4600] flex items-center justify-center">
-                        <Sun className="w-4 h-4" />
+              <div className="divide-y divide-cream-100">
+                {[shift1, shift2].map((shift) => (
+                  <div
+                    key={shift.shiftCode}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          shift.shiftCode === 'SHIFT_1'
+                            ? 'bg-[#FBEBC2] text-[#6B4600]'
+                            : 'bg-[#E9DCCB] text-[#2B1B14]'
+                        }`}
+                      >
+                        {shift.shiftCode === 'SHIFT_1' ? (
+                          <Sun className="w-4 h-4" />
+                        ) : (
+                          <Moon className="w-4 h-4" />
+                        )}
                       </div>
-                      <div>
-                        <div className="text-xs font-bold text-[#2A1A12]">Shift 1 (Pagi)</div>
-                        <div className="text-[10px] text-[#8A7766]">07:00 – 15:00</div>
-                      </div>
-                    </div>
-                    <Badge variant={getShiftBadgeVariant(shift1.status)}>
-                      {getShiftStatusLabel(shift1.status)}
-                    </Badge>
-                  </div>
-
-                  <div className="pt-2 border-t border-[#F0E6D6] text-xs space-y-1 text-[#6D503F]">
-                    <div className="flex justify-between">
-                      <span className="text-[#8A7766]">Barista:</span>
-                      <span className="font-medium text-[#2A1A12]">{shift1.inchargeName}</span>
-                    </div>
-                    {shift1.submittedAt && (
-                      <div className="flex justify-between">
-                        <span className="text-[#8A7766]">Disubmit:</span>
-                        <span className="font-mono text-[11px] text-[#2A1A12]">
-                          {new Date(shift1.submittedAt).toLocaleTimeString('id-ID', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}{' '}
-                          WIB
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </Card>
-
-                {/* Shift 2 Card */}
-                <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-[#E9DCCB] text-[#2B1B14] flex items-center justify-center">
-                        <Moon className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-[#2A1A12]">Shift 2 (Sore)</div>
-                        <div className="text-[10px] text-[#8A7766]">15:00 – 23:00</div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#2A1A12]">
+                          {shift.shiftCode === 'SHIFT_1' ? 'Shift 1 (Pagi)' : 'Shift 2 (Sore)'} ·{' '}
+                          {shift.shiftCode === 'SHIFT_1' ? '07:00 – 15:00' : '15:00 – 23:00'}
+                        </div>
+                        <div className="text-[11px] text-[#8A7766]">
+                          Barista: <strong className="text-[#2A1A12]">{shift.inchargeName}</strong>
+                          {' · '}
+                          {shift.submittedAt
+                            ? `Disubmit ${new Date(shift.submittedAt).toLocaleTimeString('id-ID', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })} WIB`
+                            : 'Belum disubmit secara resmi'}
+                        </div>
                       </div>
                     </div>
-                    <Badge variant={getShiftBadgeVariant(shift2.status)}>
-                      {getShiftStatusLabel(shift2.status)}
-                    </Badge>
-                  </div>
-
-                  <div className="pt-2 border-t border-[#F0E6D6] text-xs space-y-1 text-[#6D503F]">
-                    <div className="flex justify-between">
-                      <span className="text-[#8A7766]">Barista:</span>
-                      <span className="font-medium text-[#2A1A12]">{shift2.inchargeName}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Badge variant={getShiftBadgeVariant(shift.status)}>
+                        {getShiftStatusLabel(shift.status)}
+                      </Badge>
+                      {shift.status === 'NOT_CREATED' && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onNavigate?.('shift')}
+                          className="min-h-[36px]"
+                        >
+                          Buat Shift
+                        </Button>
+                      )}
                     </div>
-                    {shift2.submittedAt && (
-                      <div className="flex justify-between">
-                        <span className="text-[#8A7766]">Disubmit:</span>
-                        <span className="font-mono text-[11px] text-[#2A1A12]">
-                          {new Date(shift2.submittedAt).toLocaleTimeString('id-ID', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}{' '}
-                          WIB
-                        </span>
-                      </div>
-                    )}
                   </div>
-                </Card>
+                ))}
               </div>
             </div>
 
@@ -422,18 +473,13 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="divide-y divide-cream-100">
                   {model.stockAlerts.map((sa) => (
-                    <div
-                      key={sa.itemId}
-                      className="p-3 rounded-xl border border-[#F0E6D6] bg-white flex items-center justify-between gap-3 shadow-2xs"
-                    >
+                    <div key={sa.itemId} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                            sa.status === 'habis'
-                              ? 'bg-[#F9DDD8] text-[#8F2A1E]'
-                              : 'bg-[#FBEBC2] text-[#6B4600]'
+                            sa.status === 'habis' ? 'bg-[#F9DDD8] text-[#8F2A1E]' : 'bg-[#FBEBC2] text-[#6B4600]'
                           }`}
                         >
                           <AlertTriangle className="w-4 h-4" />
@@ -452,16 +498,11 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   ))}
 
                   {model.usageAlerts.map((ua) => (
-                    <div
-                      key={ua.itemId}
-                      className="p-3 rounded-xl border border-[#F0E6D6] bg-white flex items-center justify-between gap-3 shadow-2xs"
-                    >
+                    <div key={ua.itemId} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                            ua.status === 'OVER_LIMIT'
-                              ? 'bg-[#F9DDD8] text-[#8F2A1E]'
-                              : 'bg-[#FBEBC2] text-[#6B4600]'
+                            ua.status === 'OVER_LIMIT' ? 'bg-[#F9DDD8] text-[#8F2A1E]' : 'bg-[#FBEBC2] text-[#6B4600]'
                           }`}
                         >
                           <AlertCircle className="w-4 h-4" />
@@ -469,9 +510,9 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                         <div className="min-w-0">
                           <div className="text-xs font-bold text-[#2A1A12] truncate">{ua.itemName}</div>
                           <div className="text-[11px] text-[#8A7766]">
-                            {ua.percentageOfLimit !== null ? `${ua.percentageOfLimit.toFixed(0)}%` : '0%'}{' '}
-                            dari batas ({ua.totalUsage.toLocaleString('id-ID')} /{' '}
-                            {ua.monthlyUsageLimit.toLocaleString('id-ID')} {ua.unitSymbol})
+                            {ua.percentageOfLimit !== null ? `${ua.percentageOfLimit.toFixed(0)}%` : '0%'} dari batas (
+                            {ua.totalUsage.toLocaleString('id-ID')} / {ua.monthlyUsageLimit.toLocaleString('id-ID')}{' '}
+                            {ua.unitSymbol})
                           </div>
                         </div>
                       </div>
@@ -492,27 +533,36 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
          ======================================================== */}
       {isAdmin && (
         <div className="space-y-6">
-          {/* Top 4 KPI Cards (Admin) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Card 1: Pendapatan Bulan Berjalan */}
-            <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-medium text-[#8A7766]">Pendapatan Bulan Berjalan</span>
-                <div className="p-1.5 rounded-lg bg-[#E3F0E0] text-[#285A33]">
-                  <TrendingUp className="w-3.5 h-3.5" />
+          {/* R1: satu angka jawaban dominan — pendapatan bulan berjalan */}
+          <div className="rounded-2xl border border-[#F0E6D6] bg-white p-5 sm:p-6 shadow-2xs">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#8A7766]">
+                  Pendapatan bulan ini · {model.monthLabel}
                 </div>
+                <div className="mt-1.5 text-3xl sm:text-4xl font-bold tracking-tight text-[#2A1A12]">
+                  <Money value={model.revenue} />
+                </div>
+                <p className="mt-2 text-xs text-[#8A7766]">
+                  {model.revenue === 0
+                    ? 'Belum ada setoran omzet shift yang tersubmit bulan ini.'
+                    : 'Akumulasi omzet dari laporan shift tersubmit.'}{' '}
+                  per {todayLabel}.
+                </p>
               </div>
-              <div className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-[#2A1A12]">
-                {formatRupiah(model.revenue)}
-              </div>
-              <div className="mt-2 text-[11px] text-[#8A7766]">
-                {model.revenue === 0 ? (
-                  <span>Belum ada setoran omzet shift yang tersubmit bulan ini.</span>
-                ) : (
-                  <span>Akumulasi omzet dari laporan shift tersubmit</span>
+              <div className="flex flex-col items-start sm:items-end gap-2 shrink-0">
+                {compareText && <Badge variant={compareTone}>{compareText}</Badge>}
+                {model.revenue === 0 && (
+                  <Button size="sm" onClick={() => onNavigate?.('shift')}>
+                    Buat Shift
+                  </Button>
                 )}
               </div>
-            </Card>
+            </div>
+          </div>
+
+          {/* 3 KPI pendukung */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
             {/* Card 2: Total Item Bahan */}
             <Card className="p-4 bg-white border border-[#F0E6D6] shadow-2xs">
@@ -565,23 +615,23 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
 
           {/* Middle Row: Peringatan Operasional (7 cols) + Komposisi Stok (5 cols) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Left Card: Peringatan & Notifikasi Nyata */}
+            {/* R1: antrean kerja — hanya pengecualian, tiap baris satu aksi */}
             <Card className="lg:col-span-7 flex flex-col justify-between">
-              <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardHeader className="pb-3">
                 <div>
-                  <CardTitle>Peringatan Operasional &amp; Batas Kuota</CardTitle>
-                  <CardDescription>Berdasarkan data stok gudang dan rekapitulasi pemakaian</CardDescription>
+                  <CardTitle>
+                    {workItems.length > 0
+                      ? `Antrean Kerja — ${workItems.length} hal perlu perhatian`
+                      : 'Antrean Kerja — semua aman'}
+                  </CardTitle>
+                  <CardDescription>
+                    {workItems.length > 0
+                      ? 'Selesaikan yang paling penting dulu — tiap baris punya satu tombol aksi.'
+                      : 'Tidak ada stok habis, kuota terlampaui, atau shift yang belum dibuat.'}
+                  </CardDescription>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onNavigate?.('warehouse')}
-                  className="text-xs font-semibold text-[#B07335] hover:text-[#9C632C]"
-                >
-                  Lihat Semua
-                </Button>
               </CardHeader>
-              <CardContent className="space-y-3 pt-0">
+              <CardContent className="pt-0">
                 {!hasAlerts ? (
                   <div className="py-12 text-center rounded-xl bg-[#E3F0E0]/30 border border-[#CEE4C9] p-4 text-[#285A33]">
                     <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-[#285A33]" />
@@ -591,62 +641,46 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-2.5">
-                    {model.stockAlerts.map((sa) => (
+                  <div className="divide-y divide-cream-100">
+                    {workItems.map((item) => (
                       <div
-                        key={sa.itemId}
-                        className="p-3 rounded-xl border border-[#F0E6D6] bg-white flex items-center justify-between gap-3 shadow-2xs"
+                        key={item.key}
+                        className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
                             className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                              sa.status === 'habis'
+                              item.badgeVariant === 'destructive'
                                 ? 'bg-[#F9DDD8] text-[#8F2A1E]'
-                                : 'bg-[#FBEBC2] text-[#6B4600]'
+                                : item.badgeVariant === 'neutral'
+                                  ? 'bg-[#E9DCCB] text-[#2B1B14]'
+                                  : 'bg-[#FBEBC2] text-[#6B4600]'
                             }`}
                           >
-                            <AlertTriangle className="w-4 h-4" />
+                            {item.key.startsWith('shift-') ? (
+                              <Clock className="w-4 h-4" />
+                            ) : item.key.startsWith('hpp-') ? (
+                              <Calculator className="w-4 h-4" />
+                            ) : (
+                              <AlertTriangle className="w-4 h-4" />
+                            )}
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#2A1A12] truncate">{sa.itemName}</div>
-                            <div className="text-[11px] text-[#8A7766]">
-                              Sisa stok fisik: {sa.totalStock.toLocaleString('id-ID')} {sa.baseUnit}
-                            </div>
+                            <div className="text-xs font-bold text-[#2A1A12] truncate">{item.title}</div>
+                            <div className="text-[11px] text-[#8A7766]">{item.detail}</div>
                           </div>
                         </div>
-                        <Badge variant={sa.status === 'habis' ? 'destructive' : 'warning'}>
-                          {sa.status === 'habis' ? 'Stok Habis' : 'Perlu Restock'}
-                        </Badge>
-                      </div>
-                    ))}
-
-                    {model.usageAlerts.map((ua) => (
-                      <div
-                        key={ua.itemId}
-                        className="p-3 rounded-xl border border-[#F0E6D6] bg-white flex items-center justify-between gap-3 shadow-2xs"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                              ua.status === 'OVER_LIMIT'
-                                ? 'bg-[#F9DDD8] text-[#8F2A1E]'
-                                : 'bg-[#FBEBC2] text-[#6B4600]'
-                            }`}
+                        <div className="flex items-center gap-2 shrink-0">
+                          <Badge variant={item.badgeVariant}>{item.badgeLabel}</Badge>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onNavigate?.(item.actionPage)}
+                            className="min-h-[36px]"
                           >
-                            <AlertCircle className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-xs font-bold text-[#2A1A12] truncate">{ua.itemName}</div>
-                            <div className="text-[11px] text-[#8A7766]">
-                              Pemakaian: {ua.totalUsage.toLocaleString('id-ID')} /{' '}
-                              {ua.monthlyUsageLimit.toLocaleString('id-ID')} {ua.unitSymbol} (
-                              {ua.percentageOfLimit !== null ? `${ua.percentageOfLimit.toFixed(1)}%` : '0%'})
-                            </div>
-                          </div>
+                            {item.actionLabel}
+                          </Button>
                         </div>
-                        <Badge variant={ua.status === 'OVER_LIMIT' ? 'destructive' : 'warning'}>
-                          {ua.status === 'OVER_LIMIT' ? 'Melebihi Kuota' : 'Mendekati Batas'}
-                        </Badge>
                       </div>
                     ))}
                   </div>
@@ -657,8 +691,14 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
             {/* Right Card: Komposisi Stok (Donut Chart) */}
             <Card className="lg:col-span-5 flex flex-col justify-between">
               <CardHeader className="pb-2">
-                <CardTitle>Ringkasan Stok Bahan</CardTitle>
-                <CardDescription>Komposisi status seluruh bahan baku</CardDescription>
+                <CardTitle>
+                  {totalItemCount === 0
+                    ? 'Belum ada data stok bahan'
+                    : `Stok bahan: ${totalItemCount} item — ${outCount} habis, ${restockCount} perlu restock`}
+                </CardTitle>
+                <CardDescription>
+                  Komposisi status seluruh bahan baku · per {todayLabel}
+                </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
                 {totalItemCount === 0 ? (
@@ -735,11 +775,11 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
 
           {/* Bottom Row: Today's Shift Overview (7 cols) + Akses Cepat (5 cols) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Left: Status Laporan Shift Hari Ini */}
+            {/* R2/R7: status shift sebagai baris rata, bukan kartu di dalam kartu */}
             <Card className="lg:col-span-7 flex flex-col justify-between">
               <CardHeader className="flex flex-row items-center justify-between pb-3">
                 <div>
-                  <CardTitle>Status Shift Hari Ini</CardTitle>
+                  <CardTitle>Shift hari ini: {submittedShiftsCount}/2 tersubmit</CardTitle>
                   <CardDescription>Monitoring serah terima dan laporan kasir</CardDescription>
                 </div>
                 <Button
@@ -751,53 +791,58 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                   Buka Rekap Harian
                 </Button>
               </CardHeader>
-              <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-0">
-                {/* Shift 1 */}
-                <div className="p-3.5 rounded-xl border border-[#F0E6D6] bg-white space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Sun className="w-4 h-4 text-[#B07335]" />
-                      <span className="text-xs font-bold text-[#2A1A12]">Shift 1 (Pagi)</span>
+              <CardContent className="pt-0">
+                <div className="divide-y divide-cream-100">
+                  {[shift1, shift2].map((shift) => (
+                    <div
+                      key={shift.shiftCode}
+                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                            shift.shiftCode === 'SHIFT_1'
+                              ? 'bg-[#FBEBC2] text-[#6B4600]'
+                              : 'bg-[#E9DCCB] text-[#2B1B14]'
+                          }`}
+                        >
+                          {shift.shiftCode === 'SHIFT_1' ? (
+                            <Sun className="w-4 h-4" />
+                          ) : (
+                            <Moon className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-[#2A1A12]">{shift.shiftName}</div>
+                          <div className="text-[11px] text-[#8A7766]">
+                            Barista Jaga: <strong className="text-[#2A1A12]">{shift.inchargeName}</strong>
+                            {' · '}
+                            {shift.submittedAt
+                              ? `Disubmit ${new Date(shift.submittedAt).toLocaleTimeString('id-ID', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })} WIB`
+                              : 'Belum disubmit secara resmi'}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Badge variant={getShiftBadgeVariant(shift.status)}>
+                          {getShiftStatusLabel(shift.status)}
+                        </Badge>
+                        {shift.status === 'NOT_CREATED' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onNavigate?.('shift')}
+                            className="min-h-[36px]"
+                          >
+                            Buat Shift
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                    <Badge variant={getShiftBadgeVariant(shift1.status)}>
-                      {getShiftStatusLabel(shift1.status)}
-                    </Badge>
-                  </div>
-                  <div className="text-[11px] text-[#6D503F] space-y-0.5">
-                    <div>Barista Jaga: <strong>{shift1.inchargeName}</strong></div>
-                    <div>
-                      {shift1.submittedAt
-                        ? `Disubmit ${new Date(shift1.submittedAt).toLocaleTimeString('id-ID', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })} WIB`
-                        : 'Belum disubmit secara resmi'}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Shift 2 */}
-                <div className="p-3.5 rounded-xl border border-[#F0E6D6] bg-white space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Moon className="w-4 h-4 text-[#2B1B14]" />
-                      <span className="text-xs font-bold text-[#2A1A12]">Shift 2 (Sore)</span>
-                    </div>
-                    <Badge variant={getShiftBadgeVariant(shift2.status)}>
-                      {getShiftStatusLabel(shift2.status)}
-                    </Badge>
-                  </div>
-                  <div className="text-[11px] text-[#6D503F] space-y-0.5">
-                    <div>Barista Jaga: <strong>{shift2.inchargeName}</strong></div>
-                    <div>
-                      {shift2.submittedAt
-                        ? `Disubmit ${new Date(shift2.submittedAt).toLocaleTimeString('id-ID', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })} WIB`
-                        : 'Belum disubmit secara resmi'}
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>
@@ -808,61 +853,61 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 <CardTitle>Akses Cepat Modul</CardTitle>
                 <CardDescription>Pintasan navigasi yang sering digunakan</CardDescription>
               </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-3 pt-0">
+              <CardContent className="grid grid-cols-2 gap-1 pt-0">
                 <button
                   type="button"
                   onClick={() => onNavigate?.('daily')}
-                  className="p-3 rounded-xl border border-[#F0E6D6] bg-white hover:bg-white transition-all text-left group cursor-pointer shadow-2xs"
+                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-cream-100 text-left cursor-pointer transition-colors"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-[#FBEBC2] text-[#6B4600] flex items-center justify-center mb-2">
+                  <div className="w-7 h-7 rounded-lg bg-[#FBEBC2] text-[#6B4600] flex items-center justify-center shrink-0">
                     <Clock className="w-4 h-4" />
                   </div>
-                  <div className="text-xs font-bold text-[#2A1A12] group-hover:text-[#B07335]">
-                    Laporan Harian
+                  <div>
+                    <div className="text-xs font-bold text-[#2A1A12]">Laporan Harian</div>
+                    <div className="text-[10px] text-[#8A7766] mt-0.5">Rekap per shift</div>
                   </div>
-                  <div className="text-[10px] text-[#8A7766] mt-0.5">Rekap per shift</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onNavigate?.('warehouse')}
-                  className="p-3 rounded-xl border border-[#F0E6D6] bg-white hover:bg-white transition-all text-left group cursor-pointer shadow-2xs"
+                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-cream-100 text-left cursor-pointer transition-colors"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-[#E3F0E0] text-[#285A33] flex items-center justify-center mb-2">
+                  <div className="w-7 h-7 rounded-lg bg-[#E3F0E0] text-[#285A33] flex items-center justify-center shrink-0">
                     <Package className="w-4 h-4" />
                   </div>
-                  <div className="text-xs font-bold text-[#2A1A12] group-hover:text-[#285A33]">
-                    Gudang &amp; Stok
+                  <div>
+                    <div className="text-xs font-bold text-[#2A1A12]">Gudang &amp; Stok</div>
+                    <div className="text-[10px] text-[#8A7766] mt-0.5">Transfer WH - Bar</div>
                   </div>
-                  <div className="text-[10px] text-[#8A7766] mt-0.5">Transfer WH - Bar</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onNavigate?.('monthly')}
-                  className="p-3 rounded-xl border border-[#F0E6D6] bg-white hover:bg-white transition-all text-left group cursor-pointer shadow-2xs"
+                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-cream-100 text-left cursor-pointer transition-colors"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-white text-[#B07335] flex items-center justify-center mb-2">
+                  <div className="w-7 h-7 rounded-lg bg-white text-[#B07335] flex items-center justify-center shrink-0">
                     <Sparkles className="w-4 h-4" />
                   </div>
-                  <div className="text-xs font-bold text-[#2A1A12] group-hover:text-[#B07335]">
-                    Rekap Bulanan
+                  <div>
+                    <div className="text-xs font-bold text-[#2A1A12]">Rekap Bulanan</div>
+                    <div className="text-[10px] text-[#8A7766] mt-0.5">Batas &amp; Kuota HPP</div>
                   </div>
-                  <div className="text-[10px] text-[#8A7766] mt-0.5">Batas &amp; Kuota HPP</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onNavigate?.('master')}
-                  className="p-3 rounded-xl border border-[#F0E6D6] bg-white hover:bg-white transition-all text-left group cursor-pointer shadow-2xs"
+                  className="flex items-start gap-3 p-3 rounded-xl hover:bg-cream-100 text-left cursor-pointer transition-colors"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-[#E9DCCB] text-[#2B1B14] flex items-center justify-center mb-2">
+                  <div className="w-7 h-7 rounded-lg bg-[#E9DCCB] text-[#2B1B14] flex items-center justify-center shrink-0">
                     <Database className="w-4 h-4" />
                   </div>
-                  <div className="text-xs font-bold text-[#2A1A12] group-hover:text-[#2B1B14]">
-                    Master Data
+                  <div>
+                    <div className="text-xs font-bold text-[#2A1A12]">Master Data</div>
+                    <div className="text-[10px] text-[#8A7766] mt-0.5">Item &amp; Konversi</div>
                   </div>
-                  <div className="text-[10px] text-[#8A7766] mt-0.5">Item &amp; Konversi</div>
                 </button>
               </CardContent>
             </Card>

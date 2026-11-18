@@ -52,7 +52,7 @@ export function ShiftBanner({
       )}
 
       {isSubmitted && (
-        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-gradient-to-r from-coffee-50 to-cream-100 border border-coffee-200 text-coffee-900 text-sm shadow-xs">
+        <div className="flex items-start gap-3 p-3.5 rounded-xl bg-cream-50 border border-coffee-200 text-coffee-900 text-sm shadow-xs">
           <ShieldCheck className="w-5 h-5 shrink-0 text-coffee-700 mt-0.5" />
           <div className="space-y-0.5">
             <p className="font-bold text-xs uppercase tracking-wide text-coffee-950">

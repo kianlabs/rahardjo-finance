@@ -1,4 +1,4 @@
-import { formatMonthIndonesian } from '../monthly/dateUtils'
+import { formatMonthIndonesian, getPreviousYearMonth } from '../monthly/dateUtils'
 import type { MonthlyItemUsage } from '../monthly/types'
 import type { GroupedStockItem } from '../../types/warehouse'
 import { calculateStockSummary } from '../warehouse/mapStock'
@@ -39,6 +39,11 @@ export interface TodayShiftStatus {
 export interface DashboardModel {
   monthLabel: string
   revenue: number
+  /** Pendapatan bulan lalu (null bila gagal dimuat — bukan nol). */
+  prevRevenue: number | null
+  prevMonthLabel: string | null
+  /** Ada baris pemakaian shift bulan ini (syarat HPP bisa dihitung). */
+  hasConsumption: boolean
   stock: DashboardStockSlice
   usageAlerts: DashboardUsageAlert[]
   stockAlerts: DashboardStockAlert[]
@@ -59,6 +64,8 @@ export function buildDashboardModel(input: {
   stockItems: GroupedStockItem[]
   usage: MonthlyItemUsage[]
   todayShifts?: TodayShiftStatus[]
+  prevRevenueAmounts?: number[]
+  hasConsumption?: boolean
 }): DashboardModel {
   const summary = calculateStockSummary(input.stockItems)
   const usageAlerts: DashboardUsageAlert[] = input.usage
@@ -98,9 +105,18 @@ export function buildDashboardModel(input: {
       status: item.status,
     }))
 
+  const prevRevenue =
+    input.prevRevenueAmounts === undefined ? null : sumRevenue(input.prevRevenueAmounts)
+
   return {
     monthLabel: formatMonthIndonesian(input.yearMonth),
     revenue: sumRevenue(input.revenueAmounts),
+    prevRevenue,
+    prevMonthLabel:
+      input.prevRevenueAmounts === undefined
+        ? null
+        : formatMonthIndonesian(getPreviousYearMonth(input.yearMonth)),
+    hasConsumption: input.hasConsumption ?? false,
     stock: {
       totalItems: summary.totalItems,
       safeCount: summary.safeCount,

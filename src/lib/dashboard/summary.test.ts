@@ -71,6 +71,30 @@ describe('dashboard summary', () => {
     expect(model.stockAlerts.map((item) => item.itemId)).toEqual(['c', 'a'])
   })
 
+it('passes through previous-month revenue and consumption flag', () => {
+    const model = buildDashboardModel({
+      yearMonth: '2026-11',
+      revenueAmounts: [1000],
+      stockItems: [],
+      usage: [],
+      prevRevenueAmounts: [800],
+      hasConsumption: true,
+    })
+    expect(model.prevRevenue).toBe(800)
+    expect(model.prevMonthLabel).toBe('Oktober 2026')
+    expect(model.hasConsumption).toBe(true)
+
+    const noPrev = buildDashboardModel({
+      yearMonth: '2026-11',
+      revenueAmounts: [],
+      stockItems: [],
+      usage: [],
+    })
+    expect(noPrev.prevRevenue).toBeNull()
+    expect(noPrev.prevMonthLabel).toBeNull()
+    expect(noPrev.hasConsumption).toBe(false)
+  })
+
   it('includes today shift statuses when provided', () => {
     const model = buildDashboardModel({
       yearMonth: '2026-11',

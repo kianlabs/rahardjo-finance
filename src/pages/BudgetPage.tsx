@@ -115,14 +115,23 @@ export function BudgetPage() {
         )}
       </Card>
 
-      <Card title={`Realisasi ${formatMonthIndonesian(yearMonth)}`} subtitle="Sisa = rencana − pengeluaran kategori yang sama">
+      <Card
+        title={
+          lines.length === 0
+            ? `Realisasi ${formatMonthIndonesian(yearMonth)}`
+            : `Realisasi ${formatMonthIndonesian(yearMonth)} — ${formatRupiah(
+                lines.reduce((sum, line) => sum + line.actualAmount, 0),
+              )} dari ${formatRupiah(lines.reduce((sum, line) => sum + line.plannedAmount, 0))} terpakai`
+        }
+        subtitle="Sisa = rencana − pengeluaran kategori yang sama"
+      >
         {isLoading ? (
           <p className="text-xs text-coffee-600">Memuat anggaran...</p>
         ) : lines.length === 0 ? (
           <EmptyList list="budgetLines" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="w-full text-xs tabular-nums">
               <thead>
                 <tr className="border-b border-cream-200 text-left text-[11px] font-semibold uppercase tracking-wider text-coffee-700">
                   <th className="py-2 pr-3">Kategori</th>

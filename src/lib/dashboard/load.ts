@@ -3,7 +3,7 @@ import { getTodayDateString } from '../daily/aggregate'
 import { fetchMonthlyItemsWithMeta, fetchMonthlyShiftLines } from '../data/monthlyRecap'
 import { fetchWarehouseStock } from '../data/stock'
 import { aggregateMonthlyUsage } from '../monthly/aggregate'
-import { getCurrentYearMonth, getMonthDateRange } from '../monthly/dateUtils'
+import { getCurrentYearMonth, getMonthDateRange, getPreviousYearMonth } from '../monthly/dateUtils'
 import { groupStockBalances } from '../warehouse/mapStock'
 import { buildDashboardModel, type DashboardModel, type TodayShiftStatus } from './summary'
 
@@ -136,13 +136,18 @@ export async function loadDashboard(now: Date = new Date()): Promise<DashboardLo
   const range = getMonthDateRange(yearMonth)
   const today = getTodayDateString(now)
 
-  const [stockRes, itemsRes, linesRes, revenueRes, todayShifts] = await Promise.all([
-    fetchWarehouseStock(false),
-    fetchMonthlyItemsWithMeta(),
-    fetchMonthlyShiftLines(range.startDate, range.endDateExclusive),
-    fetchMonthRevenue(range.startDate, range.endDateExclusive),
-    fetchTodayShifts(today),
-  ])
+  const prevYearMonth = getPreviousYearMonth(yearMonth)
+  const prevRange = getMonthDateRange(prevYearMonth)
+  const [stockRes, itemsRes, linesRes, revenueRes, todayShifts, prevRevenueRes] =
+    await Promise.all([
+      fetchWarehouseStock(false),
+      fetchMonthlyItemsWithMeta(),
+      fetchMonthlyShiftLines(range.startDate, range.endDateExclusive),
+      fetchMonthRevenue(range.startDate, range.endDateExclusive),
+      fetchTodayShifts(today),
+      // Pembanding bulan lalu: gagal dimuat tidak boleh merusak beranda.
+      fetchMonthRevenue(prevRange.startDate, prevRange.endDateExclusive),
+    ])
 
   const error = stockRes.error || itemsRes.error || linesRes.error || revenueRes.error
   if (error || !stockRes.data || !itemsRes.data || !linesRes.data || !revenueRes.data) {
@@ -159,6 +164,8 @@ export async function loadDashboard(now: Date = new Date()): Promise<DashboardLo
       stockItems,
       usage,
       todayShifts,
+      prevRevenueAmounts: prevRevenueRes.error ? undefined : (prevRevenueRes.data ?? []),
+      hasConsumption: (linesRes.data?.length ?? 0) > 0,
     }),
     error: null,
   }

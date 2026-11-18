@@ -22,12 +22,16 @@ export function WarehouseTableRow({ item, showCosts, onTransfer }: WarehouseTabl
 
       <td className="py-3 px-4 text-coffee-700 font-medium">{item.baseUnit}</td>
 
-      <td className="py-3 px-4 text-right font-bold text-coffee-950 font-mono text-xs sm:text-sm">
+      <td className="py-3 px-4 text-right font-bold text-coffee-950 font-mono tabular-nums text-xs sm:text-sm">
         {item.warehouseStock.toLocaleString('id-ID')}
       </td>
 
-      <td className="py-3 px-4 text-right font-semibold text-coffee-800 font-mono text-xs sm:text-sm">
+      <td className="py-3 px-4 text-right font-semibold text-coffee-800 font-mono tabular-nums text-xs sm:text-sm">
         {item.barStock.toLocaleString('id-ID')}
+      </td>
+
+      <td className="py-3 px-4 text-right text-coffee-700 font-mono tabular-nums text-xs sm:text-sm">
+        {item.minStockAlert.toLocaleString('id-ID')}
       </td>
 
       <td className="py-3 px-4 text-center">
@@ -53,12 +57,12 @@ export function WarehouseTableRow({ item, showCosts, onTransfer }: WarehouseTabl
 
       {showCosts && (
         <>
-          <td className="py-3 px-4 text-right text-coffee-700 font-mono">
+          <td className="py-3 px-4 text-right text-coffee-700 font-mono tabular-nums">
             {item.pricePerUnit !== undefined
               ? `Rp ${item.pricePerUnit.toLocaleString('id-ID')} / ${item.baseUnit}`
               : '-'}
           </td>
-          <td className="py-3 px-4 text-right font-bold text-coffee-950 font-mono">
+          <td className="py-3 px-4 text-right font-bold text-coffee-950 font-mono tabular-nums">
             {item.totalValue !== undefined
               ? `Rp ${item.totalValue.toLocaleString('id-ID')}`
               : '-'}

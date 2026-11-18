@@ -1,14 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Download, Settings2, TrendingDown } from 'lucide-react'
 
+import { Money } from '../components/common/Money'
 import { Button } from '../components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
 import { EmptyState, Skeleton } from '../components/ui/states'
 import { downloadCsv, exportFinanceSummaryCsv } from '../lib/export/csv'
 import { listExpenses, updateRateSetting } from '../lib/finance/api'
-import { formatPercentFromRate } from '../lib/finance/money'
+import { formatPercentFromRate, formatRupiah } from '../lib/finance/money'
 import { ratePercentSchema } from '../lib/finance/schema'
-import { currentYearMonth } from '../lib/finance/presentation'
+import { currentYearMonth, todayIsoDate } from '../lib/finance/presentation'
+import { formatDateIndonesian } from '../lib/monthly/dateUtils'
+import type { PageId } from '../types/navigation'
 import { Field, FormError } from '../lib/finance/ui'
 import { useMonthClose } from '../lib/finance/useMonthClose'
 import { formatMonthIndonesian, getMonthDateRange } from '../lib/monthly/dateUtils'
@@ -16,7 +19,7 @@ import { useMonthlyRecap } from '../lib/monthly/useMonthlyRecap'
 
 const EMPTY_HPP_ERROR = 'HPP tidak mengembalikan ringkasan bulan ini.'
 
-export function FinancePage() {
+export function FinancePage({ onNavigate }: { onNavigate?: (page: PageId) => void }) {
   const yearMonth = currentYearMonth()
   const monthLabel = formatMonthIndonesian(yearMonth)
   const { data, error, isLoading, reload } = useMonthClose(yearMonth)
@@ -147,20 +150,17 @@ export function FinancePage() {
       ? Math.max(0, actualHppVal - soldCost - calCost)
       : null
 
-  function fmtRupiah(num: number) {
-    return 'Rp ' + Math.round(num).toLocaleString('id-ID')
-  }
-
-  function fmtNegative(num: number) {
-    return '(' + fmtRupiah(num) + ')'
-  }
-
-  function fmtMaybe(num: number | null) {
-    return num === null ? 'Belum dihitung' : fmtRupiah(num)
-  }
-
-  function fmtMaybeNegative(num: number | null) {
-    return num === null ? 'Belum dihitung' : fmtNegative(num)
+  // Tampilkan angka rupiah ala Stripe: "Rp" lebih ringan dari nilai.
+  function Amount({ value, negative = false }: { value: number | null; negative?: boolean }) {
+    if (value === null) return <span className="text-coffee-600">Belum dihitung</span>
+    if (negative) {
+      return (
+        <span>
+          (<Money value={value} />)
+        </span>
+      )
+    }
+    return <Money value={value} />
   }
 
   return (
@@ -202,6 +202,8 @@ export function FinancePage() {
         <EmptyState
           title="Belum ada data keuangan bulan ini"
           description={`Belum ada konsumsi bahan atau omzet tercatat untuk ${monthLabel || 'bulan ini'}. Isi laporan shift terlebih dahulu, lalu kembali ke halaman ini.`}
+          actionLabel="Buka Laporan Shift"
+          onAction={() => onNavigate?.('shift')}
         />
       )}
 
@@ -210,14 +212,32 @@ export function FinancePage() {
       {pnl && (
         <>
           {pnl.hppStatus === 'missing_cost' && (
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
-              Ada {pnl.missingItemIds.length} bahan terpakai tanpa biaya perolehan dari penerimaan barang berstatus POSTED.
-              HPP aktual belum bisa dihitung sampai biaya perolehan bahan tersebut tercatat.
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed flex items-start justify-between gap-3">
+              <span>
+                Ada {pnl.missingItemIds.length} bahan terpakai tanpa biaya perolehan dari penerimaan barang berstatus POSTED.
+                HPP aktual belum bisa dihitung sampai biaya perolehan bahan tersebut tercatat.
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onNavigate?.('warehouse')}
+                className="min-h-[36px] shrink-0 bg-white"
+              >
+                Lihat Gudang
+              </Button>
             </div>
           )}
           {pnl.hppStatus === 'empty' && (
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
-              Belum ada konsumsi bahan tercatat bulan ini. HPP aktual belum bisa dihitung.
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed flex items-start justify-between gap-3">
+              <span>Belum ada konsumsi bahan tercatat bulan ini. HPP aktual belum bisa dihitung.</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onNavigate?.('shift')}
+                className="min-h-[36px] shrink-0 bg-white"
+              >
+                Buka Laporan Shift
+              </Button>
             </div>
           )}
 
@@ -261,7 +281,11 @@ export function FinancePage() {
             <div className="lg:col-span-2 bg-white rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-cream-200">
                 <h2 className="text-base font-bold text-coffee-950 flex items-center gap-2">
-                  <span>Laporan Laba Rugi</span>
+                  <span>
+                    {netProfit !== null
+                      ? `Laba bersih bulan ini ${formatRupiah(netProfit)}`
+                      : 'Laba bersih belum bisa dihitung — belum ada konsumsi bahan'}
+                  </span>
                   <span
                     className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                       mode === 'actual'
@@ -272,14 +296,21 @@ export function FinancePage() {
                     {mode === 'actual' ? 'HPP aktual' : 'Skenario 40%'}
                   </span>
                 </h2>
-                <span className="text-xs text-coffee-600 font-mono">Bulan Berjalan</span>
+                <span className="text-xs text-coffee-600 font-mono tabular-nums">
+                  {monthLabel} · per {formatDateIndonesian(todayIsoDate())}
+                </span>
               </div>
 
               <div className="space-y-1 text-xs sm:text-sm">
+                <div className="pt-1 pb-1 text-xs font-bold text-coffee-600 uppercase tracking-wider">
+                  Pendapatan
+                </div>
                 {/* 1. Pendapatan */}
                 <div className="flex justify-between items-center py-2.5 border-b border-cream-200 font-semibold text-coffee-950">
                   <span>Pendapatan (Terjual)</span>
-                  <span className="font-mono">{fmtRupiah(grossRev)}</span>
+                  <span className="font-mono tabular-nums">
+                    <Money value={grossRev} />
+                  </span>
                 </div>
 
                 {/* 2. HPP */}
@@ -289,13 +320,17 @@ export function FinancePage() {
                       ? 'HPP aktual, Weighted Average'
                       : 'HPP skenario 40% dari pendapatan'}
                   </span>
-                  <span className="font-mono text-red-700">{fmtMaybeNegative(activeHpp)}</span>
+                  <span className="font-mono tabular-nums text-red-700">
+                    <Amount value={activeHpp} negative />
+                  </span>
                 </div>
 
                 {/* 3. Laba Kotor (Highlighted Subtotal) */}
                 <div className="flex justify-between items-center p-3 rounded-xl bg-amber-100/70 border border-amber-200 font-bold text-coffee-950 my-2">
                   <span>Laba Kotor</span>
-                  <span className="font-mono text-sm sm:text-base">{fmtMaybe(grossProfit)}</span>
+                  <span className="font-mono tabular-nums text-sm sm:text-base">
+                    <Amount value={grossProfit} />
+                  </span>
                 </div>
 
                 {/* 4. Biaya Operasional / Indirect */}
@@ -310,12 +345,16 @@ export function FinancePage() {
                 {opexItems.map(([label, val]) => (
                   <div key={label} className="flex justify-between items-center py-2 pl-3 border-b border-cream-100 text-coffee-800">
                     <span>{label}</span>
-                    <span className="font-mono">{fmtNegative(val)}</span>
+                    <span className="font-mono tabular-nums">
+                      <Amount value={val} negative />
+                    </span>
                   </div>
                 ))}
-                <div className="flex justify-between items-center py-2.5 border-b border-cream-200 font-semibold text-coffee-900">
+                <div className="flex justify-between items-center py-2.5 border-t-2 border-coffee-900 font-semibold text-coffee-900">
                   <span>Total Biaya Operasional</span>
-                  <span className="font-mono text-red-700">{fmtNegative(opexTotal)}</span>
+                  <span className="font-mono tabular-nums text-red-700">
+                    <Amount value={opexTotal} negative />
+                  </span>
                 </div>
 
                 {/* 5. Insentif & Pajak */}
@@ -323,13 +362,17 @@ export function FinancePage() {
                   <span>
                     Insentif {incentiveRate !== null ? formatPercentFromRate(incentiveRate) : '—'} dari laba kotor
                   </span>
-                  <span className="font-mono text-red-700">{fmtMaybeNegative(incentiveAmount)}</span>
+                  <span className="font-mono tabular-nums text-red-700">
+                    <Amount value={incentiveAmount} negative />
+                  </span>
                 </div>
                 <div className="flex justify-between items-center py-2.5 border-b border-cream-200 text-coffee-800">
                   <span>
                     Pajak {taxRate !== null ? formatPercentFromRate(taxRate) : '—'} dari laba kotor
                   </span>
-                  <span className="font-mono text-red-700">{fmtMaybeNegative(taxAmount)}</span>
+                  <span className="font-mono tabular-nums text-red-700">
+                    <Amount value={taxAmount} negative />
+                  </span>
                 </div>
 
                 {/* 6. Laba Bersih (Prominent Hero Block) */}
@@ -340,8 +383,8 @@ export function FinancePage() {
                     </span>
                     <span className="text-base sm:text-lg font-serif">Net Profit ({mode === 'actual' ? 'Aktual' : 'Skenario 40%'})</span>
                   </div>
-                  <span className="font-mono text-xl sm:text-2xl text-amber-300">
-                    {fmtMaybe(netProfit)}
+                  <span className="font-mono tabular-nums text-xl sm:text-2xl text-amber-300">
+                    <Amount value={netProfit} />
                   </span>
                 </div>
               </div>
@@ -357,15 +400,19 @@ export function FinancePage() {
             <div className="space-y-6">
               {/* Card 1: HPP Aktual dibanding Skenario */}
               <div className="bg-white rounded-2xl border border-cream-200 p-5 shadow-xs space-y-4">
-                <h3 className="text-sm font-bold text-coffee-950">HPP Aktual dibanding Skenario</h3>
+                <h3 className="text-sm font-bold text-coffee-950">
+                  {actualHppVal !== null
+                    ? `HPP aktual ${actualHppPct.toFixed(1).replace('.', ',')}% — ${Math.abs(diffPct).toFixed(1).replace('.', ',')} poin ${diffPct >= 0 ? 'di bawah' : 'di atas'} skenario 40%`
+                    : 'HPP aktual belum bisa dihitung'}
+                </h3>
 
                 {/* Bar 1: Aktual */}
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs font-semibold text-coffee-950">
                     <span>HPP Aktual</span>
-                    <span className="font-mono">
+                    <span className="font-mono tabular-nums">
                       {actualHppVal !== null
-                        ? `${actualHppPct.toFixed(1).replace('.', ',')}% · ${fmtRupiah(actualHppVal)}`
+                        ? `${actualHppPct.toFixed(1).replace('.', ',')}% · ${formatRupiah(actualHppVal)}`
                         : 'Belum dihitung'}
                     </span>
                   </div>
@@ -381,7 +428,7 @@ export function FinancePage() {
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs font-semibold text-coffee-950">
                     <span>Skenario 40%</span>
-                    <span className="font-mono">40,0% · {fmtRupiah(rule40HppVal)}</span>
+                    <span className="font-mono tabular-nums">40,0% · {formatRupiah(rule40HppVal)}</span>
                   </div>
                   <div className="h-3 rounded-full bg-cream-100 overflow-hidden border border-cream-200">
                     <div
@@ -400,8 +447,16 @@ export function FinancePage() {
                     </span>
                   </div>
                 ) : (
-                  <div className="p-3 rounded-xl bg-cream-100 border border-cream-200 text-coffee-700 text-xs font-semibold">
-                    HPP aktual belum bisa dihitung — belum ada data konsumsi atau biaya perolehan bulan ini.
+                  <div className="p-3 rounded-xl bg-cream-100 border border-cream-200 text-coffee-700 text-xs font-semibold space-y-2">
+                    <p>HPP aktual belum bisa dihitung — belum ada data konsumsi atau biaya perolehan bulan ini.</p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onNavigate?.('warehouse')}
+                      className="min-h-[36px] bg-white"
+                    >
+                      Lihat Gudang
+                    </Button>
                   </div>
                 )}
 
@@ -412,14 +467,28 @@ export function FinancePage() {
 
               {/* Card 2: Pemakaian Bahan dalam HPP */}
               <div className="bg-white rounded-2xl border border-cream-200 p-5 shadow-xs space-y-4">
-                <h3 className="text-sm font-bold text-coffee-950">Pemakaian Bahan dalam HPP</h3>
+                <h3 className="text-sm font-bold text-coffee-950">
+                  {usageGrandTotal > 0
+                    ? `Pemakaian bulan ini — Terjual ${soldPct.toFixed(0)}% · Kalibrasi ${calPct.toFixed(0)}% · Rusak ${wastePct.toFixed(0)}%`
+                    : 'Belum ada pemakaian bahan bulan ini'}
+                </h3>
 
                 {isMonthlyLoading ? (
                   <p className="text-xs text-coffee-600">Memuat data pemakaian...</p>
                 ) : usageGrandTotal === 0 ? (
-                  <p className="text-xs text-coffee-600 leading-relaxed">
-                    Belum ada data pemakaian bahan bulan ini.
-                  </p>
+                  <div className="space-y-2">
+                    <p className="text-xs text-coffee-600 leading-relaxed">
+                      Belum ada data pemakaian bahan bulan ini.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onNavigate?.('shift')}
+                      className="min-h-[36px]"
+                    >
+                      Buka Laporan Shift
+                    </Button>
+                  </div>
                 ) : (
                   <>
                     {/* Segmented Bar */}
@@ -436,21 +505,27 @@ export function FinancePage() {
                           <span className="w-3 h-3 rounded-xs bg-coffee-900 shrink-0" />
                           <span>Terjual ({soldPct.toFixed(1).replace('.', ',')}%)</span>
                         </span>
-                        <span className="font-mono font-semibold">{fmtMaybe(soldCost)}</span>
+                        <span className="font-mono tabular-nums font-semibold">
+                          <Amount value={soldCost} />
+                        </span>
                       </div>
                       <div className="flex justify-between items-center text-coffee-950">
                         <span className="flex items-center gap-2">
                           <span className="w-3 h-3 rounded-xs bg-amber-600 shrink-0" />
                           <span>Kalibrasi Mesin ({calPct.toFixed(1).replace('.', ',')}%)</span>
                         </span>
-                        <span className="font-mono font-semibold">{fmtMaybe(calCost)}</span>
+                        <span className="font-mono tabular-nums font-semibold">
+                          <Amount value={calCost} />
+                        </span>
                       </div>
                       <div className="flex justify-between items-center text-coffee-950">
                         <span className="flex items-center gap-2">
                           <span className="w-3 h-3 rounded-xs bg-amber-300 shrink-0" />
                           <span>Rusak / Kedaluwarsa ({wastePct.toFixed(1).replace('.', ',')}%)</span>
                         </span>
-                        <span className="font-mono font-semibold">{fmtMaybe(wasteCost)}</span>
+                        <span className="font-mono tabular-nums font-semibold">
+                          <Amount value={wasteCost} />
+                        </span>
                       </div>
                     </div>
                   </>

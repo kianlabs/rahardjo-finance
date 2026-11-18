@@ -49,7 +49,7 @@ export function ShiftActions({
 
   if (!hasReport) {
     return (
-      <div className="bg-gradient-to-r from-coffee-900 to-coffee-800 p-5 sm:p-6 rounded-2xl text-cream-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+      <div className="bg-coffee-900 p-5 sm:p-6 rounded-2xl text-cream-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400 text-coffee-950 text-xs font-bold">
@@ -94,7 +94,7 @@ export function ShiftActions({
 
   return (
     <>
-      <div className="bg-gradient-to-br from-cream-50 via-white to-cream-100/60 p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-sm space-y-3">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-sm space-y-3">
         <div className="flex items-center justify-between pb-2 border-b border-cream-200">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-coffee-800 text-cream-50 text-xs font-bold shadow-xs">

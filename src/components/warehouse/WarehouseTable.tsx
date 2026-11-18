@@ -17,7 +17,7 @@ export function WarehouseTable({
   showCosts,
   onTransferItem,
 }: WarehouseTableProps) {
-  const colSpan = showCosts ? 9 : 7
+  const colSpan = showCosts ? 10 : 8
 
   return (
     <div className="bg-white rounded-xl border border-cream-200/90 shadow-2xs overflow-hidden">
@@ -30,6 +30,7 @@ export function WarehouseTable({
               <th className="py-3 px-4">Satuan</th>
               <th className="py-3 px-4 text-right">Stok Gudang</th>
               <th className="py-3 px-4 text-right">Stok Bar</th>
+              <th className="py-3 px-4 text-right">Batas Min</th>
               <th className="py-3 px-4 text-center">Status</th>
               {showCosts && (
                 <>

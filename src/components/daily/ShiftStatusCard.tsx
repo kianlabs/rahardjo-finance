@@ -32,7 +32,7 @@ const statusConfig: Record<
   LOCKED: {
     label: 'Terkunci',
     sublabel: 'Final & Terkunci',
-    badgeClass: 'bg-blue-100 text-blue-800 border-blue-300',
+    badgeClass: 'bg-[#E9DCCB] text-[#2B1B14] border-[#E9DCCB]',
     icon: Lock,
   },
 };

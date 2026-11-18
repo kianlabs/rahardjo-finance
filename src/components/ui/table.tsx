@@ -8,7 +8,7 @@ export const Table = React.forwardRef<
   <div className="relative w-full overflow-auto">
     <table
       ref={ref}
-      className={cn('w-full caption-bottom text-xs text-left', className)}
+      className={cn('w-full caption-bottom text-xs text-left tabular-nums', className)}
       {...props}
     />
   </div>

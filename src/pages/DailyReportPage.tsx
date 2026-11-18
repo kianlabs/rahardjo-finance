@@ -26,6 +26,7 @@ import {
   type ShiftSummary,
 } from '../lib/daily/aggregate';
 import { formatRupiah, type DailyRevenueSummary, type ShiftRevenueSummary } from '../lib/daily/revenue';
+import { formatDateIndonesian } from '../lib/monthly/dateUtils';
 
 interface DailyReportPageProps {
   showRevenue: boolean;
@@ -52,7 +53,7 @@ const statusBadgeConfig: Record<
   },
   LOCKED: {
     label: 'Terkunci',
-    bgClass: 'bg-blue-100 text-blue-800 border-blue-300',
+    bgClass: 'bg-[#E9DCCB] text-[#2B1B14] border-[#E9DCCB]',
     icon: Lock,
   },
 };
@@ -77,21 +78,13 @@ function ShiftComparisonCard({
   const StatusIcon = statusConfig.icon;
 
   return (
-    <div
-      className={`rounded-2xl border transition-all p-5 shadow-xs space-y-4 ${
-        isShift1
-          ? 'bg-gradient-to-br from-amber-50/70 via-white to-amber-50/30 border-amber-200/80 hover:border-amber-300'
-          : 'bg-gradient-to-br from-indigo-50/70 via-white to-indigo-50/30 border-indigo-200/80 hover:border-indigo-300'
-      }`}
-    >
+    <div className="rounded-2xl border border-[#F0E6D6] bg-white transition-all p-5 shadow-xs space-y-4">
       {/* Header */}
       <div className="flex items-start justify-between gap-3 pb-3 border-b border-cream-200">
         <div className="flex items-center gap-3">
           <div
             className={`p-2.5 rounded-xl ${
-              isShift1
-                ? 'bg-amber-500 text-coffee-950 shadow-xs'
-                : 'bg-indigo-600 text-white shadow-xs'
+              isShift1 ? 'bg-amber-500 text-coffee-950 shadow-xs' : 'bg-coffee-900 text-cream-50 shadow-xs'
             }`}
           >
             <Icon className="w-5 h-5" />
@@ -121,7 +114,7 @@ function ShiftComparisonCard({
       </div>
 
       {/* Barista Incharge */}
-      <div className="flex items-center justify-between p-3 rounded-xl bg-white/80 border border-cream-200 text-xs">
+      <div className="flex items-center justify-between py-2 text-xs">
         <div className="flex items-center gap-2 text-coffee-800">
           <div className="w-6 h-6 rounded-full bg-cream-200 text-coffee-900 flex items-center justify-center font-bold text-[10px]">
             <User className="w-3.5 h-3.5 text-coffee-700" />
@@ -167,7 +160,7 @@ function ShiftComparisonCard({
 
       {/* Barista Notes Snippet */}
       {summary?.notes ? (
-        <div className="p-3 rounded-xl bg-cream-50/70 border border-cream-200 text-xs text-coffee-800 space-y-1">
+        <div className="py-2 border-t border-cream-200 text-xs text-coffee-800 space-y-1">
           <span className="text-[10px] font-bold text-coffee-600 uppercase tracking-wider block">
             Catatan Operasional Barista:
           </span>
@@ -235,8 +228,7 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Hero Header */}
-      <div className="bg-gradient-to-r from-coffee-950 via-coffee-900 to-coffee-800 p-6 rounded-3xl text-cream-50 shadow-md relative overflow-hidden">
-        <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-48 h-48 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="bg-coffee-950 p-6 rounded-3xl text-cream-50 shadow-md relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-cream-200 text-xs font-semibold backdrop-blur-xs mb-2">
@@ -244,7 +236,7 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
               <span>Monitoring Operasional Harian</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
-              Rekap Laporan Harian (Daily Report)
+              Rekap Laporan Harian — {formatDateIndonesian(selectedDate)}
             </h2>
             <p className="text-xs sm:text-sm text-cream-200 mt-1 max-w-2xl">
               Perbandingan komparatif Shift 1 (Pagi) vs Shift 2 (Malam), sinkronisasi serah terima stok meja bar, dan ringkasan total omzet kedai.
@@ -302,14 +294,22 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
           </div>
 
           {/* 2. CLEAN TOTAL AGGREGATION CARD (Ringkasan Harian Gabungan) */}
-          <div className="bg-gradient-to-br from-coffee-900 via-coffee-950 to-coffee-900 text-cream-50 p-5 sm:p-6 rounded-3xl shadow-md space-y-5">
+          <div className="bg-coffee-950 text-cream-50 p-5 sm:p-6 rounded-3xl shadow-md space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
               <div>
                 <span className="text-[10px] font-bold text-amber-300 uppercase tracking-wider block">
                   Agregasi Total Harian
                 </span>
                 <h3 className="text-base sm:text-lg font-extrabold text-white mt-0.5">
-                  Ringkasan Konsolidasi Operasional &amp; Keuangan
+                  {showRevenue && revenue
+                    ? `Hari ini: omzet ${formatRupiah(revenue.totalFinal)} · ${
+                        hasMismatch
+                          ? `ada selisih serah terima pada ${mismatchItems.length} bahan`
+                          : 'serah terima sinkron'
+                      }`
+                    : hasMismatch
+                      ? `Hari ini: ada selisih serah terima pada ${mismatchItems.length} bahan`
+                      : 'Hari ini: serah terima sinkron'}
                 </h3>
               </div>
 

@@ -8,12 +8,15 @@ export function readNumeric(value: unknown): number | null {
 }
 
 export function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
+  return `Rp ${amount.toLocaleString('id-ID', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
-  }).format(amount)
+  })}`
+}
+
+/** Angka saja tanpa simbol, untuk dipakai bersama komponen <Money/>. */
+export function formatRupiahNumber(amount: number): string {
+  return Math.round(amount).toLocaleString('id-ID')
 }
 
 export function formatQuantity(amount: number): string {

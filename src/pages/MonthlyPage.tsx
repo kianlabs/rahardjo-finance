@@ -8,13 +8,20 @@ import { EmptyState } from '../components/ui/states'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import type { MonthlyItemUsage } from '../lib/monthly/types'
-import { getCurrentYearMonth } from '../lib/monthly/dateUtils'
+import { formatMonthIndonesian, getCurrentYearMonth } from '../lib/monthly/dateUtils'
+import type { PageId } from '../types/navigation'
 import { useMonthlyRecap } from '../lib/monthly/useMonthlyRecap'
 import { MonthlyMonthPicker } from '../components/monthly/MonthlyMonthPicker'
 import { MonthlyEditModal } from '../components/monthly/MonthlyEditModal'
 import { exportMonthlyUsageCsv } from '../lib/export/csv'
 
-export function MonthlyPage({ canEditLimits = false }: { canEditLimits?: boolean }) {
+export function MonthlyPage({
+  canEditLimits = false,
+  onNavigate,
+}: {
+  canEditLimits?: boolean
+  onNavigate?: (page: PageId) => void
+}) {
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentYearMonth())
   const [editingItem, setEditingItem] = useState<MonthlyItemUsage | null>(null)
   const [activeTab, setActiveTab] = useState('ringkasan')
@@ -77,6 +84,12 @@ export function MonthlyPage({ canEditLimits = false }: { canEditLimits?: boolean
         </CardHeader>
 
         <CardContent className="pt-0">
+          {!isLoading && items.length > 0 && (
+            <p className="text-xs text-coffee-600 pb-3">
+              {items.length} bahan tercatat pada {formatMonthIndonesian(selectedMonth)} · total pemakaian
+              dari laporan shift bulan ini.
+            </p>
+          )}
           {isLoading ? (
             <div className="py-12 text-center text-xs text-coffee-600">
               Memuat data rekap bulanan...
@@ -85,6 +98,8 @@ export function MonthlyPage({ canEditLimits = false }: { canEditLimits?: boolean
             <EmptyState
               title="Belum ada data pemakaian bulan ini"
               description="Belum ada laporan shift yang tercatat untuk bulan yang dipilih."
+              actionLabel="Buka Laporan Shift"
+              onAction={() => onNavigate?.('shift')}
             />
           ) : (
             <div className="overflow-x-auto">
@@ -169,7 +184,9 @@ export function MonthlyPage({ canEditLimits = false }: { canEditLimits?: boolean
       <Card className="bg-white border-cream-200 shadow-2xs">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-bold text-coffee-950">
-            Peringatan Batas Pemakaian HPP
+            {warningItems.length === 0
+              ? 'Tidak ada bahan yang mendekati batas kuota'
+              : `Peringatan Batas Pemakaian HPP — ${warningItems.length} bahan mendekati atau melebihi batas`}
           </CardTitle>
           <CardDescription>
             Bahan baku yang telah mendekati atau melebihi batas kuota pemakaian bulanan

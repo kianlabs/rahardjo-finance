@@ -15,12 +15,14 @@ import { WarehouseTransferModal } from '../components/warehouse/WarehouseTransfe
 import { useWarehouseStock } from '../components/warehouse/useWarehouseStock'
 import { filterStockItems } from '../lib/warehouse/mapStock'
 import type { GroupedStockItem, StockStatus } from '../types/warehouse'
+import type { PageId } from '../types/navigation'
 
 export interface WarehousePageProps {
   showCosts?: boolean
+  onNavigate?: (page: PageId) => void
 }
 
-export function WarehousePage({ showCosts = false }: WarehousePageProps) {
+export function WarehousePage({ showCosts = false, onNavigate }: WarehousePageProps) {
   const { loading, error, groupedItems, summary, categories, reload } =
     useWarehouseStock(showCosts)
 
@@ -46,7 +48,7 @@ export function WarehousePage({ showCosts = false }: WarehousePageProps) {
       ) : stockBlocked && error ? (
         <WarehouseErrorBanner message={error} onRetry={reload} />
       ) : stockBlocked ? (
-        <WarehouseEmptyState />
+        <WarehouseEmptyState onAddItem={() => onNavigate?.('master')} />
       ) : (
         <>
           <WarehouseAlertBanner
