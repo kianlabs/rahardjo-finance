@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Local credentials (dev usernames/PINs) - never commit
+DEV_CREDENTIALS.md
+*CREDENTIALS*.md
+
 # Environment variables
 .env
 .env.local
