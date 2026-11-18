@@ -1,109 +1,52 @@
 import * as React from 'react'
+import * as TabsPrimitive from '@radix-ui/react-tabs'
 import { cn } from '../../lib/utils'
 
-interface TabsContextValue {
-  value: string
-  onValueChange: (value: string) => void
-}
+const Tabs = TabsPrimitive.Root
 
-const TabsContext = React.createContext<TabsContextValue | undefined>(undefined)
+const TabsList = React.forwardRef<
+  React.ComponentRef<typeof TabsPrimitive.List>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.List
+    ref={ref}
+    className={cn(
+      'inline-flex h-9 items-center justify-start rounded-lg bg-cream-100 p-1 text-coffee-600 border border-cream-200',
+      className
+    )}
+    {...props}
+  />
+))
+TabsList.displayName = TabsPrimitive.List.displayName
 
-export function Tabs({
-  value,
-  onValueChange,
-  defaultValue,
-  children,
-  className,
-}: {
-  value?: string
-  onValueChange?: (value: string) => void
-  defaultValue?: string
-  children: React.ReactNode
-  className?: string
-}) {
-  const [internalValue, setInternalValue] = React.useState(defaultValue || '')
-  const currentValue = value !== undefined ? value : internalValue
-  const handleChange = onValueChange || setInternalValue
+const TabsTrigger = React.forwardRef<
+  React.ComponentRef<typeof TabsPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Trigger
+    ref={ref}
+    className={cn(
+      'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B07335] disabled:pointer-events-none disabled:opacity-50 cursor-pointer data-[state=active]:bg-white data-[state=active]:text-coffee-950 data-[state=active]:shadow-xs data-[state=active]:font-semibold data-[state=inactive]:text-coffee-600 data-[state=inactive]:hover:text-coffee-950 data-[state=inactive]:hover:bg-cream-200/50',
+      className
+    )}
+    {...props}
+  />
+))
+TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
 
-  return (
-    <TabsContext.Provider value={{ value: currentValue, onValueChange: handleChange }}>
-      <div className={cn('w-full', className)}>{children}</div>
-    </TabsContext.Provider>
-  )
-}
+const TabsContent = React.forwardRef<
+  React.ComponentRef<typeof TabsPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content
+    ref={ref}
+    className={cn(
+      'mt-3 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B07335]',
+      className
+    )}
+    {...props}
+  />
+))
+TabsContent.displayName = TabsPrimitive.Content.displayName
 
-export function TabsList({
-  className,
-  children,
-}: {
-  className?: string
-  children: React.ReactNode
-}) {
-  return (
-    <div
-      className={cn(
-        'inline-flex h-9 items-center justify-start rounded-lg bg-stone-100 p-1 text-stone-500 border border-stone-200/80',
-        className
-      )}
-    >
-      {children}
-    </div>
-  )
-}
-
-export function TabsTrigger({
-  value,
-  className,
-  children,
-}: {
-  value: string
-  className?: string
-  children: React.ReactNode
-}) {
-  const context = React.useContext(TabsContext)
-  if (!context) throw new Error('TabsTrigger must be used within Tabs')
-
-  const isSelected = context.value === value
-
-  return (
-    <button
-      type="button"
-      onClick={() => context.onValueChange(value)}
-      className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium ring-offset-white transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
-        isSelected
-          ? 'bg-white text-stone-900 shadow-xs font-semibold'
-          : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/50',
-        className
-      )}
-    >
-      {children}
-    </button>
-  )
-}
-
-export function TabsContent({
-  value,
-  className,
-  children,
-}: {
-  value: string
-  className?: string
-  children: React.ReactNode
-}) {
-  const context = React.useContext(TabsContext)
-  if (!context) throw new Error('TabsContent must be used within Tabs')
-
-  if (context.value !== value) return null
-
-  return (
-    <div
-      className={cn(
-        'mt-3 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400',
-        className
-      )}
-    >
-      {children}
-    </div>
-  )
-}
+export { Tabs, TabsList, TabsTrigger, TabsContent }

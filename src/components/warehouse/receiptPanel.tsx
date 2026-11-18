@@ -73,8 +73,8 @@ export function ReceiptPanel({ onPosted }: ReceiptPanelProps) {
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-stone-900">Penerimaan barang</h2>
-          <p className="text-[11px] text-stone-500">Supplier ke Gudang Utama. Dokumen yang sudah diposting tidak diubah dari halaman ini.</p>
+          <h2 className="text-sm font-bold text-coffee-950">Penerimaan barang</h2>
+          <p className="text-[11px] text-coffee-600">Supplier ke Gudang Utama. Dokumen yang sudah diposting tidak diubah dari halaman ini.</p>
         </div>
         <button
           type="button"
@@ -107,7 +107,7 @@ export function ReceiptPanel({ onPosted }: ReceiptPanelProps) {
       )}
 
       {loading ? (
-        <div className="p-6 rounded-xl border border-stone-200 bg-white text-center">
+        <div className="p-6 rounded-xl border border-cream-200 bg-white text-center">
           <Loader2 className="w-5 h-5 mx-auto animate-spin text-coffee-800" />
         </div>
       ) : (

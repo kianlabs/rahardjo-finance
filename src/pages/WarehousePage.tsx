@@ -38,7 +38,7 @@ export function WarehousePage({ showCosts = false }: WarehousePageProps) {
   const stockBlocked = groupedItems.length === 0
 
   return (
-    <div className="space-y-6 text-stone-900">
+    <div className="space-y-6 text-coffee-950">
       <ReceiptPanel onPosted={reload} />
       <StocktakePanel showCosts={showCosts} onPosted={reload} />
       {stockBlocked && loading ? (

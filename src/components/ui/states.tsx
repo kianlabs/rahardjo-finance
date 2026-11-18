@@ -10,7 +10,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {}
 export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
-      className={`animate-pulse rounded-xl bg-stone-200/80 ${className || ''}`}
+      className={`animate-pulse rounded-xl bg-cream-200/80 ${className || ''}`}
       {...props}
     />
   )

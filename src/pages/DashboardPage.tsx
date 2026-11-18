@@ -3,7 +3,6 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
-  Calendar,
   CheckCircle2,
   ClipboardList,
   Clock,
@@ -199,27 +198,6 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
 
   return (
     <div className="space-y-6 text-[#2A1A12]">
-      {/* Top Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#F0E6D6]">
-        <div>
-          <h1 className="font-serif text-2xl md:text-3xl font-semibold tracking-tight text-[#2A1A12]">
-            {isAdmin ? 'Beranda' : 'Beranda Operasional'}
-          </h1>
-          <p className="text-xs md:text-sm text-[#8A7766] mt-0.5">
-            {isAdmin
-              ? 'Ringkasan operasional dan omzet aktual Rahardjo Coffee'
-              : 'Pusat kerja harian dan pemantauan stok meja bar'}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-[10px] border border-[#F0E6D6] bg-[#FFFDF8] text-xs font-medium text-[#2A1A12] shadow-2xs">
-            <Calendar className="w-3.5 h-3.5 text-[#B07335]" />
-            <span>{model.monthLabel}</span>
-          </div>
-        </div>
-      </div>
-
       {/* ========================================================
           BARISTA VIEW
          ======================================================== */}

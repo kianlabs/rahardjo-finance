@@ -14,7 +14,7 @@ import {
 } from '../../lib/master/data'
 
 const fieldClass =
-  'w-full px-3 py-2 bg-white border border-stone-200 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-1 focus:ring-coffee-800'
+  'w-full px-3 py-2 bg-white border border-cream-200 rounded-lg text-sm text-coffee-950 focus:outline-none focus:ring-1 focus:ring-coffee-800'
 
 function parseAmount(raw: string): number | null {
   const trimmed = raw.trim().replace(',', '.')
@@ -75,11 +75,11 @@ export function MasterDataPanel({ canEdit = false }: { canEdit?: boolean }) {
         {error && <p className="text-sm text-red-700 mb-3">{error}</p>}
         {notice && <p className="text-sm text-emerald-800 mb-3">{notice}</p>}
         {!canEdit && (
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-coffee-700">
             Barista dapat melihat master data. Satuan, konversi, batas pemakaian, dan ambang peringatan hanya diubah Admin.
           </p>
         )}
-        {loading && <p className="text-sm text-stone-600">Memuat master data...</p>}
+        {loading && <p className="text-sm text-coffee-700">Memuat master data...</p>}
       </Card>
 
       {catalog && (
@@ -223,10 +223,10 @@ function VendorForm({
       </form>
       )}
       <ul className="mt-4 space-y-2">
-        {vendors.length === 0 && <li className="text-sm text-stone-500">Belum ada vendor.</li>}
+        {vendors.length === 0 && <li className="text-sm text-coffee-600">Belum ada vendor.</li>}
         {vendors.map((vendor) => (
           <li key={vendor.id} className="flex items-center justify-between gap-3 text-sm">
-            <span className={vendor.isActive ? 'text-stone-900' : 'text-stone-400'}>
+            <span className={vendor.isActive ? 'text-coffee-950' : 'text-coffee-500'}>
               {vendor.name}
               {!vendor.isActive && ' · nonaktif'}
             </span>
@@ -330,10 +330,10 @@ function ItemForm({
       </form>
       )}
       <ul className="mt-4 space-y-2">
-        {catalog.items.length === 0 && <li className="text-sm text-stone-500">Belum ada item.</li>}
+        {catalog.items.length === 0 && <li className="text-sm text-coffee-600">Belum ada item.</li>}
         {catalog.items.map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
-            <span className={item.isActive ? 'text-stone-900' : 'text-stone-400'}>
+            <span className={item.isActive ? 'text-coffee-950' : 'text-coffee-500'}>
               {item.code} · {item.name} · {item.baseUnitSymbol}
               {!item.isActive && ' · nonaktif'}
             </span>
@@ -408,7 +408,7 @@ function ConversionForm({
 function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   return (
     <label className="block">
-      <span className="block text-xs font-medium text-stone-700 mb-1">{label}</span>
+      <span className="block text-xs font-medium text-coffee-800 mb-1">{label}</span>
       <input value={value} onChange={(event) => onChange(event.target.value)} className={fieldClass} />
     </label>
   )
@@ -429,7 +429,7 @@ function Select({
 }) {
   return (
     <label className="block">
-      <span className="block text-xs font-medium text-stone-700 mb-1">{label}</span>
+      <span className="block text-xs font-medium text-coffee-800 mb-1">{label}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)} className={fieldClass}>
         <option value="">{placeholder}</option>
         {children}
@@ -453,9 +453,9 @@ function SaveButton({ busy }: { busy: boolean }) {
 function NameList({ rows, empty }: { rows: string[]; empty: string }) {
   return (
     <ul className="mt-4 space-y-1">
-      {rows.length === 0 && <li className="text-sm text-stone-500">{empty}</li>}
+      {rows.length === 0 && <li className="text-sm text-coffee-600">{empty}</li>}
       {rows.map((row, index) => (
-        <li key={`${row}-${index}`} className="text-sm text-stone-800">{row}</li>
+        <li key={`${row}-${index}`} className="text-sm text-coffee-900">{row}</li>
       ))}
     </ul>
   )

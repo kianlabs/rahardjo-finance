@@ -42,21 +42,21 @@ export function EditNameModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-        <div className="px-5 py-4 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
+      <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-cream-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="px-5 py-4 bg-cream-50 border-b border-cream-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
               <User className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-stone-900">Ubah Nama Anda</h3>
-              <p className="text-[11px] text-stone-500">Nama ini akan tampil di laporan shift & sistem</p>
+              <h3 className="text-sm font-bold text-coffee-950">Ubah Nama Anda</h3>
+              <p className="text-[11px] text-coffee-600">Nama ini akan tampil di laporan shift & sistem</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-md text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
+            className="p-1 rounded-md text-coffee-500 hover:text-coffee-800 hover:bg-cream-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -70,7 +70,7 @@ export function EditNameModal({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-coffee-800 mb-1">
               Nama Lengkap / Panggilan
             </label>
             <input
@@ -79,9 +79,9 @@ export function EditNameModal({
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Budi Santoso"
               autoFocus
-              className="w-full px-3 py-2 bg-white border border-stone-300 rounded-lg text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-medium"
+              className="w-full px-3 py-2 bg-white border border-cream-300 rounded-lg text-sm text-coffee-950 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 font-medium"
             />
-            <p className="text-[10px] text-stone-400 mt-1">Gunakan nama yang mudah dikenali rekan kerja</p>
+            <p className="text-[10px] text-coffee-500 mt-1">Gunakan nama yang mudah dikenali rekan kerja</p>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
@@ -89,7 +89,7 @@ export function EditNameModal({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-3 py-2 rounded-lg text-xs font-semibold text-stone-600 hover:bg-stone-100 transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-lg text-xs font-semibold text-coffee-700 hover:bg-cream-100 transition-colors cursor-pointer"
             >
               Batal
             </button>

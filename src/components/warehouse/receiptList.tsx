@@ -24,7 +24,7 @@ function formatDate(isoDate: string): string {
 function statusClass(status: string): string {
   if (status === 'POSTED') return 'bg-emerald-50 text-emerald-800 border-emerald-200'
   if (status === 'VOID') return 'bg-red-50 text-red-700 border-red-200'
-  return 'bg-stone-100 text-stone-700 border-stone-200'
+  return 'bg-cream-100 text-coffee-800 border-cream-200'
 }
 
 export function ReceiptList({
@@ -37,14 +37,14 @@ export function ReceiptList({
 }: ReceiptListProps) {
   if (receipts.length === 0) {
     return (
-      <p className="text-xs text-stone-500 px-1">Belum ada penerimaan barang.</p>
+      <p className="text-xs text-coffee-600 px-1">Belum ada penerimaan barang.</p>
     )
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-2xs">
+    <div className="overflow-x-auto rounded-xl border border-cream-200 bg-white shadow-2xs">
       <table className="w-full text-xs text-left">
-        <thead className="bg-stone-50 text-stone-500">
+        <thead className="bg-cream-50 text-coffee-600">
           <tr>
             <th className="px-3 py-2 font-semibold">Nomor</th>
             <th className="px-3 py-2 font-semibold">Tanggal</th>
@@ -59,16 +59,16 @@ export function ReceiptList({
             const isPosting = postingId === receipt.id
             const isConfirming = confirmId === receipt.id
             return (
-              <tr key={receipt.id} className="border-t border-stone-100">
-                <td className="px-3 py-2 font-medium text-stone-900">
+              <tr key={receipt.id} className="border-t border-cream-100">
+                <td className="px-3 py-2 font-medium text-coffee-950">
                   <div>{receipt.receiptNumber}</div>
                   {receipt.invoiceNumber && (
-                    <div className="text-[10px] text-stone-400">Faktur {receipt.invoiceNumber}</div>
+                    <div className="text-[10px] text-coffee-500">Faktur {receipt.invoiceNumber}</div>
                   )}
                 </td>
-                <td className="px-3 py-2 text-stone-700">{formatDate(receipt.receivedDate)}</td>
-                <td className="px-3 py-2 text-stone-700">{receipt.vendorName}</td>
-                <td className="px-3 py-2 text-stone-700">{receipt.lineCount} item</td>
+                <td className="px-3 py-2 text-coffee-800">{formatDate(receipt.receivedDate)}</td>
+                <td className="px-3 py-2 text-coffee-800">{receipt.vendorName}</td>
+                <td className="px-3 py-2 text-coffee-800">{receipt.lineCount} item</td>
                 <td className="px-3 py-2">
                   <span className={`inline-flex px-2 py-0.5 rounded-full border font-semibold ${statusClass(receipt.status)}`}>
                     {STATUS_LABEL[receipt.status] || receipt.status}
@@ -99,7 +99,7 @@ export function ReceiptList({
                         type="button"
                         onClick={onCancelPost}
                         disabled={isPosting}
-                        className="px-2.5 py-1 rounded-lg border border-stone-200 text-stone-600 font-semibold cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg border border-cream-200 text-coffee-700 font-semibold cursor-pointer"
                       >
                         Batal
                       </button>

@@ -49,8 +49,8 @@ function getRelativeDateStr(offsetDays: number): string {
 function renderStatusBadge(hasReport: boolean, status: ShiftReportStatus | null) {
   if (!hasReport) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full bg-stone-100 text-stone-700 font-semibold border border-stone-200">
-        <Clock className="w-3.5 h-3.5 text-stone-500" />
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-full bg-cream-100 text-coffee-800 font-semibold border border-cream-200">
+        <Clock className="w-3.5 h-3.5 text-coffee-600" />
         Belum Dibuat
       </span>
     )

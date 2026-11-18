@@ -37,7 +37,7 @@ const statusBadgeConfig: Record<
 > = {
   NOT_CREATED: {
     label: 'Belum Dibuat',
-    bgClass: 'bg-stone-100 text-stone-700 border-stone-200',
+    bgClass: 'bg-cream-100 text-coffee-800 border-cream-200',
     icon: Clock,
   },
   DRAFT: {
@@ -243,9 +243,9 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
               <TrendingUp className="w-3.5 h-3.5 text-amber-300" />
               <span>Monitoring Operasional Harian</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
               Rekap Laporan Harian (Daily Report)
-            </h1>
+            </h2>
             <p className="text-xs sm:text-sm text-cream-200 mt-1 max-w-2xl">
               Perbandingan komparatif Shift 1 (Pagi) vs Shift 2 (Malam), sinkronisasi serah terima stok meja bar, dan ringkasan total omzet kedai.
             </p>

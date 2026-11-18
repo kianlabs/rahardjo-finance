@@ -204,13 +204,13 @@ export function SettingsPage() {
           <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-coffee-500" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari no. mutasi, item, referensi, atau catatan..."
-                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-stone-200 bg-white placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-coffee-700 focus:border-coffee-700"
+                className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-cream-200 bg-white placeholder-coffee-500 focus:outline-none focus:ring-1 focus:ring-coffee-700 focus:border-coffee-700"
               />
             </div>
 
@@ -226,7 +226,7 @@ export function SettingsPage() {
                   setIsLoadingAudit(true)
                   setSelectedMovementType(e.target.value)
                 }}
-                className="text-xs rounded-lg border border-stone-200 bg-white px-2.5 py-2 text-coffee-900 focus:outline-none focus:ring-1 focus:ring-coffee-700 focus:border-coffee-700"
+                className="text-xs rounded-lg border border-cream-200 bg-white px-2.5 py-2 text-coffee-900 focus:outline-none focus:ring-1 focus:ring-coffee-700 focus:border-coffee-700"
               >
                 <option value="ALL">Semua Tipe Mutasi</option>
                 {Object.entries(MOVEMENT_TYPE_LABELS).map(([type, label]) => (
@@ -256,11 +256,11 @@ export function SettingsPage() {
           )}
 
           {/* Table Container */}
-          <div className="bg-white rounded-xl border border-stone-200 shadow-2xs overflow-hidden">
+          <div className="bg-white rounded-xl border border-cream-200 shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-stone-50/90 border-b border-stone-200 text-stone-500 font-semibold uppercase tracking-wider text-[10px]">
+                  <tr className="bg-cream-50/90 border-b border-cream-200 text-coffee-600 font-semibold uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-4">Waktu</th>
                     <th className="py-3 px-4">No. Mutasi</th>
                     <th className="py-3 px-4">Tipe Mutasi</th>
@@ -269,22 +269,22 @@ export function SettingsPage() {
                     <th className="py-3 px-4">Catatan</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 text-stone-800">
+                <tbody className="divide-y divide-cream-100 text-coffee-900">
                   {isLoadingAudit ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-stone-500">
+                      <td colSpan={6} className="py-12 text-center text-coffee-600">
                         <RefreshCw className="w-5 h-5 mx-auto mb-2 animate-spin text-coffee-700" />
                         <p className="text-xs">Memuat data audit log...</p>
                       </td>
                     </tr>
                   ) : filteredRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-stone-400">
-                        <PackageOpen className="w-8 h-8 mx-auto mb-2 opacity-40 text-stone-500" />
-                        <p className="text-xs font-medium text-stone-600">
+                      <td colSpan={6} className="py-12 text-center text-coffee-500">
+                        <PackageOpen className="w-8 h-8 mx-auto mb-2 opacity-40 text-coffee-600" />
+                        <p className="text-xs font-medium text-coffee-700">
                           Belum ada catatan mutasi atau aktivitas audit tercatat.
                         </p>
-                        <p className="text-[11px] text-stone-400 mt-0.5">
+                        <p className="text-[11px] text-coffee-500 mt-0.5">
                           Setiap mutasi stok, kalibrasi, penerimaan, dan opname akan tercatat di sini.
                         </p>
                       </td>
@@ -294,7 +294,7 @@ export function SettingsPage() {
                       const badge = formatMovementBadge(rec.movementType)
                       return (
                         <tr key={rec.id} className="hover:bg-cream-50/50 transition-colors">
-                          <td className="py-3 px-4 whitespace-nowrap text-stone-600 font-medium">
+                          <td className="py-3 px-4 whitespace-nowrap text-coffee-700 font-medium">
                             {rec.formattedDate}
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-coffee-900 font-semibold">
@@ -307,13 +307,13 @@ export function SettingsPage() {
                               {rec.movementTypeLabel}
                             </span>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap text-stone-600">
+                          <td className="py-3 px-4 whitespace-nowrap text-coffee-700">
                             {rec.referenceTypeLabel}
                           </td>
-                          <td className="py-3 px-4 text-stone-700 max-w-xs truncate" title={rec.itemsSummary}>
+                          <td className="py-3 px-4 text-coffee-800 max-w-xs truncate" title={rec.itemsSummary}>
                             {rec.itemsSummary}
                           </td>
-                          <td className="py-3 px-4 text-stone-500 max-w-xs truncate" title={rec.notes || '-'}>
+                          <td className="py-3 px-4 text-coffee-600 max-w-xs truncate" title={rec.notes || '-'}>
                             {rec.notes || '-'}
                           </td>
                         </tr>
@@ -326,7 +326,7 @@ export function SettingsPage() {
 
             {/* Table Footer */}
             {!isLoadingAudit && filteredRecords.length > 0 && (
-              <div className="py-2.5 px-4 bg-stone-50 border-t border-stone-200 text-[11px] text-stone-500 flex justify-between items-center">
+              <div className="py-2.5 px-4 bg-cream-50 border-t border-cream-200 text-[11px] text-coffee-600 flex justify-between items-center">
                 <span>Menampilkan {filteredRecords.length} catatan audit log</span>
                 <span className="flex items-center gap-1 text-emerald-700 font-medium">
                   <ShieldCheck className="w-3.5 h-3.5" />

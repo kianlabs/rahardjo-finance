@@ -10,7 +10,7 @@ export function AppLoading() {
           <path d="M7 4h6.5a4.5 4.5 0 0 1 3.18 7.68L20 20h-3.2l-3.08-7.7H9.5V20H7V4zm2.5 2.5v5.8h4a2.9 2.9 0 0 0 0-5.8h-4z" />
         </svg>
       </div>
-      <p className="text-xs font-semibold text-stone-600 tracking-wider uppercase animate-pulse">
+      <p className="text-xs font-semibold text-coffee-700 tracking-wider uppercase animate-pulse">
         Memuat Rahardjo Coffee...
       </p>
     </div>

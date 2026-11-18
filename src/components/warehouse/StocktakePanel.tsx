@@ -41,7 +41,7 @@ function formatQty(value: string): string {
 
 function statusClass(status: string): string {
   if (status === 'POSTED') return 'bg-emerald-50 text-emerald-800 border-emerald-200'
-  return 'bg-stone-100 text-stone-700 border-stone-200'
+  return 'bg-cream-100 text-coffee-800 border-cream-200'
 }
 
 export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelProps) {
@@ -115,8 +115,8 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-stone-900">Stok opname</h2>
-          <p className="text-[11px] text-stone-500">
+          <h2 className="text-sm font-bold text-coffee-950">Stok opname</h2>
+          <p className="text-[11px] text-coffee-600">
             {canManage
               ? 'Hitung fisik di satu lokasi. Selisih diposting sebagai mutasi.'
               : 'Daftar stok opname yang sudah diposting. Pencatatan dilakukan admin.'}
@@ -151,17 +151,17 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
       )}
 
       {loading ? (
-        <div className="p-6 rounded-xl border border-stone-200 bg-white text-center">
+        <div className="p-6 rounded-xl border border-cream-200 bg-white text-center">
           <Loader2 className="w-5 h-5 mx-auto animate-spin text-coffee-800" />
         </div>
       ) : rows.length === 0 ? (
-        <p className="text-xs text-stone-500 px-1">
+        <p className="text-xs text-coffee-600 px-1">
           {canManage ? 'Belum ada stok opname.' : 'Belum ada stok opname yang diposting.'}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-2xs">
+        <div className="overflow-x-auto rounded-xl border border-cream-200 bg-white shadow-2xs">
           <table className="w-full text-xs text-left">
-            <thead className="bg-stone-50 text-stone-500">
+            <thead className="bg-cream-50 text-coffee-600">
               <tr>
                 <th className="px-3 py-2 font-semibold">Tanggal</th>
                 <th className="px-3 py-2 font-semibold">Lokasi</th>
@@ -176,11 +176,11 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
                 const isPosting = postingId === row.id
                 const isConfirming = confirmId === row.id
                 return (
-                  <tr key={row.id} className="border-t border-stone-100">
-                    <td className="px-3 py-2 text-stone-700">{formatDate(row.countedOn)}</td>
-                    <td className="px-3 py-2 text-stone-900 font-medium">{row.locationName}</td>
-                    <td className="px-3 py-2 text-stone-700 max-w-[220px] truncate">{row.reason}</td>
-                    <td className="px-3 py-2 text-stone-700">{row.lineCount} item</td>
+                  <tr key={row.id} className="border-t border-cream-100">
+                    <td className="px-3 py-2 text-coffee-800">{formatDate(row.countedOn)}</td>
+                    <td className="px-3 py-2 text-coffee-950 font-medium">{row.locationName}</td>
+                    <td className="px-3 py-2 text-coffee-800 max-w-[220px] truncate">{row.reason}</td>
+                    <td className="px-3 py-2 text-coffee-800">{row.lineCount} item</td>
                     <td className="px-3 py-2">
                       <span className={`inline-flex px-2 py-0.5 rounded-full border font-semibold ${statusClass(row.status)}`}>
                         {STATUS_LABEL[row.status] || row.status}
@@ -211,7 +211,7 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
                             <button
                               type="button"
                               onClick={() => setConfirmId(null)}
-                              className="px-2.5 py-1 rounded-lg border border-stone-200 text-stone-600 font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg border border-cream-200 text-coffee-700 font-semibold cursor-pointer"
                             >
                               Batal
                             </button>
@@ -308,16 +308,16 @@ function StocktakeForm({ options, onClose, onCreated }: StocktakeFormProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl border border-stone-200">
-        <div className="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+      <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl border border-cream-200">
+        <div className="px-5 py-4 border-b border-cream-200 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-stone-900">Catat stok opname</h2>
-            <p className="text-[11px] text-stone-500">Hasil hitung menjadi stok setelah posting. Selisih nol tidak membuat mutasi. Draf yang sudah disimpan tidak bisa dihapus dari halaman ini.</p>
+            <h2 className="text-sm font-bold text-coffee-950">Catat stok opname</h2>
+            <p className="text-[11px] text-coffee-600">Hasil hitung menjadi stok setelah posting. Selisih nol tidak membuat mutasi. Draf yang sudah disimpan tidak bisa dihapus dari halaman ini.</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-coffee-500 hover:text-coffee-800 hover:bg-cream-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -339,11 +339,11 @@ function StocktakeForm({ options, onClose, onCreated }: StocktakeFormProps) {
             <>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="space-y-1">
-                  <span className="font-semibold text-stone-700">Lokasi</span>
+                  <span className="font-semibold text-coffee-800">Lokasi</span>
                   <select
                     value={locationId}
                     onChange={(event) => setLocationId(event.target.value)}
-                    className="w-full rounded-lg border border-stone-200 px-3 py-2 text-stone-900"
+                    className="w-full rounded-lg border border-cream-200 px-3 py-2 text-coffee-950"
                   >
                     <option value="">Pilih lokasi</option>
                     {options.locations.map((location) => (
@@ -354,25 +354,25 @@ function StocktakeForm({ options, onClose, onCreated }: StocktakeFormProps) {
                   </select>
                 </label>
                 <label className="space-y-1">
-                  <span className="font-semibold text-stone-700">Tanggal hitung</span>
+                  <span className="font-semibold text-coffee-800">Tanggal hitung</span>
                   <input
                     type="date"
                     value={countedOn}
                     onChange={(event) => setCountedOn(event.target.value)}
-                    className="w-full rounded-lg border border-stone-200 px-3 py-2 text-stone-900"
+                    className="w-full rounded-lg border border-cream-200 px-3 py-2 text-coffee-950"
                   />
                 </label>
               </div>
 
               <label className="block space-y-1">
-                <span className="font-semibold text-stone-700">Alasan</span>
+                <span className="font-semibold text-coffee-800">Alasan</span>
                 <textarea
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
                   rows={2}
                   maxLength={500}
                   placeholder="Contoh: hitung fisik bersama gudang dan bar"
-                  className="w-full rounded-lg border border-stone-200 px-3 py-2 text-stone-900"
+                  className="w-full rounded-lg border border-cream-200 px-3 py-2 text-coffee-950"
                 />
               </label>
 
@@ -383,13 +383,13 @@ function StocktakeForm({ options, onClose, onCreated }: StocktakeFormProps) {
               )}
 
               {locationId && lines.length === 0 && (
-                <p className="text-stone-500">Tidak ada item yang bisa dihitung di lokasi ini.</p>
+                <p className="text-coffee-600">Tidak ada item yang bisa dihitung di lokasi ini.</p>
               )}
 
               {lines.length > 0 && (
-                <div className="overflow-x-auto rounded-xl border border-stone-200">
+                <div className="overflow-x-auto rounded-xl border border-cream-200">
                   <table className="w-full text-left">
-                    <thead className="bg-stone-50 text-stone-500">
+                    <thead className="bg-cream-50 text-coffee-600">
                       <tr>
                         <th className="px-3 py-2 font-semibold">Item</th>
                         <th className="px-3 py-2 font-semibold text-right">Stok sistem</th>
@@ -398,14 +398,14 @@ function StocktakeForm({ options, onClose, onCreated }: StocktakeFormProps) {
                     </thead>
                     <tbody>
                       {lines.map((line) => (
-                        <tr key={line.itemId} className="border-t border-stone-100">
+                        <tr key={line.itemId} className="border-t border-cream-100">
                           <td className="px-3 py-2">
-                            <div className="font-medium text-stone-900">{line.itemName}</div>
-                            <div className="text-[10px] text-stone-400">
+                            <div className="font-medium text-coffee-950">{line.itemName}</div>
+                            <div className="text-[10px] text-coffee-500">
                               {line.itemCode} · {line.baseUnit}
                             </div>
                           </td>
-                          <td className="px-3 py-2 text-right text-stone-700">{formatQty(line.systemQty)}</td>
+                          <td className="px-3 py-2 text-right text-coffee-800">{formatQty(line.systemQty)}</td>
                           <td className="px-3 py-2 text-right">
                             <input
                               type="number"
@@ -416,7 +416,7 @@ function StocktakeForm({ options, onClose, onCreated }: StocktakeFormProps) {
                               onChange={(event) =>
                                 setCounted((current) => ({ ...current, [line.itemId]: event.target.value }))
                               }
-                              className="w-28 rounded-lg border border-stone-200 px-2 py-1 text-right text-stone-900"
+                              className="w-28 rounded-lg border border-cream-200 px-2 py-1 text-right text-coffee-950"
                               aria-label={`Hasil hitung ${line.itemName}`}
                             />
                           </td>
@@ -431,7 +431,7 @@ function StocktakeForm({ options, onClose, onCreated }: StocktakeFormProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-3 py-2 rounded-lg border border-stone-200 text-stone-600 font-semibold cursor-pointer"
+                  className="px-3 py-2 rounded-lg border border-cream-200 text-coffee-700 font-semibold cursor-pointer"
                 >
                   Batal
                 </button>

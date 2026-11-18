@@ -14,7 +14,7 @@ const statusConfig: Record<
   NOT_CREATED: {
     label: 'Belum Dibuat',
     sublabel: 'Belum ada data shift',
-    badgeClass: 'bg-stone-100 text-stone-700 border-stone-200',
+    badgeClass: 'bg-cream-100 text-coffee-800 border-cream-200',
     icon: Clock,
   },
   DRAFT: {

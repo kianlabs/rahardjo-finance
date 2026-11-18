@@ -58,7 +58,7 @@ function renderPageContent(
     default:
       return (
         <Card title="Modul Dalam Pengembangan">
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-coffee-700">
             Modul ini akan dikembangkan pada fase berikutnya sesuai roadmap Notion.
           </p>
         </Card>

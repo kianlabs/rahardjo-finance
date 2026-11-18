@@ -10,12 +10,12 @@ export function WarehouseTransferActions({
   onCancel,
 }: WarehouseTransferActionsProps) {
   return (
-    <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-stone-200">
+    <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-cream-200">
       <button
         type="button"
         onClick={onCancel}
         disabled={isSubmitting}
-        className="px-4 py-2 border border-stone-200 rounded-lg text-stone-700 hover:bg-stone-50 font-medium cursor-pointer disabled:opacity-50"
+        className="px-4 py-2 border border-cream-200 rounded-lg text-coffee-800 hover:bg-cream-50 font-medium cursor-pointer disabled:opacity-50"
       >
         Batal
       </button>

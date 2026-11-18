@@ -33,8 +33,8 @@ function RevenueLockedNotice() {
           </span>
           <h3 className="text-sm font-bold text-coffee-950">Setoran Omzet Kasir</h3>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full bg-stone-100 text-stone-700 font-medium border border-stone-200">
-          <Lock className="w-3.5 h-3.5 text-stone-500" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full bg-cream-100 text-coffee-800 font-medium border border-cream-200">
+          <Lock className="w-3.5 h-3.5 text-coffee-600" />
           Akses Khusus Admin
         </span>
       </div>

@@ -43,9 +43,9 @@ export function ShiftPage({ userId }: ShiftPageProps) {
               <Coffee className="w-3.5 h-3.5 text-amber-300" />
               <span>Alat Kerja Harian Barista</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
               Laporan Shift Operasional Bar
-            </h1>
+            </h2>
             <p className="text-xs sm:text-sm text-cream-200 mt-1 max-w-xl">
               Catat bahan baku masuk dari gudang, kalibrasi grinder mesin kopi, sisa fisik meja bar, dan setoran omzet kasir dalam 5 langkah praktis.
             </p>

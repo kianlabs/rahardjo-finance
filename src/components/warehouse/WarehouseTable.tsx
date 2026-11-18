@@ -20,11 +20,11 @@ export function WarehouseTable({
   const colSpan = showCosts ? 9 : 7
 
   return (
-    <div className="bg-white rounded-xl border border-stone-200/90 shadow-2xs overflow-hidden">
+    <div className="bg-white rounded-xl border border-cream-200/90 shadow-2xs overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="bg-stone-50/80 border-b border-stone-200 text-stone-500 font-semibold uppercase tracking-wider text-[10px]">
+            <tr className="bg-cream-50/80 border-b border-cream-200 text-coffee-600 font-semibold uppercase tracking-wider text-[10px]">
               <th className="py-3 px-4">Kode</th>
               <th className="py-3 px-4">Item</th>
               <th className="py-3 px-4">Satuan</th>
@@ -40,15 +40,15 @@ export function WarehouseTable({
               <th className="py-3 px-4 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-stone-100 text-stone-800">
+          <tbody className="divide-y divide-cream-100 text-coffee-900">
             {items.length === 0 ? (
               <tr>
-                <td colSpan={colSpan} className="py-12 text-center text-stone-400">
-                  <PackageOpen className="w-8 h-8 mx-auto mb-2 opacity-40 text-stone-500" />
-                  <p className="text-xs font-medium text-stone-600">
+                <td colSpan={colSpan} className="py-12 text-center text-coffee-500">
+                  <PackageOpen className="w-8 h-8 mx-auto mb-2 opacity-40 text-coffee-600" />
+                  <p className="text-xs font-medium text-coffee-700">
                     Tidak ada item yang sesuai pencarian atau filter.
                   </p>
-                  <p className="text-[11px] text-stone-400 mt-0.5">
+                  <p className="text-[11px] text-coffee-500 mt-0.5">
                     Coba gunakan kata kunci lain atau pilih filter Semua.
                   </p>
                 </td>
