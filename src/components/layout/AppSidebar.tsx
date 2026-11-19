@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router'
 
 import { NAV_GROUPS, PAGE_ICONS, PAGE_PATHS, pageLabel } from '@/app/navigation'
+import { preloadPage } from '@/app/pageChunks'
 import { BrandMark } from '@/components/common/BrandMark'
 import {
   Sidebar,
@@ -74,7 +75,12 @@ export function AppSidebar({ role, activePage }: AppSidebarProps) {
                         tooltip={pageLabel(id)}
                         className="h-10 md:h-8"
                       >
-                        <NavLink to={PAGE_PATHS[id]} onClick={closeOnMobile}>
+                        <NavLink
+                          to={PAGE_PATHS[id]}
+                          onClick={closeOnMobile}
+                          onPointerEnter={() => preloadPage(id)}
+                          onFocus={() => preloadPage(id)}
+                        >
                           <Icon />
                           <span>{pageLabel(id)}</span>
                         </NavLink>

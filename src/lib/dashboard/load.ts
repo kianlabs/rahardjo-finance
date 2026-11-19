@@ -14,13 +14,15 @@ export interface DashboardLoadResult {
 
 async function fetchTodayShifts(today: string): Promise<TodayShiftStatus[]> {
   try {
-    const { data: shifts } = await supabase.from('shifts').select('id, code, name').order('code')
+    const [{ data: shifts }, { data: reports }] = await Promise.all([
+      supabase.from('shifts').select('id, code, name').order('code'),
+      supabase
+        .from('shift_reports')
+        .select('id, shift_id, incharge_id, status, submitted_at')
+        .eq('report_date', today),
+    ])
     const shiftList = (shifts ?? []) as { id: string; code: string; name: string }[]
 
-    const { data: reports } = await supabase
-      .from('shift_reports')
-      .select('id, shift_id, incharge_id, status, submitted_at')
-      .eq('report_date', today)
 
     const inchargeIds = Array.from(
       new Set(

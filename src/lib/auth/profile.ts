@@ -8,7 +8,18 @@ interface ProfileRow {
   is_active: boolean
 }
 
-export async function fetchUserProfile(
+const inFlight = new Map<string, Promise<UserProfile | null>>()
+
+/** Concurrent callers for the same user (session restore, auth events, sign-in) share one request. */
+export function fetchUserProfile(userId: string): Promise<UserProfile | null> {
+  const pending = inFlight.get(userId)
+  if (pending) return pending
+  const request = requestUserProfile(userId).finally(() => inFlight.delete(userId))
+  inFlight.set(userId, request)
+  return request
+}
+
+async function requestUserProfile(
   userId: string
 ): Promise<UserProfile | null> {
   try {

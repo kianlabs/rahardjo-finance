@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 
-import { listBudgetLines, listExpenses, loadMonthClose } from '@/lib/finance/api'
+import { EMPTY_HPP_ERROR, listBudgetLines, listExpenseCategories, listExpenses, loadMonthClose } from '@/lib/finance/api'
 import { getPreviousYearMonth } from '@/lib/monthly/dateUtils'
 import { unwrap } from './unwrap'
 
@@ -8,13 +8,20 @@ export const financeKeys = {
   all: ['finance'] as const,
   monthClose: (yearMonth: string) => ['finance', 'month-close', yearMonth] as const,
   expenses: () => ['finance', 'expenses'] as const,
+  categories: () => ['finance', 'categories'] as const,
   budget: (yearMonth: string) => ['finance', 'budget', yearMonth] as const,
+}
+
+/** Months without data fail the same way every time, so only transient errors are retried once. */
+function retryMonthClose(failureCount: number, error: Error): boolean {
+  return failureCount < 1 && error.message !== EMPTY_HPP_ERROR
 }
 
 export function useMonthCloseQuery(yearMonth: string) {
   return useQuery({
     queryKey: financeKeys.monthClose(yearMonth),
     queryFn: () => unwrap(loadMonthClose(yearMonth), 'Gagal memuat laba rugi'),
+    retry: retryMonthClose,
   })
 }
 
@@ -42,6 +49,7 @@ export function useMonthCloseTrend(yearMonth: string, count = 6) {
     queries: months.map((month) => ({
       queryKey: financeKeys.monthClose(month),
       queryFn: () => unwrap(loadMonthClose(month), 'Gagal memuat laba rugi'),
+      retry: retryMonthClose,
     })),
     combine: (results) => {
       const points: MonthTrendPoint[] = []
@@ -78,5 +86,12 @@ export function useBudgetLinesQuery(yearMonth: string) {
   return useQuery({
     queryKey: financeKeys.budget(yearMonth),
     queryFn: () => unwrap(listBudgetLines(yearMonth), 'Gagal memuat budget'),
+  })
+}
+
+export function useExpenseCategoriesQuery() {
+  return useQuery({
+    queryKey: financeKeys.categories(),
+    queryFn: () => unwrap(listExpenseCategories(), 'Gagal memuat kategori'),
   })
 }

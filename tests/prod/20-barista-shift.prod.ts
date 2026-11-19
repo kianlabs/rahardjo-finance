@@ -1,0 +1,95 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { mainText, openPage } from './support/helpers.ts'
+import { shiftField, shiftItem } from './support/shift.ts'
+import { BARISTA_STATE, runNames } from './support/state.ts'
+
+test.describe.configure({ mode: 'serial' })
+test.use({ storageState: BARISTA_STATE })
+
+const names = runNames()
+const field = (page: Page, label: string): Locator => shiftField(page, names.itemCoffee, label)
+
+test.describe('Barista di tablet: laporan shift 1', () => {
+  test('navigasi bawah dan mode sentuh aktif', async ({ page }) => {
+    await openPage(page, '/')
+    await expect(page.getByRole('navigation', { name: 'Navigasi cepat' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-density', 'touch')
+  })
+
+  test('mulai draf shift 1 memuat item kopi', async ({ page }) => {
+    await openPage(page, '/shift')
+    const start = page.getByRole('button', { name: 'Mulai buat draf shift' })
+    if (await start.isVisible()) await start.click()
+    await expect(page.getByText(names.itemCoffee).first()).toBeVisible()
+  })
+
+  test('isi stok: stok akhir dihitung, rusak tanpa alasan ditolak, lalu simpan draf', async ({ page }) => {
+    await openPage(page, '/shift')
+    await field(page, 'Masuk 1').fill('1000')
+    await field(page, 'Terjual').fill('200')
+    await field(page, 'Kalibrasi').fill('20')
+    await field(page, 'Rusak/Kedaluwarsa').fill('10')
+    await expect(shiftItem(page, names.itemCoffee).first()).toContainText('770')
+    await page.getByRole('button', { name: 'Simpan draf' }).click()
+    await expect(page.getByText(/Alasan wajib diisi/).first()).toBeVisible()
+    await page.locator('[aria-label="Alasan rusak atau kedaluwarsa"]').first().click()
+    await page.getByRole('option', { name: 'Tumpah saat racik' }).click()
+    await page.getByLabel('Catatan operasional shift').fill(`${names.suffix} catatan shift`)
+    await page.getByRole('button', { name: 'Simpan draf' }).click()
+    await expect(page.getByText(/tersimpan|disimpan/i).first()).toBeVisible()
+  })
+
+  test('stok akhir minus memunculkan peringatan teks', async ({ page }) => {
+    await openPage(page, '/shift')
+    await field(page, 'Terjual').fill('5000')
+    await expect(page.getByText(/minus/i).first()).toBeVisible()
+    await field(page, 'Terjual').fill('200')
+  })
+
+  test('setoran omzet total 1.500.000, lalu kirim laporan lewat dialog konfirmasi', async ({ page }) => {
+    await openPage(page, '/shift')
+    await page.getByRole('radio', { name: /Total/ }).click()
+    await page.fill('#direct-omzet', '1500000')
+    await page.getByRole('button', { name: /Simpan setoran omzet/ }).click()
+    await expect(page.getByText(/Perbarui setoran omzet/).first()).toBeVisible()
+    await page.getByRole('button', { name: 'Simpan draf' }).click()
+    await expect(page.getByText(/tersimpan|disimpan/i).first()).toBeVisible()
+    await page.getByRole('button', { name: /Periksa & kirim laporan/ }).click()
+    await expect(page.getByRole('alertdialog')).toContainText('Kirim laporan shift?')
+    await page.getByRole('button', { name: 'Ya, kirim laporan' }).click()
+    await expect(page.getByText(/Laporan sudah dikirim|Mode hanya baca/i).first()).toBeVisible()
+  })
+
+  test('laporan terkirim tidak bisa diubah barista', async ({ page }) => {
+    await openPage(page, '/shift')
+    await expect(field(page, 'Terjual')).toBeDisabled()
+    await expect(page.getByText('Koreksi laporan terkirim')).toHaveCount(0)
+  })
+})
+
+test.describe('Barista: pembatasan akses keuangan', () => {
+  test('URL keuangan dialihkan ke Beranda tanpa angka Rupiah', async ({ page }) => {
+    const paths = ['/laba-rugi', '/budget', '/pengaturan', '/pembelian', '/pengeluaran', '/hpp', '/laporan', '/pengguna', '/tidak-ada']
+    for (const path of paths) {
+      await page.goto(path)
+      await expect(page.getByText('Shift hari ini').first()).toBeVisible()
+      await expect(page.locator('h1')).toHaveText('Beranda')
+      expect(await mainText(page), `${path}: Rupiah terlihat oleh barista`).not.toMatch(/Rp/)
+    }
+  })
+
+  test('menu samping tidak memuat halaman keuangan', async ({ page }) => {
+    await openPage(page, '/')
+    for (const label of ['Laba Rugi', 'Budget', 'Pembelian', 'Pengeluaran', 'Pengguna', 'Pengaturan', 'Laporan Keuangan']) {
+      await expect(page.getByRole('link', { name: label, exact: true })).toHaveCount(0)
+    }
+  })
+
+  test('laporan harian, rekap bulanan dan gudang tidak menampilkan Rupiah atau omzet', async ({ page }) => {
+    for (const path of ['/harian', '/bulanan', '/gudang']) {
+      await openPage(page, path)
+      const text = await mainText(page)
+      expect(text, `${path}: Rupiah terlihat oleh barista`).not.toMatch(/\bRp\s?\d|1\.500\.000/)
+    }
+  })
+})
