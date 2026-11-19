@@ -43,10 +43,8 @@ test.describe('Koreksi shift dan stock opname (ADMIN)', () => {
     await expect(rowWith(page, names.itemCoffee)).toContainText('3.900')
   })
 
-  test('HPP bulan ini tidak berubah setelah koreksi (masalah diketahui: koreksi menggandakan konsumsi)', async ({ page }) => {
-    // get_hpp_month sums SOLD/CALIBRATION/WASTE movements but ignores the "KOREKSI: offset" movements, so
-    // every shift correction adds the shift's consumption again. test.fail() flags it when it is fixed.
-    test.fail(true, 'get_hpp_month tidak mengurangi offset koreksi shift; HPP naik setelah koreksi.')
+  test('HPP bulan ini tidak berlipat setelah koreksi', async ({ page }) => {
+    // get_hpp_month mengurangi offset koreksi (migrasi 20261120000001), jadi konsumsi shift dihitung sekali.
     await openPage(page, '/hpp')
     await expect(rowWith(page, names.itemCoffee)).toContainText('36.800')
   })
