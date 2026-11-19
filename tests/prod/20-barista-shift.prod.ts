@@ -19,6 +19,10 @@ test.describe('Barista di tablet: laporan shift 1', () => {
   test('mulai draf shift 1 memuat item kopi', async ({ page }) => {
     await openPage(page, '/shift')
     const start = page.getByRole('button', { name: 'Mulai buat draf shift' })
+    // Jaringan production lebih lambat: tunggu status laporan dimuat (tombol mulai ATAU stok awal), bukan cek sesaat.
+    await expect(start.or(shiftOpening(page, names.itemCoffee).first())).toBeVisible()
+    // Tombol Mulai sempat hilang saat status shift yang baru dipilih dimuat; tunggu jaringan tenang sebelum memutuskan.
+    await page.waitForLoadState('networkidle')
     if (await start.isVisible()) await start.click()
     await expect(page.getByText(names.itemCoffee).first()).toBeVisible()
   })
@@ -73,8 +77,10 @@ test.describe('Barista di tablet: stok awal shift 2', () => {
   test('draf shift 2 dibuka dengan stok awal = stok akhir shift 1', async ({ page }) => {
     await openPage(page, '/shift')
     await page.getByRole('button', { name: /Shift 2/ }).click()
+    // Draf Shift 2 belum ada pada titik ini. Menunggu tombol Mulai menghindari membaca sisa tabel Shift 1 yang masih tampil.
     const start = page.getByRole('button', { name: 'Mulai buat draf shift' })
-    if (await start.isVisible()) await start.click()
+    await expect(start).toBeVisible()
+    await start.click()
     await expect(shiftOpening(page, names.itemCoffee).first()).toHaveText('770')
     await expect(page.getByLabel('Stok awal')).toHaveCount(0)
   })
