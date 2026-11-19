@@ -12,7 +12,8 @@
     "e2e:env": "node tests/e2e/support/write-env.mjs",
     "e2e:reset": "node tests/e2e/support/reset-db.mjs",
     "test:e2e": "playwright test",
-    "test:e2e:failed": "playwright test --last-failed"
+    "test:e2e:failed": "playwright test --last-failed",
+    "test:prod": "playwright test -c playwright.prod.config.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.1",

@@ -64,3 +64,6 @@ tests/e2e/.auth/
 
 # Cloudflare wrangler local state
 .wrangler/
+tests/prod/.auth/
+test-results-prod/
+playwright-report-prod/
