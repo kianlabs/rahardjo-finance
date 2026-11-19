@@ -1,7 +1,7 @@
 import { Banknote, Calculator, Coins, Percent, PiggyBank, Receipt, Scale, TrendingUp } from 'lucide-react'
 
 import { KpiCard } from '@/components/common/KpiCard'
-import type { PnlView } from '@/lib/finance/calc'
+import { pnlNetProfit, type PnlView } from '@/lib/finance/calc'
 import { formatPercentFromRate } from '@/lib/finance/money'
 import { MoneyOrPending, Rupiah } from './formParts'
 import { HppItemsCard } from './HppItemsCard'
@@ -32,8 +32,9 @@ function ProfitCards({ pnl }: { pnl: PnlView }) {
     )
   }
   const after = pnl.profitAfterIncentiveAndTax
+  const net = pnlNetProfit(pnl)
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       <KpiCard label="Laba kotor" value={<Rupiah value={pnl.grossProfit} />} icon={TrendingUp} tone={pnl.grossProfit < 0 ? 'bad' : 'good'} hint="Omzet shift tercatat dikurangi HPP aktual." />
       <KpiCard
         label="Insentif"
@@ -52,7 +53,14 @@ function ProfitCards({ pnl }: { pnl: PnlView }) {
         value={<MoneyOrPending value={after} />}
         icon={PiggyBank}
         tone={after === null ? 'neutral' : after < 0 ? 'bad' : 'good'}
-        hint="Pengeluaran lain tidak dipotong di sini. Laba bersih tidak dihitung."
+        hint="Sebelum dipotong biaya operasional."
+      />
+      <KpiCard
+        label="Laba bersih"
+        value={<MoneyOrPending value={net} />}
+        icon={PiggyBank}
+        tone={net === null ? 'neutral' : net < 0 ? 'bad' : 'good'}
+        hint="Laba kotor dikurangi biaya operasional, insentif, dan pajak."
       />
     </div>
   )
@@ -87,7 +95,7 @@ export function FinanceSummaryCards({ pnl, monthLabel, scope = 'full' }: Finance
             label="Pengeluaran lain"
             value={<Rupiah value={pnl.otherExpenses} />}
             icon={Receipt}
-            hint="Jumlah pengeluaran pada bulan ini. Angka ini tidak dipotong dari laba."
+            hint="Biaya operasional bulan ini. Dikurangkan pada laba bersih."
           />
         )}
       </div>

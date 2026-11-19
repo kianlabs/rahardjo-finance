@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  AUTO_COMPUTED_CATEGORY_MESSAGE,
   budgetLineInputSchema,
   expenseCategoryInputSchema,
   expenseInputSchema,
@@ -21,6 +22,14 @@ describe('finance input schemas', () => {
     expect(expenseCategoryInputSchema.safeParse({ name: '  Kategori uji  ' }).success).toBe(true)
   })
 
+  it.each(['Insentif', 'pajak bulanan', 'PAJAK', 'Biaya Insentif Barista', 'Pajak & Retribusi'])(
+    'menolak kategori %s karena dihitung otomatis',
+    (name) => {
+      const result = expenseCategoryInputSchema.safeParse({ name })
+      expect(result.success).toBe(false)
+      expect(result.error?.issues[0]?.message).toBe(AUTO_COMPUTED_CATEGORY_MESSAGE)
+    },
+  )
   it('menolak kategori kosong', () => {
     expect(expenseCategoryInputSchema.safeParse({ name: '   ' }).success).toBe(false)
   })

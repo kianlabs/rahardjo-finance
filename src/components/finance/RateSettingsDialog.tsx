@@ -86,6 +86,9 @@ export function RateSettingsDialog({ open, onOpenChange, incentiveRate, taxRate,
               </form>
             )
           })}
+          <p className="text-sm text-muted-foreground">
+            Tarif berlaku untuk semua bulan; mengubahnya menghitung ulang bulan sebelumnya.
+          </p>
           <FormAlert message={saveError} />
         </div>
       </DialogContent>

@@ -50,13 +50,6 @@ export function buildPnlStatement(pnl: PnlView, mode: HppMode): PnlStatement {
   }
 }
 
-/**
- * Laba bersih as on the original Laba Rugi page:
- * laba kotor − biaya operasional − insentif − pajak. Null while any part is unknown.
- */
-export function netProfit(afterIncentiveAndTax: number | null, operatingExpenses: number): number | null {
-  return afterIncentiveAndTax === null ? null : afterIncentiveAndTax - operatingExpenses
-}
 
 export interface ExpenseLine {
   label: string

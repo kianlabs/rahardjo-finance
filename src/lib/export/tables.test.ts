@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DailyItemRow } from '../daily/aggregate'
 import type { DailyRevenueSummary } from '../daily/revenue'
-import type { PnlView } from '../finance/calc'
+import { pnlNetProfit, type PnlView } from '../finance/calc'
 import type { MonthlyItemUsage } from '../monthly/types'
 import {
   buildDailyTable,
@@ -118,6 +118,14 @@ describe('buildFinanceTables', () => {
     expect(tables[1].rows[0]).toEqual([1, 'Susu', 2, 'Belum ada biaya', 'Belum dihitung'])
   })
 
+  it('should export laba bersih using the shared net profit function', () => {
+    const ready = { ...pnl, profitAfterIncentiveAndTax: 206550, otherExpenses: 40 }
+    const row = buildFinanceTables(ready)[0].rows.find((r) => r[0] === 'Laba bersih')
+    expect(row?.[1]).toBe(pnlNetProfit(ready))
+    expect(row?.[1]).toBe(206510)
+    const pending = buildFinanceTables(pnl)[0].rows.find((r) => r[0] === 'Laba bersih')
+    expect(pending?.[1]).toBe('Belum dihitung')
+  })
   it('should omit the item table when there are no items', () => {
     expect(buildFinanceTables({ ...pnl, items: [] })).toHaveLength(1)
   })

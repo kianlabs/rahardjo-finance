@@ -24,6 +24,17 @@ export interface PnlView {
   otherExpenses: number
 }
 
+/**
+ * Laba bersih: laba kotor − biaya operasional − insentif − pajak.
+ * `afterIncentiveAndTax` is laba kotor − insentif − pajak. Null while any part is unknown.
+ * The only place this formula lives (Laba Rugi, Laporan and exports all call it).
+ */
+export function netProfit(afterIncentiveAndTax: number | null, operatingExpenses: number): number | null {
+  return afterIncentiveAndTax === null ? null : afterIncentiveAndTax - operatingExpenses
+}
+export function pnlNetProfit(pnl: Pick<PnlView, 'profitAfterIncentiveAndTax' | 'otherExpenses'>): number | null {
+  return netProfit(pnl.profitAfterIncentiveAndTax, pnl.otherExpenses)
+}
 export function budgetRemaining(plannedAmount: number, actualAmount: number): number {
   return plannedAmount - actualAmount
 }

@@ -29,8 +29,16 @@ const optionalText = (max: number, label: string) =>
     .optional()
     .or(z.literal(''))
 
+const AUTO_COMPUTED_CATEGORY = /insentif|pajak/i
+export const AUTO_COMPUTED_CATEGORY_MESSAGE =
+  'Insentif dan pajak dihitung otomatis dari tarif di Laba Rugi; jangan dicatat sebagai pengeluaran.'
 export const expenseCategoryInputSchema = z.object({
-  name: z.string().trim().min(1, 'Nama kategori wajib diisi').max(80, 'Nama kategori maksimal 80 karakter'),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Nama kategori wajib diisi')
+    .max(80, 'Nama kategori maksimal 80 karakter')
+    .refine((value) => !AUTO_COMPUTED_CATEGORY.test(value), { message: AUTO_COMPUTED_CATEGORY_MESSAGE }),
 })
 
 export const expenseInputSchema = z.object({

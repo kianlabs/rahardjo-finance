@@ -1,10 +1,9 @@
 import { ChartCard } from '@/components/charts/ChartCard'
 import { HorizontalBarChart, type BarDatum } from '@/components/charts/HorizontalBarChart'
-import type { PnlView } from '@/lib/finance/calc'
-import { netProfit } from './pnlStatement'
+import { pnlNetProfit, type PnlView } from '@/lib/finance/calc'
 
 function buildBreakdown(pnl: PnlView): BarDatum[] {
-  const net = netProfit(pnl.profitAfterIncentiveAndTax, pnl.otherExpenses)
+  const net = pnlNetProfit(pnl)
   const rows: (BarDatum | null)[] = [
     { key: 'revenue', label: 'Omzet shift', value: pnl.recordedRevenue, color: 'var(--chart-1)' },
     pnl.actualHpp === null ? null : { key: 'hpp', label: 'HPP aktual', value: pnl.actualHpp, color: 'var(--chart-4)' },

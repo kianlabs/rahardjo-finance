@@ -1,6 +1,6 @@
 import type { DailyItemRow } from '../daily/aggregate'
 import type { DailyRevenueSummary } from '../daily/revenue'
-import type { PnlView } from '../finance/calc'
+import { pnlNetProfit, type PnlView } from '../finance/calc'
 import type { MonthlyItemUsage } from '../monthly/types'
 
 export type ExportCell = string | number | null | undefined
@@ -134,6 +134,11 @@ export function buildFinanceSummaryTable(pnl: PnlView, monthLabel?: string): Exp
       'Laba Setelah Insentif dan Pajak',
       pnl.profitAfterIncentiveAndTax ?? 'Belum dihitung',
       'Laba kotor dikurangi insentif dan pajak',
+    ],
+    [
+      'Laba bersih',
+      pnlNetProfit(pnl) ?? 'Belum dihitung',
+      'Laba kotor dikurangi biaya operasional, insentif, dan pajak',
     ],
   )
   return { name: 'Ringkasan', headers: ['Komponen Laporan', 'Nilai', 'Keterangan'], rows }

@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 
 import { Money } from '@/components/common/Money'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
+import { netProfit } from '@/lib/finance/calc'
 import { formatPercentFromRate } from '@/lib/finance/money'
 import { cn } from '@/lib/utils'
 import { MoneyOrPending } from './formParts'
-import { netProfit, type ExpenseLine, type HppMode, type PnlStatement } from './pnlStatement'
+import { type ExpenseLine, type HppMode, type PnlStatement } from './pnlStatement'
 
 interface PnlStatementTableProps {
   statement: PnlStatement
