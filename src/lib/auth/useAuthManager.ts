@@ -77,9 +77,13 @@ function useAuthSessionListener(syncUser: (id: string | null) => Promise<void>) 
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (!active) return
-      await syncUser(session?.user?.id ?? null)
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // load() already restores the session; INITIAL_SESSION would repeat the profile fetch.
+      if (!active || event === 'INITIAL_SESSION') return
+      // Deferred so Supabase calls made by syncUser never run inside the auth lock held during this callback.
+      setTimeout(() => {
+        if (active) void syncUser(session?.user?.id ?? null)
+      }, 0)
     })
 
     return () => {

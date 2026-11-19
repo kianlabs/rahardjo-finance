@@ -5,10 +5,14 @@ import { BrowserRouter } from 'react-router'
 
 import '@/index.css'
 import App from '@/App'
+import { loadFonts } from '@/app/loadFonts'
+import { preloadCurrentPageForReturningUser } from '@/app/pageChunks'
 import { createQueryClient } from '@/app/queryClient'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthProvider } from '@/lib/auth/AuthProvider'
 
+loadFonts()
+preloadCurrentPageForReturningUser(window.location.pathname)
 const queryClient = createQueryClient()
 const rootElement = document.getElementById('root')
 

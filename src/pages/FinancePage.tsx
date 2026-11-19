@@ -9,6 +9,7 @@ import { RateSettingsDialog } from '@/components/finance/RateSettingsDialog'
 import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
+import { EMPTY_HPP_ERROR } from '@/lib/finance/api'
 import { buildFinanceTables } from '@/lib/export/tables'
 import { currentYearMonth } from '@/lib/finance/presentation'
 import { financeViewSections, type FinanceView } from '@/lib/finance/view'
@@ -17,7 +18,6 @@ import { useMonthCloseQuery } from '@/queries/finance'
 import { errorMessage } from '@/queries/unwrap'
 import type { PageId } from '@/types/navigation'
 
-const EMPTY_HPP_ERROR = 'HPP tidak mengembalikan ringkasan bulan ini.'
 
 interface FinancePageProps {
   onNavigate?: (page: PageId) => void

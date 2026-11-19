@@ -221,20 +221,21 @@ export async function listBudgetLines(yearMonth: string): Promise<{
     return { data: null, error: 'Bulan anggaran tidak valid.' }
   }
 
-  const { data: period, error: periodError } = await supabase
-    .from('budget_periods')
-    .select('id, budget_lines(id, category_id, planned_amount, expense_categories(name))')
-    .eq('period_month', range.startDate)
-    .maybeSingle()
-
+  const [periodRes, expenseRes] = await Promise.all([
+    supabase
+      .from('budget_periods')
+      .select('id, budget_lines(id, category_id, planned_amount, expense_categories(name))')
+      .eq('period_month', range.startDate)
+      .maybeSingle(),
+    supabase
+      .from('expenses')
+      .select('category_id, amount')
+      .gte('expense_date', range.startDate)
+      .lt('expense_date', range.endDateExclusive),
+  ])
+  const { data: period, error: periodError } = periodRes
+  const { data: expenses, error: expenseError } = expenseRes
   if (periodError) return { data: null, error: formatDbError(periodError, 'Gagal memuat anggaran.') }
-
-  const { data: expenses, error: expenseError } = await supabase
-    .from('expenses')
-    .select('category_id, amount')
-    .gte('expense_date', range.startDate)
-    .lt('expense_date', range.endDateExclusive)
-
   if (expenseError) return { data: null, error: formatDbError(expenseError, 'Gagal memuat pengeluaran bulan ini.') }
 
   const actualByCategory = new Map<string, number>()
@@ -491,6 +492,8 @@ interface HppRpcRow {
   recorded_revenue: unknown
 }
 
+/** Returned when a month has no HPP summary yet; retrying cannot change it. */
+export const EMPTY_HPP_ERROR = 'HPP tidak mengembalikan ringkasan bulan ini.'
 export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthClose | null; error: string | null }> {
   let range: { startDate: string; endDateExclusive: string }
   try {
@@ -515,7 +518,7 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
 
   const hppRows = (hppRes.data ?? []) as HppRpcRow[]
   if (hppRows.length === 0) {
-    return { data: null, error: 'HPP tidak mengembalikan ringkasan bulan ini.' }
+    return { data: null, error: EMPTY_HPP_ERROR }
   }
 
   const recordedRevenue = requireNumber(hppRows[0]?.recorded_revenue)

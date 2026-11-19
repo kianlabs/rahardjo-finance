@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-
+import { useState } from 'react'
 import { BudgetLinesCard } from '@/components/finance/BudgetLinesCard'
 import { BudgetPlanForm } from '@/components/finance/BudgetPlanForm'
 import { BudgetVsActualCard } from '@/components/finance/BudgetVsActualCard'
@@ -8,47 +7,26 @@ import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ErrorState } from '@/components/ui/states'
-import {
-  listBudgetLines,
-  listExpenseCategories,
-  type BudgetLineRow,
-  type ExpenseCategoryRow,
-} from '@/lib/finance/api'
 import { currentYearMonth } from '@/lib/finance/presentation'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
+import { useBudgetLinesQuery, useExpenseCategoriesQuery } from '@/queries/finance'
+import { errorMessage } from '@/queries/unwrap'
 
 export function BudgetPage() {
   const [yearMonth, setYearMonth] = useState(currentYearMonth)
-  const [categories, setCategories] = useState<ExpenseCategoryRow[]>([])
-  const [lines, setLines] = useState<BudgetLineRow[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [reloadKey, setReloadKey] = useState(0)
+  const categoriesQuery = useExpenseCategoriesQuery()
+  const linesQuery = useBudgetLinesQuery(yearMonth)
   const invalidateFinance = useInvalidateFinance()
-
-  const activeCategories = categories.filter((category) => category.isActive)
+  const activeCategories = (categoriesQuery.data ?? []).filter((category) => category.isActive)
+  const lines = linesQuery.data ?? []
+  const isLoading = categoriesQuery.isPending || linesQuery.isPending
+  const failure = categoriesQuery.error ?? linesQuery.error
+  const error = failure ? errorMessage(failure) : null
   const monthLabel = formatMonthIndonesian(yearMonth)
 
-  useEffect(() => {
-    let cancelled = false
-    async function load() {
-      setIsLoading(true)
-      const [categoryResult, lineResult] = await Promise.all([listExpenseCategories(), listBudgetLines(yearMonth)])
-      if (cancelled) return
-      setCategories(categoryResult.data ?? [])
-      setLines(lineResult.data ?? [])
-      setError(categoryResult.error || lineResult.error)
-      setIsLoading(false)
-    }
-    void load()
-    return () => {
-      cancelled = true
-    }
-  }, [yearMonth, reloadKey])
-
-  function handleSaved() {
-    setReloadKey((value) => value + 1)
-    invalidateFinance()
+  function retry() {
+    void categoriesQuery.refetch()
+    void linesQuery.refetch()
   }
 
   return (
@@ -64,7 +42,7 @@ export function BudgetPage() {
         />
       </div>
 
-      {error && <ErrorState message={error} onRetry={() => setReloadKey((value) => value + 1)} />}
+      {error && <ErrorState message={error} onRetry={retry} />}
 
       <div className="grid gap-4 md:gap-6 lg:grid-cols-5">
         <BudgetVsActualCard className="lg:col-span-3" yearMonth={yearMonth} monthLabel={monthLabel} />
@@ -74,7 +52,7 @@ export function BudgetPage() {
           monthLabel={monthLabel}
           categories={activeCategories}
           isLoading={isLoading}
-          onSaved={handleSaved}
+          onSaved={invalidateFinance}
         />
       </div>
 

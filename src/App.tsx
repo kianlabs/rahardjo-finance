@@ -4,30 +4,45 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { Toaster } from 'sonner'
 
 import { PAGE_PATHS, pageIdFromPath } from '@/app/navigation'
+import {
+  loadBudgetPage,
+  loadDailyReportPage,
+  loadDashboardPage,
+  loadExpensePage,
+  loadFinancePage,
+  loadMasterDataPanel,
+  loadMonthlyPage,
+  loadPurchasePage,
+  loadReportsPage,
+  loadSettingsPage,
+  loadShiftPage,
+  loadUsersPage,
+  loadWarehousePage,
+  preloadPagesWhenIdle,
+} from '@/app/pageChunks'
 import { AppLoading } from '@/components/common/AppLoading'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Skeleton } from '@/components/ui/skeleton'
 import { OfflineNotice } from '@/components/ui/states'
-import { canAccess, defaultPageFor } from '@/lib/auth/access'
+import { allowedPages, canAccess, defaultPageFor } from '@/lib/auth/access'
 import type { UserProfile } from '@/lib/auth/types'
 import { useAuth } from '@/lib/auth/useAuth'
 import { LoginPage } from '@/pages/LoginPage'
 import { PAGES, type PageId } from '@/types/navigation'
 
-const MasterDataPanel = lazy(() => import('@/components/master/MasterDataPanel').then((m) => ({ default: m.MasterDataPanel })))
-const BudgetPage = lazy(() => import('@/pages/BudgetPage').then((m) => ({ default: m.BudgetPage })))
-const DailyReportPage = lazy(() => import('@/pages/DailyReportPage').then((m) => ({ default: m.DailyReportPage })))
-const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
-const ExpensePage = lazy(() => import('@/pages/ExpensePage').then((m) => ({ default: m.ExpensePage })))
-const FinancePage = lazy(() => import('@/pages/FinancePage').then((m) => ({ default: m.FinancePage })))
-const MonthlyPage = lazy(() => import('@/pages/MonthlyPage').then((m) => ({ default: m.MonthlyPage })))
-const PurchasePage = lazy(() => import('@/pages/PurchasePage').then((m) => ({ default: m.PurchasePage })))
-const ReportsPage = lazy(() => import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })))
-const SettingsPage = lazy(() => import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
-const ShiftPage = lazy(() => import('@/pages/ShiftPage').then((m) => ({ default: m.ShiftPage })))
-const UsersPage = lazy(() => import('@/pages/UsersPage').then((m) => ({ default: m.UsersPage })))
-const WarehousePage = lazy(() => import('@/pages/WarehousePage').then((m) => ({ default: m.WarehousePage })))
-
+const MasterDataPanel = lazy(() => loadMasterDataPanel().then((m) => ({ default: m.MasterDataPanel })))
+const BudgetPage = lazy(() => loadBudgetPage().then((m) => ({ default: m.BudgetPage })))
+const DailyReportPage = lazy(() => loadDailyReportPage().then((m) => ({ default: m.DailyReportPage })))
+const DashboardPage = lazy(() => loadDashboardPage().then((m) => ({ default: m.DashboardPage })))
+const ExpensePage = lazy(() => loadExpensePage().then((m) => ({ default: m.ExpensePage })))
+const FinancePage = lazy(() => loadFinancePage().then((m) => ({ default: m.FinancePage })))
+const MonthlyPage = lazy(() => loadMonthlyPage().then((m) => ({ default: m.MonthlyPage })))
+const PurchasePage = lazy(() => loadPurchasePage().then((m) => ({ default: m.PurchasePage })))
+const ReportsPage = lazy(() => loadReportsPage().then((m) => ({ default: m.ReportsPage })))
+const SettingsPage = lazy(() => loadSettingsPage().then((m) => ({ default: m.SettingsPage })))
+const ShiftPage = lazy(() => loadShiftPage().then((m) => ({ default: m.ShiftPage })))
+const UsersPage = lazy(() => loadUsersPage().then((m) => ({ default: m.UsersPage })))
+const WarehousePage = lazy(() => loadWarehousePage().then((m) => ({ default: m.WarehousePage })))
 function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: boolean): ReactNode {
   switch (page) {
     case 'dashboard':
@@ -62,6 +77,8 @@ function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: b
 }
 
 function MainLayout({ profile }: { profile: UserProfile }) {
+  const role = profile.role
+  useEffect(() => preloadPagesWhenIdle(allowedPages(role)), [role])
   const navigate = useNavigate()
   const location = useLocation()
   const defaultPage = defaultPageFor(profile.role)
