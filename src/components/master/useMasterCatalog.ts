@@ -8,7 +8,7 @@ export type MasterAction = () => Promise<MasterMutation>
 /** Runs a mutation; resolves with the error message, or null on success. */
 export type RunMasterAction = (action: MasterAction, success: string) => Promise<string | null>
 
-export function useMasterCatalog() {
+export function useMasterCatalog(includeCosts: boolean) {
   const [catalog, setCatalog] = useState<MasterCatalog | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -16,15 +16,15 @@ export function useMasterCatalog() {
 
   const reload = useCallback(async () => {
     setLoading(true)
-    const result = await fetchMasterCatalog()
+    const result = await fetchMasterCatalog(includeCosts)
     setCatalog(result.data)
     setError(result.error)
     setLoading(false)
-  }, [])
+  }, [includeCosts])
 
   useEffect(() => {
     let cancelled = false
-    fetchMasterCatalog().then((result) => {
+    fetchMasterCatalog(includeCosts).then((result) => {
       if (cancelled) return
       setCatalog(result.data)
       setError(result.error)
@@ -33,7 +33,7 @@ export function useMasterCatalog() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [includeCosts])
 
   const run: RunMasterAction = useCallback(
     async (action, success) => {

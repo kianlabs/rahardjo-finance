@@ -28,7 +28,7 @@ const TABS = [
 // - Konversi satuan TETAP Admin-only (doc 03: Finance/ADMIN-controlled).
 // - Harga acuan + batas pemakaian item TETAP Admin-only (kolom keuangan).
 export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
-  const { catalog, loading, error, setError, busy, run, reload } = useMasterCatalog()
+  const { catalog, loading, error, setError, busy, run, reload } = useMasterCatalog(isAdmin)
   const [actionError, setActionError] = useState<string | null>(null)
 
   const canEditBasic = true
