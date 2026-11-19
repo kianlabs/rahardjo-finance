@@ -17,7 +17,7 @@ export function AccountActionCell({ account, actions }: AccountActionCellProps) 
   const isSelf = account.id === actions.currentUserId
   const blockSelf = isSelf && account.isActive
   return (
-    <div className="flex flex-wrap justify-end gap-2">
+    <div className="flex flex-nowrap justify-end gap-2">
       <Button variant="outline" size="sm" onClick={() => actions.onResetPin(account)}>
         <KeyRound />
         Reset PIN

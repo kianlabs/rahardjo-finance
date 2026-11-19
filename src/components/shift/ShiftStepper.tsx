@@ -50,7 +50,7 @@ export function ShiftStepper({ steps }: ShiftStepperProps) {
               </span>
               <span
                 className={cn(
-                  'line-clamp-2 text-[11px] leading-tight sm:text-xs',
+                  'line-clamp-3 text-[11px] leading-tight sm:line-clamp-2 sm:text-xs',
                   step.done || isCurrent ? 'font-medium text-foreground' : 'text-muted-foreground',
                 )}
               >
