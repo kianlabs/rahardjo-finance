@@ -4,6 +4,8 @@ import {
   budgetRemaining,
   buildPnlView,
   lineAmount,
+  netProfit,
+  pnlNetProfit,
   purchaseSettlement,
   sumAmounts,
 } from './calc'
@@ -136,5 +138,12 @@ describe('readNumeric', () => {
     expect(readNumeric('1750.00')).toBe(1750)
     expect(readNumeric(null)).toBeNull()
     expect(readNumeric('')).toBeNull()
+  })
+  it('menghitung laba bersih = laba kotor - insentif - pajak - biaya operasional', () => {
+    expect(netProfit(206550, 40)).toBe(206510)
+    expect(netProfit(100, 250)).toBe(-150)
+    expect(netProfit(null, 40)).toBeNull()
+    expect(pnlNetProfit({ profitAfterIncentiveAndTax: 206550, otherExpenses: 40 })).toBe(206510)
+    expect(pnlNetProfit({ profitAfterIncentiveAndTax: null, otherExpenses: 0 })).toBeNull()
   })
 })

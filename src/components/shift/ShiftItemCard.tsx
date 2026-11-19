@@ -55,10 +55,10 @@ export function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCa
             <Lock className="size-3.5 text-muted-foreground" aria-hidden="true" />
             Stok awal
           </span>
-          <div className="num flex h-11 items-center justify-end rounded-md border bg-muted px-3 text-base text-muted-foreground">
+          <div data-testid="opening-qty" className="num flex h-11 items-center justify-end rounded-md border bg-muted px-3 text-base text-muted-foreground">
             {line.opening_qty}
           </div>
-          <span className="text-xs text-muted-foreground">Otomatis</span>
+          <span className="text-xs text-muted-foreground">Otomatis dari stok bar</span>
         </div>
         {NUMERIC_FIELDS.map(({ field, label, hint }) => (
           <div key={field} className="grid gap-1.5">

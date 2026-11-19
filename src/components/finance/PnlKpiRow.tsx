@@ -2,9 +2,8 @@ import { Banknote, Percent, PiggyBank, TrendingUp } from 'lucide-react'
 
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
-import type { PnlView } from '@/lib/finance/calc'
+import { pnlNetProfit, type PnlView } from '@/lib/finance/calc'
 import { MoneyOrPending } from './formParts'
-import { netProfit } from './pnlStatement'
 
 const INCOMPLETE_HINT = 'HPP aktual belum lengkap'
 
@@ -18,7 +17,7 @@ function ratioHint(value: number | null, revenue: number, suffix: string) {
 export function PnlKpiRow({ pnl }: { pnl: PnlView }) {
   const revenue = pnl.recordedRevenue
   const gross = pnl.grossProfit
-  const net = netProfit(pnl.profitAfterIncentiveAndTax, pnl.otherExpenses)
+  const net = pnlNetProfit(pnl)
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <KpiCard label="Omzet shift tercatat" value={<Money value={revenue} />} icon={Banknote} hint="Dari laporan shift bulan ini" />

@@ -55,7 +55,7 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
       <EmptyState
         icon={<PackageOpen />}
         title="Belum ada bahan baku untuk shift ini"
-        description="Pastikan master data bahan baku sudah aktif, atau buat draf untuk memuat stok awal meja bar."
+        description="Pastikan master data bahan baku sudah aktif, atau buat draf agar stok awal terisi otomatis dari stok bar."
       />
     )
   }

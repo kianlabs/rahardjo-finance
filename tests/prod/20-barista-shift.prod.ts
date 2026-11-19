@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mainText, openPage } from './support/helpers.ts'
-import { shiftField, shiftItem } from './support/shift.ts'
+import { shiftField, shiftItem, shiftOpening } from './support/shift.ts'
 import { BARISTA_STATE, runNames } from './support/state.ts'
 
 test.describe.configure({ mode: 'serial' })
@@ -19,12 +19,18 @@ test.describe('Barista di tablet: laporan shift 1', () => {
   test('mulai draf shift 1 memuat item kopi', async ({ page }) => {
     await openPage(page, '/shift')
     const start = page.getByRole('button', { name: 'Mulai buat draf shift' })
+    // Jaringan production lebih lambat: tunggu status laporan dimuat (tombol mulai ATAU stok awal), bukan cek sesaat.
+    await expect(start.or(shiftOpening(page, names.itemCoffee).first())).toBeVisible()
+    // Tombol Mulai sempat hilang saat status shift yang baru dipilih dimuat; tunggu jaringan tenang sebelum memutuskan.
+    await page.waitForLoadState('networkidle')
     if (await start.isVisible()) await start.click()
     await expect(page.getByText(names.itemCoffee).first()).toBeVisible()
   })
 
   test('isi stok: stok akhir dihitung, rusak tanpa alasan ditolak, lalu simpan draf', async ({ page }) => {
     await openPage(page, '/shift')
+    await expect(shiftOpening(page, names.itemCoffee).first()).toBeVisible()
+    await expect(page.getByLabel('Stok awal')).toHaveCount(0)
     await field(page, 'Masuk 1').fill('1000')
     await field(page, 'Terjual').fill('200')
     await field(page, 'Kalibrasi').fill('20')
@@ -67,6 +73,18 @@ test.describe('Barista di tablet: laporan shift 1', () => {
   })
 })
 
+test.describe('Barista di tablet: stok awal shift 2', () => {
+  test('draf shift 2 dibuka dengan stok awal = stok akhir shift 1', async ({ page }) => {
+    await openPage(page, '/shift')
+    await page.getByRole('button', { name: /Shift 2/ }).click()
+    // Draf Shift 2 belum ada pada titik ini. Menunggu tombol Mulai menghindari membaca sisa tabel Shift 1 yang masih tampil.
+    const start = page.getByRole('button', { name: 'Mulai buat draf shift' })
+    await expect(start).toBeVisible()
+    await start.click()
+    await expect(shiftOpening(page, names.itemCoffee).first()).toHaveText('770')
+    await expect(page.getByLabel('Stok awal')).toHaveCount(0)
+  })
+})
 test.describe('Barista: pembatasan akses keuangan', () => {
   test('URL keuangan dialihkan ke Beranda tanpa angka Rupiah', async ({ page }) => {
     const paths = ['/laba-rugi', '/budget', '/pengaturan', '/pembelian', '/pengeluaran', '/hpp', '/laporan', '/pengguna', '/tidak-ada']

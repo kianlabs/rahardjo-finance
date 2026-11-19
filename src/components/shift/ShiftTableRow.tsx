@@ -34,7 +34,7 @@ export function ShiftTableRow({ line, isReadOnly, error, onChange }: ShiftTableR
           </p>
         )}
       </TableCell>
-      <TableCell className="num text-right align-middle text-muted-foreground">{line.opening_qty}</TableCell>
+      <TableCell data-testid="opening-qty" className="num text-right align-middle text-muted-foreground">{line.opening_qty}</TableCell>
       {NUMERIC_FIELDS.map(({ field, label }) => (
         <TableCell key={field} className="px-1.5">
           <QtyInput

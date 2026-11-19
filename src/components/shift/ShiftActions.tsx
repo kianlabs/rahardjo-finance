@@ -39,7 +39,7 @@ export function ShiftActions({
       <Card>
         <CardHeader>
           <CardTitle>Mulai laporan shift</CardTitle>
-          <CardDescription>Stok awal diambil otomatis dari gudang dan sisa shift sebelumnya.</CardDescription>
+          <CardDescription>Stok awal otomatis dari stok bar dan tidak bisa diubah. Isi Masuk 1/2 hanya untuk barang yang diambil dari gudang hari ini.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button type="button" size="lg" onClick={onCreateDraft} disabled={isSaving} className="w-full sm:w-auto">
