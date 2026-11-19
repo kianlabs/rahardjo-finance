@@ -103,7 +103,8 @@ export function formatDbError(error: DbError | null, fallback: string): string {
   return message || fallback
 }
 
-export async function fetchMasterCatalog(): Promise<MasterResult<MasterCatalog>> {
+/** includeCosts: only ADMIN may read reference prices (get_item_costs); baristas skip the call. */
+export async function fetchMasterCatalog(includeCosts = true): Promise<MasterResult<MasterCatalog>> {
   const [categories, units, vendors, items, conversions, costs] = await Promise.all([
     supabase.from('categories').select('id, name, description').order('name'),
     supabase.from('units').select('id, name, symbol').order('name'),
@@ -116,10 +117,10 @@ export async function fetchMasterCatalog(): Promise<MasterResult<MasterCatalog>>
       .from('item_unit_conversions')
       .select('id, item_id, from_unit_id, multiplier, items(name), units(symbol)')
       .order('created_at', { ascending: false }),
-    supabase.rpc('get_item_costs'),
+    includeCosts ? supabase.rpc('get_item_costs') : Promise.resolve({ data: [], error: null }),
   ])
 
-  // get_item_costs() khusus ADMIN — untuk barista RPC ini gagal 42501.
+  // get_item_costs() khusus ADMIN, jadi barista tidak memanggilnya.
   // Harga acuan memang disembunyikan dari barista, jadi kegagalan ini bukan
   // kegagalan muat katalog: pakai 0 untuk semua harga.
   const failed = [categories.error, units.error, vendors.error, items.error, conversions.error].find(Boolean)

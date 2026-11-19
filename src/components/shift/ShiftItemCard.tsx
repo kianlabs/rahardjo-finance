@@ -10,6 +10,10 @@ import { ShiftFormula } from './ShiftFormula'
 import { isWasteReasonMissing, NUMERIC_FIELDS, type ShiftLineChangeHandler } from './shiftLineFields'
 import { WasteReasonField } from './WasteReasonField'
 
+// Lets "Rusak/Kedaluwarsa" wrap after the slash on narrow cards instead of mid-word.
+function withSlashBreaks(label: string) {
+  return label.split('/').flatMap((part, i) => (i === 0 ? [part] : ['/', <wbr key={i} />, part]))
+}
 interface ShiftItemCardProps {
   line: ShiftLineInput
   isReadOnly: boolean
@@ -50,7 +54,7 @@ export function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCa
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="grid gap-1.5">
+        <div className="grid min-w-0 gap-1.5">
           <span className="flex items-center gap-1 text-sm font-medium">
             <Lock className="size-3.5 text-muted-foreground" aria-hidden="true" />
             Stok awal
@@ -61,8 +65,10 @@ export function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCa
           <span className="text-xs text-muted-foreground">Otomatis dari stok bar</span>
         </div>
         {NUMERIC_FIELDS.map(({ field, label, hint }) => (
-          <div key={field} className="grid gap-1.5">
-            <Label htmlFor={`${idPrefix}-${field}`}>{label}</Label>
+          <div key={field} className="grid min-w-0 gap-1.5">
+            <Label htmlFor={`${idPrefix}-${field}`}>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{withSlashBreaks(label)}</span>
+            </Label>
             <QtyInput
               id={`${idPrefix}-${field}`}
               value={line[field]}

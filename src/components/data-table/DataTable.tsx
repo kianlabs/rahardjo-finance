@@ -87,7 +87,7 @@ export function DataTable<TData extends RowData>({
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          className="inline-flex items-center gap-1 hover:text-foreground"
+                          className="inline-flex min-h-9 items-center gap-1 hover:text-foreground"
                         >
                           <table.FlexRender header={header} />
                           <SortIcon className={cn('size-3.5', !sorted && 'opacity-40')} aria-hidden="true" />

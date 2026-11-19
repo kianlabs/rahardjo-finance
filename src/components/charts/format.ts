@@ -5,7 +5,7 @@ const compactFormatter = new Intl.NumberFormat('id-ID', {
 
 /** Short Rupiah for chart axes, e.g. "Rp 1,2 jt". */
 export function formatRupiahCompact(value: number): string {
-  return `Rp ${compactFormatter.format(value)}`
+  return `Rp\u00a0${compactFormatter.format(value)}`
 }
 
 export function formatPercent(value: number, fractionDigits = 0): string {
