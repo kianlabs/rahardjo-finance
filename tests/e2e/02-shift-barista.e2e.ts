@@ -22,6 +22,11 @@ test.describe('Barista di tablet', () => {
   test('isi laporan, simpan draf, isi omzet, lalu kirim', async ({ page }) => {
     await openPage(page, '/shift')
 
+    await test.step('stok awal otomatis dan tidak bisa diedit', async () => {
+      await expect(page.getByTestId('opening-qty').first()).toBeVisible()
+      await expect(page.getByLabel('Stok awal')).toHaveCount(0)
+      await expect(page.getByText('Otomatis dari stok bar').first()).toBeVisible()
+    })
     await test.step('isi stok dan stok akhir dihitung', async () => {
       await page.getByLabel('Masuk 1').first().fill('1000')
       await page.getByLabel('Terjual').first().fill('200')
@@ -65,6 +70,14 @@ test.describe('Barista di tablet', () => {
     })
   })
 
+  test('draf shift 2 dibuka dengan stok awal = stok akhir shift 1 (770)', async ({ page }) => {
+    await openPage(page, '/shift')
+    await page.getByRole('button', { name: /Shift 2/ }).click()
+    await page.getByRole('button', { name: 'Mulai buat draf shift' }).click()
+    const card = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Biji Espresso' }) })
+    await expect(card.getByTestId('opening-qty')).toHaveText('770')
+    await expect(page.getByLabel('Stok awal')).toHaveCount(0)
+  })
   test('URL keuangan dialihkan ke Beranda tanpa angka Rupiah', async ({ page }) => {
     for (const path of ['/laba-rugi', '/budget', '/pengaturan', '/tidak-ada']) {
       await page.goto(path)

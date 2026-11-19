@@ -52,6 +52,12 @@ export async function fetchShiftReportLines(reportId: string): Promise<{ data: S
   return { data: (data as ShiftReportLineRow[]) || [], error: null }
 }
 
+// Stok awal dihitung database (trigger). RPC ini menghitung ulang draft setelah stok bar berubah.
+export async function refreshShiftDraftOpenings(reportId: string): Promise<{ error: string | null }> {
+  const { error } = await supabase.rpc('refresh_shift_draft_openings', { p_report_id: reportId })
+  if (error) return { error: `Gagal menyegarkan stok awal: ${error.message}` }
+  return { error: null }
+}
 export async function createShiftReportDraft(params: {
   reportDate: string
   shiftId: string
@@ -74,7 +80,8 @@ export async function createShiftReportDraft(params: {
     const lines = params.activeItems.map((i) => ({
       shift_report_id: newReport.id,
       item_id: i.id,
-      opening_qty: 0, incoming_1_qty: 0, incoming_2_qty: 0,
+      opening_qty: 0, // diisi otomatis oleh trigger database
+      incoming_1_qty: 0, incoming_2_qty: 0,
       sold_qty: 0, calibration_qty: 0, waste_qty: 0,
       waste_reason: null, closing_qty: 0,
     }))

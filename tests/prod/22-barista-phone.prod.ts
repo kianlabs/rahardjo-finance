@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mainText, openPage } from './support/helpers.ts'
+import { shiftOpening } from './support/shift.ts'
 import { BARISTA_STATE, runNames } from './support/state.ts'
 
 test.use({ storageState: BARISTA_STATE })
@@ -27,6 +28,8 @@ test.describe('Barista di ponsel (390x844)', () => {
     await openPage(page, '/shift')
     await expect(page.getByRole('heading', { name: names.itemCoffee, level: 4 })).toBeVisible()
     await expect(page.getByText(/Laporan sudah dikirim|Mode hanya baca/i).first()).toBeVisible()
+    await expect(shiftOpening(page, names.itemCoffee).first()).toBeVisible()
+    await expect(page.getByLabel('Stok awal')).toHaveCount(0)
   })
 
   test('palet perintah terbuka dari tombol cari dan hanya memuat halaman operasional', async ({ page }) => {

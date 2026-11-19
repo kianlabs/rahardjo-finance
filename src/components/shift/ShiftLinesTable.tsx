@@ -6,7 +6,7 @@ import { ShiftTableRow } from './ShiftTableRow'
 
 const HEADERS = [
   { label: 'Item', sub: 'Nama & satuan', align: 'text-left' },
-  { label: 'Stok awal', sub: 'Otomatis', align: 'text-right' },
+  { label: 'Stok awal', sub: 'Otomatis dari stok bar', align: 'text-right' },
   { label: 'Masuk 1', sub: 'Dari gudang', align: 'text-right' },
   { label: 'Masuk 2', sub: 'Dari gudang', align: 'text-right' },
   { label: 'Terjual', sub: 'Penjualan', align: 'text-right' },

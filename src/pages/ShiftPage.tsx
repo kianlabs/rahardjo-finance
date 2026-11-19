@@ -93,7 +93,7 @@ export function ShiftPage({ userId }: ShiftPageProps) {
         <EmptyState
           icon={<FileSpreadsheet />}
           title="Belum ada laporan shift untuk tanggal ini"
-          description="Pilih shift di atas, lalu tekan Mulai buat draf shift di bawah untuk menarik stok awal dari gudang dan shift sebelumnya."
+          description="Pilih shift di atas, lalu tekan Mulai buat draf shift di bawah agar stok awal terisi otomatis dari stok bar."
           className="bg-card"
         />
       )}

@@ -71,16 +71,17 @@ BEGIN
     SELECT id INTO v_shift FROM public.shifts WHERE code = 'SHIFT_1';
     INSERT INTO public.shift_reports (report_date, shift_id, incharge_id, status)
     VALUES (DATE '2026-01-15', v_shift, v_b1, 'DRAFT') RETURNING id INTO v_report;
-    INSERT INTO public.shift_report_lines (shift_report_id, item_id, opening_qty, incoming_1_qty, incoming_2_qty, sold_qty, calibration_qty, waste_qty, closing_qty)
-    VALUES (v_report, v_item, 100, 0, 0, 10, 5, 0, 85);
     INSERT INTO public.goods_receipts (receipt_number, vendor_id, destination_location_id, received_by, status)
     VALUES ('T6-GR-001', v_vendor, v_loc, v_admin, 'DRAFT') RETURNING id INTO v_receipt;
     INSERT INTO public.goods_receipt_lines (receipt_id, item_id, received_quantity, received_unit_id, conversion_factor, unit_price)
     VALUES (v_receipt, v_item, 10, v_unit_kg, 1000, 50000);
+    -- Stok awal shift otomatis dari saldo BAR_OPS (migrasi 20261121000001): saldo bar 100.
     INSERT INTO public.inventory_movements (movement_number, movement_type, to_location_id, created_by)
-    VALUES ('T6-MOV-001', 'OPENING_BALANCE', v_loc, v_admin) RETURNING id INTO v_mov;
+    SELECT 'T6-MOV-001', 'OPENING_BALANCE', id, v_admin FROM public.storage_locations WHERE code = 'BAR_OPS' RETURNING id INTO v_mov;
     INSERT INTO public.inventory_movement_lines (movement_id, item_id, quantity, unit_id, base_quantity, unit_cost_snapshot)
-    VALUES (v_mov, v_item, 5, v_unit_gr, 5000, 50);
+    VALUES (v_mov, v_item, 100, v_unit_gr, 100, 50);
+    INSERT INTO public.shift_report_lines (shift_report_id, item_id, opening_qty, incoming_1_qty, incoming_2_qty, sold_qty, calibration_qty, waste_qty, closing_qty)
+    VALUES (v_report, v_item, 100, 0, 0, 10, 5, 0, 85);
     INSERT INTO public.shift_transfer_allocations (shift_report_id, movement_id, item_id, allocated_quantity)
     VALUES (v_report, v_mov, v_item, 1);
     INSERT INTO public.shift_revenues (shift_report_id, amount, entered_by)

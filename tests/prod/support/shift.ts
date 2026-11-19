@@ -9,6 +9,10 @@ export function shiftField(page: Page, itemName: string, label: string): Locator
   return card.getByLabel(label, { exact: true }).or(page.getByLabel(`${label} ${itemName}`))
 }
 
+/** Read-only opening stock (Stok awal) of one item; computed by the database. */
+export function shiftOpening(page: Page, itemName: string): Locator {
+  return page.locator('article, tr').filter({ hasText: itemName }).getByTestId('opening-qty')
+}
 /** Card or table row that shows one item, for reading its computed closing stock. */
 export function shiftItem(page: Page, itemName: string): Locator {
   return page.locator('article, tr').filter({ hasText: itemName })

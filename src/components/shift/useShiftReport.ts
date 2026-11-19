@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import {
   createShiftReportDraft,
-  fetchActiveItems,
   fetchShiftReport,
   fetchShiftReportLines,
   fetchShiftRevenueEntered,
-  fetchShifts,
+  refreshShiftDraftOpenings,
   saveShiftReportDraft,
   submitShiftReport,
 } from '@/lib/data/shiftReports'
@@ -20,6 +19,7 @@ import {
   type ShiftReportRow,
   type ShiftRow,
 } from '@/lib/shift/calc'
+import { useShiftMeta } from './useShiftMeta'
 
 export function useShiftReport(userId: string) {
   const [selectedDate, setSelectedDate] = useState<string>(getTodayLocalDateString())
@@ -38,21 +38,7 @@ export function useShiftReport(userId: string) {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
   const [refreshIndex, setRefreshIndex] = useState<number>(0)
 
-  useEffect(() => {
-    let active = true
-    async function loadMeta() {
-      const [shiftsRes, itemsRes] = await Promise.all([fetchShifts(), fetchActiveItems()])
-      if (!active) return
-      if (shiftsRes.data?.length) {
-        setShifts(shiftsRes.data)
-        setSelectedShiftId((prev) => prev || shiftsRes.data![0].id)
-      }
-      if (itemsRes.data) setActiveItems(itemsRes.data)
-    }
-    void loadMeta()
-    return () => { active = false }
-  }, [])
-
+  useShiftMeta(setShifts, setSelectedShiftId, setActiveItems)
   useEffect(() => {
     if (!selectedDate || !selectedShiftId) return
     let active = true
@@ -68,6 +54,9 @@ export function useShiftReport(userId: string) {
       setReport(repData)
       setNotes(repData?.notes || '')
       if (repData) {
+        if (repData.status === 'DRAFT' && repData.incharge_id === userId) {
+          await refreshShiftDraftOpenings(repData.id)
+        }
         const [lRes, revRes] = await Promise.all([
           fetchShiftReportLines(repData.id),
           repData.incharge_id === userId ? fetchShiftRevenueEntered(repData.id) : Promise.resolve({ data: false, error: null }),
@@ -92,6 +81,11 @@ export function useShiftReport(userId: string) {
     if (res.data !== null) setRevenueEntered(res.data)
   }
 
+  const reloadLines = async (reportId: string) => {
+    const res = await fetchShiftReportLines(reportId)
+    if (res.data) setLines(buildInitialLines(activeItems, reportId, res.data))
+    return res.error
+  }
   const handleLineChange = (itemId: string, field: keyof ShiftLineInput, value: number | string) => {
     setLines((prev) =>
       prev.map((l) => {
@@ -120,7 +114,8 @@ export function useShiftReport(userId: string) {
       return setError(err)
     }
     setReport(res.data)
-    setLines(buildInitialLines(activeItems, res.data.id, []))
+    const loadErr = await reloadLines(res.data.id)
+    if (loadErr) setError(loadErr)
     setRevenueEntered(false)
     const msg = 'Draf laporan shift berhasil dibuat.'
     setSuccessMsg(msg)
@@ -148,6 +143,8 @@ export function useShiftReport(userId: string) {
       return setError(res.error)
     }
     setErrorsByItem({})
+    const loadErr = await reloadLines(report.id)
+    if (loadErr) setError(loadErr)
     const msg = 'Draf laporan berhasil disimpan.'
     setSuccessMsg(msg)
     toast.success(msg)
@@ -167,7 +164,8 @@ export function useShiftReport(userId: string) {
       setIsSubmitting(false)
       return
     }
-    const saveRes = await saveShiftReportDraft({ reportId: report.id, notes, lines })
+    const refreshRes = await refreshShiftDraftOpenings(report.id)
+    const saveRes = refreshRes.error ? refreshRes : await saveShiftReportDraft({ reportId: report.id, notes, lines })
     if (saveRes.error) {
       setError(saveRes.error)
       toast.error(saveRes.error)
