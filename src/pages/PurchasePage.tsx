@@ -77,7 +77,7 @@ export function PurchasePage() {
   const empty = financeListEmpty.purchases
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       {error && <ErrorState message={error} onRetry={() => setReloadKey((value) => value + 1)} />}
       {isLoading && purchases.length === 0 ? (
         <div className="grid gap-4 sm:grid-cols-3">

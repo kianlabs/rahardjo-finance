@@ -37,7 +37,7 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
   const isLoading = monthClose.isPending
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       {sections.showToolbar && (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <ExportMenu
@@ -55,7 +55,7 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
       )}
 
       {isLoading && (
-        <div className="grid gap-4 md:gap-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[0, 1, 2, 3].map((key) => (
               <Skeleton key={key} className="h-28 rounded-xl" />

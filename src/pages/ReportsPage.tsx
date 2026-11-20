@@ -16,7 +16,7 @@ export function ReportsPage() {
   const isLoading = monthClose.isPending
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <Card>
         <CardHeader>
           <CardTitle>Ringkasan {monthLabel}</CardTitle>

@@ -31,7 +31,7 @@ interface BaristaDashboardProps {
 // Barista view never renders Rupiah figures; finance data stays ADMIN-only.
 export function BaristaDashboard({ model, onNavigate }: BaristaDashboardProps) {
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="grid gap-3 lg:grid-cols-3">
         {ACTIONS.map(({ page, title, text, icon: Icon, primary }) => (
           <button

@@ -51,11 +51,11 @@ export function TodayShiftsCard({ shifts, onNavigate }: TodayShiftsCardProps) {
             const status = STATUS[shift.status]
             const Icon = shift.shiftCode === 'SHIFT_1' ? Sun : Moon
             return (
-              <li key={shift.shiftCode} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <li key={shift.shiftCode} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted">
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[9rem] flex-1">
                   <p className="text-sm font-medium">{shift.shiftName}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     Barista: {shift.inchargeName}

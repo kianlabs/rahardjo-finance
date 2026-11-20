@@ -30,7 +30,7 @@ export function UsersPage() {
   const close = () => setDialog(null)
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <AccountsCard actions={actions} onCreate={() => setDialog({ kind: 'create' })} />
       <AccountsNote />
       <CreateAccountDialog open={dialog?.kind === 'create'} onClose={close} />

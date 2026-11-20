@@ -25,16 +25,16 @@ const TONE_CLASS: Record<KpiTone, string> = {
 export function KpiCard({ label, value, hint, icon: Icon, tone = 'neutral', className }: KpiCardProps) {
   return (
     <Card className={cn('gap-0 py-0', className)}>
-      <CardContent className="grid gap-2 p-5">
+      <CardContent className="grid min-w-0 gap-2 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-medium text-muted-foreground">{label}</span>
+          <span className="min-w-0 text-sm font-medium text-muted-foreground">{label}</span>
           {Icon && (
             <span className={cn('flex size-8 items-center justify-center rounded-md', TONE_CLASS[tone])}>
               <Icon className="size-4" aria-hidden="true" />
             </span>
           )}
         </div>
-        <div className="text-2xl font-semibold tracking-tight num">{value}</div>
+        <div className="min-w-0 text-lg font-semibold tracking-tight num [overflow-wrap:anywhere] min-[400px]:text-xl sm:text-2xl">{value}</div>
         {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
       </CardContent>
     </Card>

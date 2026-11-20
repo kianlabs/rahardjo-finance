@@ -22,7 +22,7 @@ interface DailyReportPageProps {
 
 function DailyReportSkeleton() {
   return (
-    <div className="grid gap-4 md:gap-6" aria-busy="true" aria-label="Memuat rekap harian">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6" aria-busy="true" aria-label="Memuat rekap harian">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((key) => (
           <Skeleton key={key} className="h-28 rounded-xl" />
@@ -72,7 +72,7 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
   const visibleRevenue = showRevenue ? revenue : null
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="grid gap-0.5">
           <h2 className="text-lg font-semibold tracking-tight">Rekap {formatDateIndonesian(selectedDate)}</h2>

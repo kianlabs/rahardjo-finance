@@ -43,7 +43,7 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
   const warningItems = useMemo(() => items.filter(isNearLimit), [items])
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="grid gap-0.5">
           <h2 className="text-lg font-semibold tracking-tight">Rekap {formatMonthIndonesian(selectedMonth)}</h2>

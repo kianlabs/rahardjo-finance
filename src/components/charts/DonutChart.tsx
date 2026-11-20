@@ -31,7 +31,7 @@ export function DonutChart({ slices, centerValue, centerLabel, formatValue = Str
   const data = slices.filter((s) => s.value > 0).map((s) => ({ ...s, fill: s.color }))
 
   return (
-    <div className={cn('grid gap-4', className)}>
+    <div className={cn('grid grid-cols-[minmax(0,1fr)] gap-4', className)}>
       <ChartContainer config={config} className="mx-auto aspect-square h-[200px] w-[200px]">
         <PieChart>
           <ChartTooltip
@@ -62,12 +62,12 @@ export function DonutChart({ slices, centerValue, centerLabel, formatValue = Str
           </Pie>
         </PieChart>
       </ChartContainer>
-      <ul className="grid gap-2 text-sm">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 text-sm">
         {slices.map((slice) => (
           <li key={slice.key} className="flex items-center gap-2">
             <span className="size-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: slice.color }} />
-            <span className="truncate">{slice.label}</span>
-            <span className="ml-auto font-medium num">{formatValue(slice.value)}</span>
+            <span className="min-w-0 truncate">{slice.label}</span>
+            <span className="ml-auto shrink-0 font-medium num">{formatValue(slice.value)}</span>
             <span className="w-12 text-right text-xs text-muted-foreground num">
               {total > 0 ? `${Math.round((slice.value / total) * 100)}%` : '0%'}
             </span>
