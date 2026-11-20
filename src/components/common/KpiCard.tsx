@@ -24,7 +24,7 @@ const TONE_CLASS: Record<KpiTone, string> = {
 
 export function KpiCard({ label, value, hint, icon: Icon, tone = 'neutral', className }: KpiCardProps) {
   return (
-    <Card className={cn('gap-0 py-0', className)}>
+    <Card className={cn('gap-0 py-0 max-sm:gap-0 max-sm:py-0', className)}>
       <CardContent className="grid min-w-0 gap-2 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="min-w-0 text-sm font-medium text-muted-foreground">{label}</span>
