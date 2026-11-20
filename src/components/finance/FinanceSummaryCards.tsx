@@ -69,7 +69,7 @@ function ProfitCards({ pnl }: { pnl: PnlView }) {
 /** Month-close summary as cards: revenue, 40% comparison, actual HPP, other expenses, profit and per-item HPP. */
 export function FinanceSummaryCards({ pnl, monthLabel, scope = 'full' }: FinanceSummaryCardsProps) {
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           label="Omzet shift tercatat"

@@ -30,7 +30,7 @@ export function BudgetPage() {
   }
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
         <Label htmlFor="budget-month">Bulan anggaran</Label>
         <Input

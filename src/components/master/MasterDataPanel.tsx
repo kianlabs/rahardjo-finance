@@ -61,7 +61,7 @@ export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
   const panelError = actionError ?? error
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="max-w-3xl text-sm text-muted-foreground">
           Kategori, satuan, vendor, dan item bisa diedit untuk membetulkan salah ketik. Konversi satuan dan batas

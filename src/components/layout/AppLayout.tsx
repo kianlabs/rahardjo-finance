@@ -42,8 +42,8 @@ function LayoutShell({ role, activePage, title, subtitle, children }: AppLayoutP
         />
         <div
           className={cn(
-            'mx-auto w-full flex-1 space-y-6 p-4 md:p-6',
-            isTouch ? 'max-w-7xl pb-28 lg:pb-6' : 'max-w-[1600px] xl:px-8',
+            'mx-auto w-full flex-1 space-y-4 p-3 sm:p-4 md:space-y-6 md:p-6',
+            isTouch ? 'max-w-7xl pb-20 lg:pb-6' : 'max-w-[1600px] xl:px-8',
           )}
         >
           {children}

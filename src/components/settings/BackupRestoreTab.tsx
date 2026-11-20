@@ -7,7 +7,7 @@ export function BackupRestoreTab({ state }: { state: ReturnType<typeof useBackup
   const { logs, reloadLogs, backup, restore } = state
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <BackupNowCard
         isBackingUp={backup.isBackingUp}
         result={backup.result}

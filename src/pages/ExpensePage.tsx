@@ -51,7 +51,7 @@ export function ExpensePage() {
   }
 
   return (
-    <div className="grid gap-4 md:gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       {error && <ErrorState message={error} onRetry={reload} />}
 
       <div className="grid gap-4 md:gap-6 lg:grid-cols-5">

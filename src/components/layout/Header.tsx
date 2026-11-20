@@ -22,14 +22,14 @@ const todayFormatter = new Intl.DateTimeFormat('id-ID', {
 
 export function Header({ title, subtitle, roleLabel, onOpenSearch }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-20 flex shrink-0 flex-col gap-3 rounded-t-xl border-b bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-6">
-      <div className="flex items-center gap-2">
+    <header className="z-20 flex shrink-0 items-center gap-2 rounded-t-xl border-b bg-background/95 px-3 py-1.5 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:sticky sm:top-0 sm:flex-col sm:items-stretch sm:gap-3 sm:px-4 sm:py-3 md:px-6">
+      <div className="contents sm:flex sm:items-center sm:gap-2">
         <SidebarTrigger className="-ml-1 size-11 md:size-8" aria-label="Buka atau tutup menu" />
-        <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
+        <Separator orientation="vertical" className="mr-1 hidden data-[orientation=vertical]:h-4 sm:block" />
         <span className="hidden text-sm text-muted-foreground sm:inline">
           {todayFormatter.format(new Date())}
         </span>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="order-3 ml-auto flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -50,9 +50,9 @@ export function Header({ title, subtitle, roleLabel, onOpenSearch }: HeaderProps
           </Badge>
         </div>
       </div>
-      <div className="min-w-0">
-        <h1 className="truncate text-xl font-semibold tracking-tight md:text-2xl">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
+      <div className="order-2 min-w-0 flex-1 sm:flex-none">
+        <h1 className="truncate text-base font-semibold tracking-tight sm:text-xl md:text-2xl">{title}</h1>
+        {subtitle && <p className="mt-0.5 hidden text-sm text-muted-foreground sm:block">{subtitle}</p>}
       </div>
     </header>
   )
