@@ -12,6 +12,8 @@ import { useMediaQuery } from './useMediaQuery'
 interface ShiftTableProps {
   lines: ShiftLineInput[]
   isReadOnly: boolean
+  canEditOpening?: boolean
+  openingHint?: string
   errorsByItem: Record<string, string>
   onChangeLine: ShiftLineChangeHandler
 }
@@ -30,7 +32,14 @@ function matchesLine(line: ShiftLineInput, query: string, filter: ShiftLineFilte
 
 // Phones (and touch tablets in portrait) get labelled item cards. Laptops default to the wide table;
 // touch devices default to cards even when the table is available.
-export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: ShiftTableProps) {
+export function ShiftTable({
+  lines,
+  isReadOnly,
+  canEditOpening = false,
+  openingHint,
+  errorsByItem,
+  onChangeLine,
+}: ShiftTableProps) {
   const isTouch = useDensity() === 'touch'
   const isDesktop = useMediaQuery(isTouch ? '(min-width: 1024px)' : '(min-width: 768px)')
   const [viewMode, setViewMode] = useState<ShiftViewMode>(isTouch ? 'card' : 'table')
@@ -81,6 +90,8 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
         <ShiftLinesTable
           lines={filteredLines}
           isReadOnly={isReadOnly}
+          canEditOpening={canEditOpening}
+          openingHint={openingHint}
           errorsByItem={errorsByItem}
           emptyText={emptyText}
           onChangeLine={onChangeLine}
@@ -92,6 +103,8 @@ export function ShiftTable({ lines, isReadOnly, errorsByItem, onChangeLine }: Sh
               key={line.item_id}
               line={line}
               isReadOnly={isReadOnly}
+              canEditOpening={canEditOpening}
+              openingHint={openingHint}
               error={errorsByItem[line.item_id]}
               onChange={onChangeLine}
             />

@@ -8,18 +8,27 @@ import { ShiftTable } from './ShiftTable'
 interface ShiftStockSectionProps {
   lines: ShiftLineInput[]
   isReadOnly: boolean
+  canEditOpening?: boolean
+  openingHint?: string
   errorsByItem: Record<string, string>
   onChangeLine: ShiftLineChangeHandler
 }
 
-export function ShiftStockSection({ lines, isReadOnly, errorsByItem, onChangeLine }: ShiftStockSectionProps) {
+export function ShiftStockSection({
+  lines,
+  isReadOnly,
+  canEditOpening = false,
+  openingHint,
+  errorsByItem,
+  onChangeLine,
+}: ShiftStockSectionProps) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Pemakaian stok bar</CardTitle>
         <CardDescription>
-          Stok akhir = stok awal + masuk 1 + masuk 2 − terjual − kalibrasi − rusak/kedaluwarsa. Hanya Terjual yang
-          dihitung sebagai penjualan.
+          Stok akhir = stok awal + masuk − terjual − kalibrasi − rusak/kedaluwarsa. Stok awal hanya bisa diisi di awal
+          bulan; setelah itu otomatis dan terkunci. Kalibrasi dan rusak/kedaluwarsa bersifat opsional.
         </CardDescription>
         {isReadOnly && (
           <CardAction>
@@ -30,7 +39,14 @@ export function ShiftStockSection({ lines, isReadOnly, errorsByItem, onChangeLin
         )}
       </CardHeader>
       <CardContent>
-        <ShiftTable lines={lines} isReadOnly={isReadOnly} errorsByItem={errorsByItem} onChangeLine={onChangeLine} />
+        <ShiftTable
+          lines={lines}
+          isReadOnly={isReadOnly}
+          canEditOpening={canEditOpening}
+          openingHint={openingHint}
+          errorsByItem={errorsByItem}
+          onChangeLine={onChangeLine}
+        />
       </CardContent>
     </Card>
   )

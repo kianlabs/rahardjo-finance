@@ -153,6 +153,7 @@ export async function fetchMonthlyShiftLines(
   }
 
   const reportIds = typedReports.map((r) => r.id)
+  const reportDateMap = new Map(typedReports.map((r) => [r.id, r.report_date]))
   const { data: lines, error: lineErr } = await fetchAllLines(reportIds)
 
   if (lineErr) {
@@ -163,6 +164,7 @@ export async function fetchMonthlyShiftLines(
     (lines as ShiftReportLineRow[] | null) || []
   ).map((l) => ({
     shiftReportId: l.shift_report_id,
+    reportDate: reportDateMap.get(l.shift_report_id),
     itemId: l.item_id,
     soldQty: Number(l.sold_qty) || 0,
     calibrationQty: Number(l.calibration_qty) || 0,

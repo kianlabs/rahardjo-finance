@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import type { MutationResult } from '../finance/api'
+import { fetchMonthlyShiftLines } from '../data/monthlyRecap'
 import { readNumeric } from '../finance/money'
 import {
   getMonthlyPurchaseRealizedByItem,
@@ -8,6 +9,7 @@ import {
 } from '../finance/monthlyPurchase'
 import { periodDateToYearMonth, YEAR_MONTH_REGEX } from '../finance/revenue'
 import { blankToNull } from '../finance/schema'
+import { buildMonthlySoldByItemMap } from '../monthly/dailyMatrix'
 import { getMonthDateRange } from '../monthly/dateUtils'
 import { supabase } from '../supabase'
 
@@ -119,6 +121,7 @@ export interface WarehouseStockTotals {
 export interface WarehouseStockPageData {
   rows: WarehouseStockRow[]
   incomingByItem: Record<string, number>
+  dailySoldByItem: Record<string, number>
   directToBarPurchases: MonthlyPurchaseReceiptSummary[]
   untrackedIncomingPurchases: MonthlyPurchaseReceiptSummary[]
 }
@@ -400,13 +403,14 @@ export async function listWarehouseStocks(yearMonth: string): Promise<{
   }
 
   const range = getMonthDateRange(yearMonth)
-  const [stocksRes, realizedRes] = await Promise.all([
+  const [stocksRes, realizedRes, shiftLinesRes] = await Promise.all([
     supabase
       .from('warehouse_stocks')
       .select(WAREHOUSE_STOCK_SELECT)
       .eq('period_month', range.startDate)
       .order('created_at', { ascending: false }),
     getMonthlyPurchaseRealizedByItem(yearMonth),
+    fetchMonthlyShiftLines(range.startDate, range.endDateExclusive),
   ])
 
   if (stocksRes.error) {
@@ -421,11 +425,19 @@ export async function listWarehouseStocks(yearMonth: string): Promise<{
       error: realizedRes.error || 'Gagal memuat realisasi belanja bulanan.',
     }
   }
+  if (shiftLinesRes.error || !shiftLinesRes.data) {
+    return {
+      data: null,
+      error: shiftLinesRes.error || 'Gagal memuat data penjualan Daily Report.',
+    }
+  }
 
   const { warehouseIncoming, warehousePurchases, directToBarItems } =
     filterWarehouseIncomingPurchases(realizedRes.data)
 
-  const rows: WarehouseStockRow[] = []
+  const soldByItem = buildMonthlySoldByItemMap(shiftLinesRes.data)
+
+  const baseRows: WarehouseStockRow[] = []
   const trackedItemIds = new Set<string>()
 
   for (const raw of (stocksRes.data ?? []) as RawWarehouseStockRow[]) {
@@ -433,13 +445,21 @@ export async function listWarehouseStocks(yearMonth: string): Promise<{
     if (!mapped) {
       return { data: null, error: 'Data stok gudang dari database tidak bisa dibaca.' }
     }
-    rows.push(mapped)
+    baseRows.push(mapped)
     trackedItemIds.add(mapped.itemId)
   }
+
+  // Daily Report adalah satu sumber pemakaian (read model), bukan pengurangan stok kedua.
+  const rows = applyDailySoldToWarehouseRows(baseRows, soldByItem)
 
   const incomingByItem: Record<string, number> = {}
   for (const [itemId, qty] of warehouseIncoming.entries()) {
     incomingByItem[itemId] = qty
+  }
+
+  const dailySoldByItem: Record<string, number> = {}
+  for (const [itemId, qty] of soldByItem.entries()) {
+    dailySoldByItem[itemId] = qty
   }
 
   const untrackedIncomingPurchases = warehousePurchases.filter(
@@ -450,6 +470,7 @@ export async function listWarehouseStocks(yearMonth: string): Promise<{
     data: {
       rows,
       incomingByItem,
+      dailySoldByItem,
       directToBarPurchases: directToBarItems.filter((item) => item.totalActualQty > 0),
       untrackedIncomingPurchases,
     },

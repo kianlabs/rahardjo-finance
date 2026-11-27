@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { AlertTriangle, Boxes, CheckCircle2, Info, Plus, Wallet } from 'lucide-react'
+import { AlertTriangle, Boxes, CheckCircle2, Info, Loader2, Plus, RefreshCw, Wallet } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
@@ -19,6 +20,8 @@ import { currentJakartaYearMonth } from '@/lib/finance/revenue'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
 import {
   summarizeWarehouseStocks,
+  syncWarehouseStockOutFromDailySold,
+  type DailySoldOutEntry,
   type WarehouseStockRow,
   type WarehouseStockStatus,
 } from '@/lib/warehouse/warehouseStock'
@@ -37,6 +40,7 @@ export function WarehouseStockLedgerTab() {
   const [editing, setEditing] = useState<WarehouseStockRow | null>(null)
   const [preselectedItemId, setPreselectedItemId] = useState<string | undefined>(undefined)
   const [deleting, setDeleting] = useState<WarehouseStockRow | null>(null)
+  const [isSyncingSold, setIsSyncingSold] = useState(false)
 
   const stocksQuery = useWarehouseStocksQuery(yearMonth)
   const itemsQuery = useMonthlyPurchaseItemsQuery()
@@ -46,6 +50,17 @@ export function WarehouseStockLedgerTab() {
   const incomingByItem = useMemo(
     () => stocksQuery.data?.incomingByItem ?? {},
     [stocksQuery.data?.incomingByItem],
+  )
+  const dailySoldByItem = useMemo(
+    () => stocksQuery.data?.dailySoldByItem ?? {},
+    [stocksQuery.data?.dailySoldByItem],
+  )
+  const dailySoldEntries = useMemo<DailySoldOutEntry[]>(
+    () =>
+      Object.entries(dailySoldByItem)
+        .filter(([, soldQty]) => Number.isFinite(soldQty) && soldQty >= 0)
+        .map(([itemId, soldQty]) => ({ itemId, soldQty })),
+    [dailySoldByItem],
   )
   const directToBarPurchases = useMemo(
     () => stocksQuery.data?.directToBarPurchases ?? [],
@@ -92,6 +107,19 @@ export function WarehouseStockLedgerTab() {
   function retry() {
     void stocksQuery.refetch()
     void itemsQuery.refetch()
+  }
+
+  async function handleSyncDailySold() {
+    if (dailySoldEntries.length === 0) return
+    setIsSyncingSold(true)
+    const result = await syncWarehouseStockOutFromDailySold(yearMonth, dailySoldEntries)
+    setIsSyncingSold(false)
+    if (!result.success) {
+      toast.error(result.error || 'Gagal menyinkronkan Barang Keluar dari Daily Report.')
+      return
+    }
+    toast.success(`Barang Keluar disinkronkan dari Daily Report (${result.updatedCount} item diperbarui).`)
+    invalidateFinance()
   }
 
   const counts: Record<StatusFilter, number> = {
@@ -200,13 +228,26 @@ export function WarehouseStockLedgerTab() {
           <div className="grid gap-1">
             <CardTitle>Daftar Stok Gudang — {monthLabel}</CardTitle>
             <CardDescription>
-              Stok Akhir = Stok Awal + Barang Masuk − Barang Keluar. Barang Masuk berasal dari Realisasi Belanja Bulanan (kecuali Buah &amp; Es Batu). Status Perlu Restock jika Stok Akhir ≤ 2.
+              Stok Akhir = Stok Awal + Barang Masuk − Barang Keluar. Barang Masuk berasal dari Realisasi Belanja Bulanan (kecuali Buah &amp; Es Batu), dan Barang Keluar ditarik otomatis dari total Terjual (Sold) Daily Report. Status Perlu Restock jika Stok Akhir ≤ 2.
             </CardDescription>
           </div>
-          <Button type="button" onClick={() => openCreate()} className="self-start sm:self-auto">
-            <Plus />
-            Tambah Stok Gudang
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {dailySoldEntries.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSyncingSold}
+                onClick={() => void handleSyncDailySold()}
+              >
+                {isSyncingSold ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+                Sinkronkan Barang Keluar
+              </Button>
+            )}
+            <Button type="button" onClick={() => openCreate()}>
+              <Plus />
+              Tambah Stok Gudang
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="grid gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

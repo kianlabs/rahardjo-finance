@@ -36,13 +36,9 @@ export const dailyItemColumns = [
     cell: ({ getValue }) => <span className="text-muted-foreground">{getValue() || '—'}</span>,
   }),
   helper.accessor('openingQty', { header: 'Open', meta: right, cell: ({ getValue }) => qty(getValue()) }),
-  helper.accessor('incoming1Qty', {
-    header: 'Incoming 1',
-    meta: right,
-    cell: ({ getValue }) => qtyOrDash(getValue()),
-  }),
-  helper.accessor('incoming2Qty', {
-    header: 'Incoming 2',
+  helper.accessor((row) => Math.round((row.incoming1Qty + row.incoming2Qty) * 1000) / 1000, {
+    id: 'incoming',
+    header: 'Masuk',
     meta: right,
     cell: ({ getValue }) => qtyOrDash(getValue()),
   }),

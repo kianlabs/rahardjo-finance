@@ -64,6 +64,8 @@ export function ShiftPage({ userId }: ShiftPageProps) {
           <ShiftStockSection
             lines={shift.lines}
             isReadOnly={isReadOnly}
+            canEditOpening={shift.canEditOpening}
+            openingHint={shift.openingHint}
             errorsByItem={shift.errorsByItem}
             onChangeLine={shift.handleLineChange}
           />

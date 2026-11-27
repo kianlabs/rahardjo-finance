@@ -15,10 +15,30 @@ export interface ItemBaseInfo {
 
 export interface ShiftReportLineInfo {
   shiftReportId: string
+  reportDate?: string
   itemId: string
   soldQty: number
   calibrationQty: number
   wasteQty: number
+}
+
+export interface MonthlyDailyMatrixRow {
+  itemId: string
+  itemCode: string
+  itemName: string
+  categoryName: string
+  unitSymbol: string
+  dailySold: number[]
+  totalSold: number
+  calibrationQty: number
+  wasteQty: number
+  totalConsumption: number
+}
+
+export interface MonthlyDailyMatrix {
+  yearMonth: string
+  daysInMonth: number
+  rows: MonthlyDailyMatrixRow[]
 }
 
 export interface MonthlyItemUsage {

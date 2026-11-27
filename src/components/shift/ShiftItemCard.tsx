@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { AlertCircle, Lock } from 'lucide-react'
 import { Label } from '@/components/ui/label'
-import type { ShiftLineInput } from '@/lib/shift/calc'
+import { roundQty, type ShiftLineInput } from '@/lib/shift/calc'
 import { cn } from '@/lib/utils'
 import { ClosingValue } from './ClosingValue'
 import { NegativeClosingWarning } from './NegativeClosingWarning'
@@ -17,14 +17,24 @@ function withSlashBreaks(label: string) {
 interface ShiftItemCardProps {
   line: ShiftLineInput
   isReadOnly: boolean
+  canEditOpening?: boolean
+  openingHint?: string
   error?: string
   onChange: ShiftLineChangeHandler
 }
 
-export function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCardProps) {
+export function ShiftItemCard({
+  line,
+  isReadOnly,
+  canEditOpening = false,
+  openingHint = 'Terkunci setelah awal bulan',
+  error,
+  onChange,
+}: ShiftItemCardProps) {
   const idPrefix = useId()
   const isNegative = line.closing_qty < 0
   const wasteMissing = isWasteReasonMissing(line)
+  const showOpeningInput = canEditOpening && !isReadOnly
 
   return (
     <article
@@ -55,29 +65,53 @@ export function ShiftItemCard({ line, isReadOnly, error, onChange }: ShiftItemCa
 
       <div className="grid grid-cols-2 gap-3">
         <div className="grid min-w-0 gap-1.5">
-          <span className="flex items-center gap-1 text-sm font-medium">
-            <Lock className="size-3.5 text-muted-foreground" aria-hidden="true" />
-            Stok awal
-          </span>
-          <div data-testid="opening-qty" className="num flex h-11 items-center justify-end rounded-md border bg-muted px-3 text-base text-muted-foreground">
-            {line.opening_qty}
-          </div>
-          <span className="text-xs text-muted-foreground">Otomatis dari stok bar</span>
+          {showOpeningInput ? (
+            <>
+              <Label htmlFor={`${idPrefix}-opening_qty`}>Stok awal</Label>
+              <QtyInput
+                id={`${idPrefix}-opening_qty`}
+                value={line.opening_qty}
+                disabled={isReadOnly}
+                onValueChange={(v) => onChange(line.item_id, 'opening_qty', v)}
+              />
+              <span className="text-xs text-muted-foreground">{openingHint}</span>
+            </>
+          ) : (
+            <>
+              <span className="flex items-center gap-1 text-sm font-medium">
+                <Lock className="size-3.5 text-muted-foreground" aria-hidden="true" />
+                Stok awal
+              </span>
+              <div
+                data-testid="opening-qty"
+                className="num flex h-11 items-center justify-end rounded-md border bg-muted px-3 text-base text-muted-foreground"
+              >
+                {line.opening_qty}
+              </div>
+              <span className="text-xs text-muted-foreground">{openingHint}</span>
+            </>
+          )}
         </div>
-        {NUMERIC_FIELDS.map(({ field, label, hint }) => (
-          <div key={field} className="grid min-w-0 gap-1.5">
-            <Label htmlFor={`${idPrefix}-${field}`}>
-              <span className="min-w-0 [overflow-wrap:anywhere]">{withSlashBreaks(label)}</span>
-            </Label>
-            <QtyInput
-              id={`${idPrefix}-${field}`}
-              value={line[field]}
-              disabled={isReadOnly}
-              onValueChange={(v) => onChange(line.item_id, field, v)}
-            />
-            <span className="text-xs text-muted-foreground">{hint}</span>
-          </div>
-        ))}
+        {NUMERIC_FIELDS.map(({ field, label, hint }) => {
+          const value =
+            field === 'incoming_1_qty'
+              ? roundQty((line.incoming_1_qty || 0) + (line.incoming_2_qty || 0))
+              : line[field]
+          return (
+            <div key={field} className="grid min-w-0 gap-1.5">
+              <Label htmlFor={`${idPrefix}-${field}`}>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{withSlashBreaks(label)}</span>
+              </Label>
+              <QtyInput
+                id={`${idPrefix}-${field}`}
+                value={value}
+                disabled={isReadOnly}
+                onValueChange={(v) => onChange(line.item_id, field, v)}
+              />
+              <span className="text-xs text-muted-foreground">{hint}</span>
+            </div>
+          )
+        })}
       </div>
 
       {line.waste_qty > 0 && (

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ExportMenu } from '@/components/common/ExportMenu'
+import { MonthlyDailyRecapTable } from '@/components/monthly/MonthlyDailyRecapTable'
 import { MonthlyEditModal } from '@/components/monthly/MonthlyEditModal'
 import { MonthlyLimitWatchCard } from '@/components/monthly/MonthlyLimitWatchCard'
 import { MonthlyMonthPicker } from '@/components/monthly/MonthlyMonthPicker'
@@ -9,7 +10,7 @@ import type { MonthlyTab } from '@/components/monthly/monthlyColumns'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { buildMonthlyTable } from '@/lib/export/tables'
+import { buildMonthlyDailyMatrixTable, buildMonthlyTable } from '@/lib/export/tables'
 import { formatMonthIndonesian, getCurrentYearMonth } from '@/lib/monthly/dateUtils'
 import type { MonthlyItemUsage } from '@/lib/monthly/types'
 import { useMonthlyRecap } from '@/lib/monthly/useMonthlyRecap'
@@ -20,7 +21,10 @@ interface MonthlyPageProps {
   onNavigate?: (page: PageId) => void
 }
 
-const TABS: { value: MonthlyTab; label: string }[] = [
+type MonthlyPageTab = MonthlyTab | 'rekap'
+
+const TABS: { value: MonthlyPageTab; label: string }[] = [
+  { value: 'rekap', label: 'Rekap (1–akhir bulan)' },
   { value: 'ringkasan', label: 'Ringkasan' },
   { value: 'sold', label: 'Terjual' },
   { value: 'kalibrasi', label: 'Kalibrasi' },
@@ -38,8 +42,8 @@ function isNearLimit(item: MonthlyItemUsage): boolean {
 export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPageProps) {
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentYearMonth())
   const [editingItem, setEditingItem] = useState<MonthlyItemUsage | null>(null)
-  const [activeTab, setActiveTab] = useState<MonthlyTab>('ringkasan')
-  const { items, summary, isLoading, error, reload } = useMonthlyRecap(selectedMonth)
+  const [activeTab, setActiveTab] = useState<MonthlyPageTab>('rekap')
+  const { items, dailyMatrix, summary, isLoading, error, reload } = useMonthlyRecap(selectedMonth)
   const warningItems = useMemo(() => items.filter(isNearLimit), [items])
 
   return (
@@ -53,7 +57,7 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
           <MonthlyMonthPicker value={selectedMonth} onChange={setSelectedMonth} disabled={isLoading} />
           <ExportMenu
             filename={`rekap-bulanan-${selectedMonth}`}
-            getTables={() => [buildMonthlyTable(items)]}
+            getTables={() => [buildMonthlyDailyMatrixTable(dailyMatrix), buildMonthlyTable(items)]}
             disabled={isLoading || items.length === 0}
           />
         </div>
@@ -81,7 +85,7 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as MonthlyTab)}>
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as MonthlyPageTab)}>
             <TabsList className="h-11 w-full justify-start overflow-x-auto sm:w-fit md:h-9">
               {TABS.map((tab) => (
                 <TabsTrigger key={tab.value} value={tab.value} className="px-3">
@@ -99,6 +103,8 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
               actionLabel="Buka Laporan Shift"
               onAction={() => onNavigate?.('shift')}
             />
+          ) : activeTab === 'rekap' ? (
+            <MonthlyDailyRecapTable matrix={dailyMatrix} />
           ) : (
             <MonthlyUsageTable items={items} tab={activeTab} onEdit={canEditLimits ? setEditingItem : undefined} />
           )}

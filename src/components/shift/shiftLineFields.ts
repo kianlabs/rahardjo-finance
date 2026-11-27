@@ -2,7 +2,7 @@ import type { ShiftLineInput } from '@/lib/shift/calc'
 
 export type ShiftLineChangeHandler = (itemId: string, field: keyof ShiftLineInput, value: number | string) => void
 
-export type NumericField = 'incoming_1_qty' | 'incoming_2_qty' | 'sold_qty' | 'calibration_qty' | 'waste_qty'
+export type NumericField = 'incoming_1_qty' | 'sold_qty' | 'calibration_qty' | 'waste_qty'
 
 export interface NumericFieldDef {
   field: NumericField
@@ -10,21 +10,19 @@ export interface NumericFieldDef {
   hint: string
 }
 
-// Order follows the closing formula: opening + incoming 1 + incoming 2 − sold − calibration − waste.
+// Order follows the closing formula: opening + incoming − sold − calibration − waste.
 export const NUMERIC_FIELDS: NumericFieldDef[] = [
-  { field: 'incoming_1_qty', label: 'Masuk 1', hint: 'Ambil dari gudang' },
-  { field: 'incoming_2_qty', label: 'Masuk 2', hint: 'Ambil dari gudang' },
+  { field: 'incoming_1_qty', label: 'Masuk', hint: 'Barang masuk shift ini' },
   { field: 'sold_qty', label: 'Terjual', hint: 'Pemakaian untuk penjualan' },
-  { field: 'calibration_qty', label: 'Kalibrasi', hint: 'Bukan penjualan' },
-  { field: 'waste_qty', label: 'Rusak/Kedaluwarsa', hint: 'Wajib isi alasan' },
+  { field: 'calibration_qty', label: 'Kalibrasi', hint: 'Opsional · bukan penjualan' },
+  { field: 'waste_qty', label: 'Rusak/Kedaluwarsa', hint: 'Opsional · wajib alasan' },
 ]
 
 export const WASTE_REASONS = [
-  'Susu basi / kedaluwarsa',
-  'Tumpah saat racik',
-  'Salah buat pesanan',
-  'Kalibrasi rasa gagal',
-  'Kemasan bocor / rusak',
+  'Rusak',
+  'Kedaluwarsa',
+  'Tumpah',
+  'Hilang',
 ]
 
 // Radix Select cannot use value="", so "custom reason" gets a sentinel.

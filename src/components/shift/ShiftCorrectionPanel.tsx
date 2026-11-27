@@ -63,7 +63,10 @@ export function ShiftCorrectionPanel({ reportId, lines, notes, onCorrected }: Sh
     setDraftLines((prev) =>
       prev.map((line) => {
         if (line.item_id !== itemId) return line
-        const updated = { ...line, [field]: value }
+        const updated =
+          field === 'incoming_1_qty'
+            ? { ...line, incoming_1_qty: Number(value) || 0, incoming_2_qty: 0 }
+            : { ...line, [field]: value }
         if (field !== 'waste_reason') updated.closing_qty = calcClosing(updated)
         return updated
       })
@@ -109,7 +112,14 @@ export function ShiftCorrectionPanel({ reportId, lines, notes, onCorrected }: Sh
         </CardAction>
       </CardHeader>
       <CardContent className="grid gap-6">
-        <ShiftTable lines={draftLines} isReadOnly={false} errorsByItem={errorsByItem} onChangeLine={handleLineChange} />
+        <ShiftTable
+          lines={draftLines}
+          isReadOnly={false}
+          canEditOpening
+          openingHint="Dapat dikoreksi Admin"
+          errorsByItem={errorsByItem}
+          onChangeLine={handleLineChange}
+        />
         <ShiftNotes
           notes={draftNotes}
           onChangeNotes={setDraftNotes}

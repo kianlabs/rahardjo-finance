@@ -1,7 +1,7 @@
 import type { DailyItemRow } from '../daily/aggregate'
 import type { DailyRevenueSummary } from '../daily/revenue'
 import { pnlNetProfit, type PnlView } from '../finance/calc'
-import type { MonthlyItemUsage } from '../monthly/types'
+import type { MonthlyDailyMatrix, MonthlyItemUsage } from '../monthly/types'
 
 export type ExportCell = string | number | null | undefined
 
@@ -75,6 +75,35 @@ export function buildDailyTables(items: DailyItemRow[], options: DailyTableOptio
     tables.push(buildDailyRevenueTable(options.revenue))
   }
   return tables
+}
+
+export function buildMonthlyDailyMatrixTable(matrix: MonthlyDailyMatrix): ExportTable {
+  const dayHeaders = Array.from({ length: matrix.daysInMonth }, (_, idx) => String(idx + 1))
+  return {
+    name: 'Rekap harian',
+    headers: [
+      'No',
+      'Kode Bahan',
+      'Nama Bahan Baku',
+      'Satuan',
+      ...dayHeaders,
+      'TOTAL Terjual',
+      'Kalibrasi',
+      'Rusak',
+      'Total Pemakaian',
+    ],
+    rows: matrix.rows.map((row, index) => [
+      index + 1,
+      row.itemCode,
+      row.itemName,
+      row.unitSymbol,
+      ...row.dailySold,
+      row.totalSold,
+      row.calibrationQty,
+      row.wasteQty,
+      row.totalConsumption,
+    ]),
+  }
 }
 
 export function buildMonthlyTable(items: MonthlyItemUsage[]): ExportTable {

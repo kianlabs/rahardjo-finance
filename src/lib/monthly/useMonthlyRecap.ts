@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
-import type { MonthlyItemUsage, MonthlySummary } from './types'
+import type { MonthlyDailyMatrix, MonthlyItemUsage, MonthlySummary } from './types'
 import { getMonthDateRange } from './dateUtils'
 import { aggregateMonthlyUsage, calcMonthlySummary } from './aggregate'
+import { aggregateMonthlyDailyMatrix, getDaysInYearMonth } from './dailyMatrix'
 import { fetchMonthlyItemsWithMeta, fetchMonthlyShiftLines } from '../data/monthlyRecap'
 
 const initialSummary: MonthlySummary = {
@@ -14,6 +15,11 @@ const initialSummary: MonthlySummary = {
 
 export function useMonthlyRecap(yearMonth: string) {
   const [items, setItems] = useState<MonthlyItemUsage[]>([])
+  const [dailyMatrix, setDailyMatrix] = useState<MonthlyDailyMatrix>(() => ({
+    yearMonth,
+    daysInMonth: getDaysInYearMonth(yearMonth),
+    rows: [],
+  }))
   const [summary, setSummary] = useState<MonthlySummary>(initialSummary)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -52,6 +58,7 @@ export function useMonthlyRecap(yearMonth: string) {
 
       const aggregated = aggregateMonthlyUsage(itemsRes.data, linesRes.data)
       setItems(aggregated)
+      setDailyMatrix(aggregateMonthlyDailyMatrix(itemsRes.data, linesRes.data, yearMonth))
       setSummary(calcMonthlySummary(aggregated))
       setIsLoading(false)
     }
@@ -63,5 +70,5 @@ export function useMonthlyRecap(yearMonth: string) {
     }
   }, [yearMonth, refreshIndex])
 
-  return { items, summary, isLoading, error, reload }
+  return { items, dailyMatrix, summary, isLoading, error, reload }
 }

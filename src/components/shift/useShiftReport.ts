@@ -20,6 +20,7 @@ import {
   type ShiftReportRow,
   type ShiftRow,
 } from '@/lib/shift/calc'
+import { canEditShiftOpening, getOpeningLockHint } from '@/lib/shift/openingRules'
 import { useShiftMeta } from './useShiftMeta'
 
 interface UseShiftReportOptions {
@@ -45,6 +46,11 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
   const [isDeleting, setIsDeleting] = useState<boolean>(false)
   const [refreshIndex, setRefreshIndex] = useState<number>(0)
 
+  const selectedShift = shifts.find((s) => s.id === selectedShiftId)
+  const selectedShiftCode = selectedShift?.code ?? null
+  const canEditOpening = canEditShiftOpening({ reportDate: selectedDate, shiftCode: selectedShiftCode })
+  const openingHint = getOpeningLockHint({ reportDate: selectedDate, shiftCode: selectedShiftCode })
+
   useShiftMeta(setShifts, setSelectedShiftId, setActiveItems)
   useEffect(() => {
     if (!selectedDate || !selectedShiftId) return
@@ -61,7 +67,7 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
       setReport(repData)
       setNotes(repData?.notes || '')
       if (repData) {
-        if (repData.status === 'DRAFT' && repData.incharge_id === userId) {
+        if (repData.status === 'DRAFT' && repData.incharge_id === userId && !canEditOpening) {
           await refreshShiftDraftOpenings(repData.id)
         }
         const [lRes, revRes] = await Promise.all([
@@ -82,7 +88,7 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
     }
     void fetchReportData()
     return () => { active = false }
-  }, [selectedDate, selectedShiftId, activeItems, refreshIndex, userId, includeRevenue])
+  }, [selectedDate, selectedShiftId, activeItems, refreshIndex, userId, includeRevenue, canEditOpening])
 
   const reloadRevenueStatus = async () => {
     if (!includeRevenue || !report || report.incharge_id !== userId) return
@@ -99,7 +105,10 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
     setLines((prev) =>
       prev.map((l) => {
         if (l.item_id !== itemId) return l
-        const updated = { ...l, [field]: value }
+        const updated =
+          field === 'incoming_1_qty'
+            ? { ...l, incoming_1_qty: Number(value) || 0, incoming_2_qty: 0 }
+            : { ...l, [field]: value }
         if (field !== 'waste_reason') updated.closing_qty = calcClosing(updated)
         return updated
       })
@@ -173,7 +182,7 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
       setIsSubmitting(false)
       return
     }
-    const refreshRes = await refreshShiftDraftOpenings(report.id)
+    const refreshRes = canEditOpening ? { error: null } : await refreshShiftDraftOpenings(report.id)
     const saveRes = refreshRes.error ? refreshRes : await saveShiftReportDraft({ reportId: report.id, notes, lines })
     if (saveRes.error) {
       setError(saveRes.error)
@@ -224,6 +233,7 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
 
   return {
     selectedDate, setSelectedDate, selectedShiftId, setSelectedShiftId,
+    selectedShiftCode, canEditOpening, openingHint,
     shifts, report, lines, notes, setNotes, revenueEntered,
     errorsByItem, error, successMsg, isLoading, isSaving, isSubmitting, isDeleting,
     handleLineChange, handleCreateDraft, handleSaveDraft, handleSubmitReport, handleDeleteReport, reloadRevenueStatus, reload,
