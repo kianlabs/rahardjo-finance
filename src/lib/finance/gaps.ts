@@ -19,6 +19,10 @@ export const financeListEmpty = {
     title: 'Belum ada data pendapatan bulanan',
     detail: 'Tambahkan rekap pendapatan per bulan (Omzet Moka, Tax, GoFood, Shopee Food) untuk menghitung Nett Income otomatis.',
   },
+  monthlyPurchases: {
+    title: 'Belum ada data belanja bulanan',
+    detail: 'Tambahkan catatan rencana dan realisasi belanja untuk bulan ini agar Total Budget dan Total Cost terhitung otomatis.',
+  },
 } as const
 
 export type FinanceListEmptyKey = keyof typeof financeListEmpty

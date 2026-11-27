@@ -11,6 +11,7 @@ export const loadDashboardPage = () => import('@/pages/DashboardPage')
 export const loadExpensePage = () => import('@/pages/ExpensePage')
 export const loadFinancePage = () => import('@/pages/FinancePage')
 export const loadMonthlyPage = () => import('@/pages/MonthlyPage')
+export const loadMonthlyPurchasePage = () => import('@/pages/MonthlyPurchasePage')
 export const loadPurchasePage = () => import('@/pages/PurchasePage')
 export const loadRevenuePage = () => import('@/pages/RevenuePage')
 export const loadReportsPage = () => import('@/pages/ReportsPage')
@@ -29,6 +30,7 @@ const PAGE_LOADERS: Record<PageId, ChunkLoader> = {
   hpp: loadFinancePage,
   finance: loadFinancePage,
   revenue: loadRevenuePage,
+  monthlyPurchase: loadMonthlyPurchasePage,
   budget: loadBudgetPage,
   purchase: loadPurchasePage,
   expense: loadExpensePage,

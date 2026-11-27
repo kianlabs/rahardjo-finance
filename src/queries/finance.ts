@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 
 import { EMPTY_HPP_ERROR, listBudgetLines, listExpenseCategories, listExpenses, loadMonthClose } from '@/lib/finance/api'
+import { listMonthlyPurchaseItems, listMonthlyPurchases } from '@/lib/finance/monthlyPurchase'
 import { listMonthlyRevenues } from '@/lib/finance/revenue'
 import { getPreviousYearMonth } from '@/lib/monthly/dateUtils'
 import { unwrap } from './unwrap'
@@ -10,6 +11,8 @@ export const financeKeys = {
   monthClose: (yearMonth: string) => ['finance', 'month-close', yearMonth] as const,
   expenses: () => ['finance', 'expenses'] as const,
   revenues: () => ['finance', 'revenues'] as const,
+  monthlyPurchases: (yearMonth: string) => ['finance', 'monthly-purchases', yearMonth] as const,
+  monthlyPurchaseItems: () => ['finance', 'monthly-purchase-items'] as const,
   categories: () => ['finance', 'categories'] as const,
   budget: (yearMonth: string) => ['finance', 'budget', yearMonth] as const,
 }
@@ -102,5 +105,19 @@ export function useMonthlyRevenuesQuery() {
   return useQuery({
     queryKey: financeKeys.revenues(),
     queryFn: () => unwrap(listMonthlyRevenues(), 'Gagal memuat pendapatan bulanan'),
+  })
+}
+
+export function useMonthlyPurchasesQuery(yearMonth: string) {
+  return useQuery({
+    queryKey: financeKeys.monthlyPurchases(yearMonth),
+    queryFn: () => unwrap(listMonthlyPurchases(yearMonth), 'Gagal memuat belanja bulanan'),
+  })
+}
+
+export function useMonthlyPurchaseItemsQuery() {
+  return useQuery({
+    queryKey: financeKeys.monthlyPurchaseItems(),
+    queryFn: () => unwrap(listMonthlyPurchaseItems(), 'Gagal memuat item Master Data'),
   })
 }

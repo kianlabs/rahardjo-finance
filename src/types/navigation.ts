@@ -6,6 +6,7 @@ export type PageId =
   | 'daily'
   | 'shift'
   | 'revenue'
+  | 'monthlyPurchase'
   | 'budget'
   | 'purchase'
   | 'expense'
@@ -82,6 +83,14 @@ export const PAGES: Record<PageId, PageMeta> = {
     label: 'Pendapatan',
     title: 'Pendapatan Bulanan',
     subtitle: 'Rekap bulanan Omzet Moka, Tax, GoFood, Shopee Food, dan Nett Income',
+    section: 'main',
+    group: 'finance',
+  },
+  monthlyPurchase: {
+    id: 'monthlyPurchase',
+    label: 'Belanja Bulanan',
+    title: 'Belanja Bulanan',
+    subtitle: 'Rencana pembelian, realisasi, budget, dan cost aktual per bulan',
     section: 'main',
     group: 'finance',
   },
@@ -163,6 +172,7 @@ export const OPERATIONAL_NAV_ITEMS: PageId[] = [
 
 export const FINANCE_NAV_ITEMS: PageId[] = [
   'revenue',
+  'monthlyPurchase',
   'budget',
   'purchase',
   'expense',
