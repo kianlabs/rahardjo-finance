@@ -5,6 +5,8 @@ import { toast } from 'sonner'
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
 import { DataTable } from '@/components/data-table/DataTable'
+import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
+import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { fieldInputClass } from '@/components/finance/formParts'
 import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Badge } from '@/components/ui/badge'
@@ -14,6 +16,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ErrorState, Skeleton } from '@/components/ui/states'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useAuth } from '@/lib/auth/useAuth'
+import { buildWarehouseStockExportSheets } from '@/lib/excel/exporters'
+import { commitWarehouseStockImport, parseWarehouseStockImport } from '@/lib/excel/importers'
+import { buildWarehouseStockTemplateSheets } from '@/lib/excel/templates'
+import { downloadWorkbook } from '@/lib/excel/workbook'
 import { financeListEmpty } from '@/lib/finance/gaps'
 import { formatQuantity } from '@/lib/finance/money'
 import { currentJakartaYearMonth } from '@/lib/finance/revenue'
@@ -34,9 +41,12 @@ import { WarehouseStockFormDialog } from './WarehouseStockFormDialog'
 type StatusFilter = 'all' | WarehouseStockStatus
 
 export function WarehouseStockLedgerTab() {
+  const { profile } = useAuth()
+  const isAdmin = profile?.role === 'ADMIN'
   const [yearMonth, setYearMonth] = useState(currentJakartaYearMonth)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editing, setEditing] = useState<WarehouseStockRow | null>(null)
   const [preselectedItemId, setPreselectedItemId] = useState<string | undefined>(undefined)
   const [deleting, setDeleting] = useState<WarehouseStockRow | null>(null)
@@ -47,6 +57,7 @@ export function WarehouseStockLedgerTab() {
   const invalidateFinance = useInvalidateFinance()
 
   const rows = useMemo(() => stocksQuery.data?.rows ?? [], [stocksQuery.data?.rows])
+  const existingItemIds = useMemo(() => new Set(rows.map((r) => r.itemId)), [rows])
   const incomingByItem = useMemo(
     () => stocksQuery.data?.incomingByItem ?? {},
     [stocksQuery.data?.incomingByItem],
@@ -232,6 +243,25 @@ export function WarehouseStockLedgerTab() {
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {isAdmin && (
+              <ExcelToolbar
+                onExport={() =>
+                  downloadWorkbook(
+                    `stok-gudang-${yearMonth}`,
+                    buildWarehouseStockExportSheets(filteredRows, yearMonth),
+                  )
+                }
+                exportDisabled={isLoading || filteredRows.length === 0}
+                canImport={isAdmin}
+                onDownloadTemplate={() =>
+                  downloadWorkbook(
+                    `template-stok-gudang-${yearMonth}`,
+                    buildWarehouseStockTemplateSheets(yearMonth),
+                  )
+                }
+                onOpenImport={() => setImportOpen(true)}
+              />
+            )}
             {dailySoldEntries.length > 0 && (
               <Button
                 type="button"
@@ -319,6 +349,34 @@ export function WarehouseStockLedgerTab() {
         }}
         onDeleted={invalidateFinance}
       />
+
+      {isAdmin && (
+        <ExcelImportDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          title={`Impor Data Stok Gudang — ${monthLabel}`}
+          description={`Unggah file Excel sesuai template Data Stok Gudang untuk periode ${monthLabel} (${yearMonth}). Barang Masuk, Stok Akhir, dan Nilai Stok dihitung otomatis.`}
+          previewColumns={[
+            'Barang',
+            'Stok Awal',
+            'Barang Keluar',
+            'Harga per Unit',
+            'Tanggal Kadaluarsa',
+            'Pemasok',
+          ]}
+          parseWorkbook={(wb) =>
+            parseWarehouseStockImport(wb, items, existingItemIds, yearMonth)
+          }
+          onCommit={commitWarehouseStockImport}
+          onCompleted={invalidateFinance}
+          onDownloadTemplate={() =>
+            downloadWorkbook(
+              `template-stok-gudang-${yearMonth}`,
+              buildWarehouseStockTemplateSheets(yearMonth),
+            )
+          }
+        />
+      )}
     </div>
   )
 }

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { ExportMenu } from '@/components/common/ExportMenu'
+import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { MonthlyDailyRecapTable } from '@/components/monthly/MonthlyDailyRecapTable'
 import { MonthlyEditModal } from '@/components/monthly/MonthlyEditModal'
 import { MonthlyLimitWatchCard } from '@/components/monthly/MonthlyLimitWatchCard'
@@ -10,8 +12,13 @@ import type { MonthlyTab } from '@/components/monthly/monthlyColumns'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useAuth } from '@/lib/auth/useAuth'
+import { fetchMonthlyItemsWithMeta, fetchMonthlyShiftLines } from '@/lib/data/monthlyRecap'
+import { buildDailyMonthlyExportSheets } from '@/lib/excel/exporters'
+import { downloadWorkbook } from '@/lib/excel/workbook'
 import { buildMonthlyDailyMatrixTable, buildMonthlyTable } from '@/lib/export/tables'
-import { formatMonthIndonesian, getCurrentYearMonth } from '@/lib/monthly/dateUtils'
+import { aggregateMonthlyDailyMatrix } from '@/lib/monthly/dailyMatrix'
+import { formatMonthIndonesian, getCurrentYearMonth, getMonthDateRange } from '@/lib/monthly/dateUtils'
 import type { MonthlyItemUsage } from '@/lib/monthly/types'
 import { useMonthlyRecap } from '@/lib/monthly/useMonthlyRecap'
 import type { PageId } from '@/types/navigation'
@@ -40,11 +47,39 @@ function isNearLimit(item: MonthlyItemUsage): boolean {
 }
 
 export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPageProps) {
+  const { profile } = useAuth()
+  const isAdmin = profile?.role === 'ADMIN'
   const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentYearMonth())
   const [editingItem, setEditingItem] = useState<MonthlyItemUsage | null>(null)
   const [activeTab, setActiveTab] = useState<MonthlyPageTab>('rekap')
   const { items, dailyMatrix, summary, isLoading, error, reload } = useMonthlyRecap(selectedMonth)
   const warningItems = useMemo(() => items.filter(isNearLimit), [items])
+
+  async function handleExportExcel() {
+    if (isAdmin) {
+      downloadWorkbook(
+        `rekap-bulanan-${selectedMonth}`,
+        buildDailyMonthlyExportSheets(dailyMatrix, { items }),
+      )
+      return
+    }
+    const range = getMonthDateRange(selectedMonth)
+    const [itemsRes, linesRes] = await Promise.all([
+      fetchMonthlyItemsWithMeta(),
+      fetchMonthlyShiftLines(range.startDate, range.endDateExclusive, {
+        inchargeId: profile?.id,
+      }),
+    ])
+    if (itemsRes.error || !itemsRes.data || linesRes.error || !linesRes.data) {
+      toast.error(itemsRes.error || linesRes.error || 'Gagal memuat laporan shift Anda.')
+      return
+    }
+    const ownMatrix = aggregateMonthlyDailyMatrix(itemsRes.data, linesRes.data, selectedMonth)
+    downloadWorkbook(
+      `daily-report-${selectedMonth}`,
+      buildDailyMonthlyExportSheets(ownMatrix, { ownerName: profile?.fullName || 'Barista' }),
+    )
+  }
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
@@ -55,11 +90,18 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <MonthlyMonthPicker value={selectedMonth} onChange={setSelectedMonth} disabled={isLoading} />
-          <ExportMenu
-            filename={`rekap-bulanan-${selectedMonth}`}
-            getTables={() => [buildMonthlyDailyMatrixTable(dailyMatrix), buildMonthlyTable(items)]}
-            disabled={isLoading || items.length === 0}
+          <ExcelToolbar
+            onExport={handleExportExcel}
+            exportDisabled={isLoading || items.length === 0}
+            exportLabel="Ekspor Excel"
           />
+          {isAdmin && (
+            <ExportMenu
+              filename={`rekap-bulanan-${selectedMonth}`}
+              getTables={() => [buildMonthlyDailyMatrixTable(dailyMatrix), buildMonthlyTable(items)]}
+              disabled={isLoading || items.length === 0}
+            />
+          )}
         </div>
       </div>
 

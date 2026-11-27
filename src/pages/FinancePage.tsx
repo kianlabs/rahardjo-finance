@@ -1,23 +1,35 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Settings2 } from 'lucide-react'
 
 import { ExportMenu } from '@/components/common/ExportMenu'
+import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
+import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { FinanceHppSection } from '@/components/finance/FinanceHppSection'
 import { FinancePnlSection } from '@/components/finance/FinancePnlSection'
 import { fieldInputClass } from '@/components/finance/formParts'
 import { HppStatusAlert } from '@/components/finance/HppStatusAlert'
+import { groupMonthExpenses, otherExpenseLines } from '@/components/finance/pnlStatement'
 import { RateSettingsDialog } from '@/components/finance/RateSettingsDialog'
 import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
+import { useAuth } from '@/lib/auth/useAuth'
+import { buildPnlExportSheets } from '@/lib/excel/exporters'
+import { commitPnlExpenseImport, parsePnlExpenseImport } from '@/lib/excel/importers'
+import { buildPnlExpenseTemplateSheets } from '@/lib/excel/templates'
+import { downloadWorkbook } from '@/lib/excel/workbook'
 import { EMPTY_HPP_ERROR } from '@/lib/finance/api'
 import { buildFinanceTables } from '@/lib/export/tables'
 import { currentJakartaYearMonth } from '@/lib/finance/revenue'
 import { financeViewSections, type FinanceView } from '@/lib/finance/view'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
-import { useMonthCloseQuery } from '@/queries/finance'
+import {
+  useExpenseCategoriesQuery,
+  useExpensesQuery,
+  useMonthCloseQuery,
+} from '@/queries/finance'
 import { errorMessage } from '@/queries/unwrap'
 import type { PageId } from '@/types/navigation'
 
@@ -28,16 +40,42 @@ interface FinancePageProps {
 }
 
 export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
+  const { profile } = useAuth()
+  const isAdmin = profile?.role === 'ADMIN'
   const sections = financeViewSections(view)
   const [yearMonth, setYearMonth] = useState(currentJakartaYearMonth)
   const monthLabel = formatMonthIndonesian(yearMonth)
   const monthClose = useMonthCloseQuery(yearMonth)
+  const expensesQuery = useExpensesQuery()
+  const categoriesQuery = useExpenseCategoriesQuery()
   const invalidateFinance = useInvalidateFinance()
   const [showSettings, setShowSettings] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
 
   const pnl = monthClose.data?.pnl ?? null
   const error = monthClose.error ? errorMessage(monthClose.error) : null
   const isLoading = monthClose.isPending
+  const categories = useMemo(() => categoriesQuery.data ?? [], [categoriesQuery.data])
+  const expenseLines = useMemo(() => {
+    const grouped = groupMonthExpenses(expensesQuery.data ?? [], yearMonth)
+    return otherExpenseLines(grouped, pnl?.otherExpenses ?? 0)
+  }, [expensesQuery.data, yearMonth, pnl?.otherExpenses])
+
+  function handleExportPnlExcel() {
+    if (!isAdmin || !pnl) return
+    downloadWorkbook(
+      `laba-rugi-${yearMonth}`,
+      buildPnlExportSheets(pnl, yearMonth, expenseLines),
+    )
+  }
+
+  function handleDownloadTemplate() {
+    if (!isAdmin) return
+    downloadWorkbook(
+      `template-pengeluaran-laba-rugi-${yearMonth}`,
+      buildPnlExpenseTemplateSheets(yearMonth),
+    )
+  }
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
@@ -52,19 +90,31 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
             className={`w-44 ${fieldInputClass}`}
           />
         </div>
-        {sections.showToolbar && (
+        {isAdmin && (
           <div className="flex flex-wrap items-center gap-2">
-            <ExportMenu
-              label="Ekspor laporan"
-              filename={`laporan-keuangan-${yearMonth}`}
-              getTables={() => (pnl ? buildFinanceTables(pnl, monthLabel) : [])}
-              disabled={!pnl || isLoading}
-              className="h-9"
+            <ExcelToolbar
+              onExport={handleExportPnlExcel}
+              exportDisabled={!pnl || isLoading}
+              exportLabel="Ekspor Excel"
+              canImport={isAdmin}
+              onDownloadTemplate={handleDownloadTemplate}
+              onOpenImport={() => setImportOpen(true)}
             />
-            <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
-              <Settings2 />
-              Atur tarif
-            </Button>
+            {sections.showToolbar && (
+              <>
+                <ExportMenu
+                  label="Ekspor laporan"
+                  filename={`laporan-keuangan-${yearMonth}`}
+                  getTables={() => (pnl ? buildFinanceTables(pnl, monthLabel) : [])}
+                  disabled={!pnl || isLoading}
+                  className="h-9"
+                />
+                <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
+                  <Settings2 />
+                  Atur tarif
+                </Button>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -110,6 +160,20 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
           incentiveRate={pnl?.incentiveRate ?? null}
           taxRate={pnl?.taxRate ?? null}
           onSaved={invalidateFinance}
+        />
+      )}
+
+      {isAdmin && (
+        <ExcelImportDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          title={`Impor Pengeluaran Laba Rugi — ${monthLabel}`}
+          description={`Unggah file Excel Pengeluaran Tidak Langsung untuk periode ${monthLabel} (${yearMonth}). HPP, Insentif, Pajak, dan Laba Bersih dihitung otomatis.`}
+          previewColumns={['Tanggal', 'Kategori', 'Nominal', 'Referensi', 'Catatan']}
+          parseWorkbook={(wb) => parsePnlExpenseImport(wb, categories, yearMonth)}
+          onCommit={commitPnlExpenseImport}
+          onCompleted={invalidateFinance}
+          onDownloadTemplate={handleDownloadTemplate}
         />
       )}
     </div>

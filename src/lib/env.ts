@@ -9,12 +9,18 @@ const envSchema = z.object({
       z.string().refine(
         (url) => {
           try {
-            return new URL(url).protocol === 'https:';
+            const parsed = new URL(url);
+            if (parsed.protocol === 'https:') return true;
+            // Supabase lokal (http://127.0.0.1:54321) diizinkan untuk dev.
+            return (
+              parsed.protocol === 'http:' &&
+              (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+            );
           } catch {
             return false;
           }
         },
-        'Variabel VITE_SUPABASE_URL harus menggunakan protokol https://',
+        'Variabel VITE_SUPABASE_URL harus menggunakan protokol https:// (http hanya untuk localhost)',
       ),
     ),
   VITE_SUPABASE_ANON_KEY: z

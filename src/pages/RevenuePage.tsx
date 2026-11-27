@@ -4,6 +4,8 @@ import { Banknote, CalendarDays, Plus, Store, UtensilsCrossed } from 'lucide-rea
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
 import { DataTable } from '@/components/data-table/DataTable'
+import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
+import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { createRevenueColumns } from '@/components/finance/revenueColumns'
 import { RevenueDeleteDialog } from '@/components/finance/RevenueDeleteDialog'
 import { RevenueFormDialog } from '@/components/finance/RevenueFormDialog'
@@ -11,21 +13,30 @@ import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ErrorState, Skeleton } from '@/components/ui/states'
+import { useAuth } from '@/lib/auth/useAuth'
+import { buildRevenueExportSheets } from '@/lib/excel/exporters'
+import { commitRevenueImport, parseRevenueImport } from '@/lib/excel/importers'
+import { buildRevenueTemplateSheets } from '@/lib/excel/templates'
+import { downloadWorkbook } from '@/lib/excel/workbook'
 import { financeListEmpty } from '@/lib/finance/gaps'
-import type { MonthlyRevenueRow } from '@/lib/finance/revenue'
+import { currentJakartaYearMonth, type MonthlyRevenueRow } from '@/lib/finance/revenue'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
 import { useMonthlyRevenuesQuery } from '@/queries/finance'
 import { errorMessage } from '@/queries/unwrap'
 
 export function RevenuePage() {
+  const { profile } = useAuth()
+  const isAdmin = profile?.role === 'ADMIN'
   const revenuesQuery = useMonthlyRevenuesQuery()
   const invalidateFinance = useInvalidateFinance()
 
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editing, setEditing] = useState<MonthlyRevenueRow | null>(null)
   const [deleting, setDeleting] = useState<MonthlyRevenueRow | null>(null)
 
   const rows = useMemo(() => revenuesQuery.data ?? [], [revenuesQuery.data])
+  const existingMonths = useMemo(() => new Set(rows.map((r) => r.periodMonth)), [rows])
   const isLoading = revenuesQuery.isPending
   const error = revenuesQuery.error ? errorMessage(revenuesQuery.error) : null
 
@@ -112,10 +123,31 @@ export function RevenuePage() {
               Nett Income dihitung otomatis dari Omzet Moka + Tax + GoFood + Shopee Food.
             </CardDescription>
           </div>
-          <Button type="button" onClick={openCreate} className="self-start sm:self-auto">
-            <Plus />
-            Tambah Pendapatan
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {isAdmin && (
+              <ExcelToolbar
+                onExport={() =>
+                  downloadWorkbook(
+                    `pendapatan-bulanan-${currentJakartaYearMonth()}`,
+                    buildRevenueExportSheets(rows),
+                  )
+                }
+                exportDisabled={isLoading || rows.length === 0}
+                canImport={isAdmin}
+                onDownloadTemplate={() =>
+                  downloadWorkbook(
+                    `template-pendapatan-bulanan`,
+                    buildRevenueTemplateSheets(currentJakartaYearMonth()),
+                  )
+                }
+                onOpenImport={() => setImportOpen(true)}
+              />
+            )}
+            <Button type="button" onClick={openCreate}>
+              <Plus />
+              Tambah Pendapatan
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -152,6 +184,25 @@ export function RevenuePage() {
         }}
         onDeleted={invalidateFinance}
       />
+
+      {isAdmin && (
+        <ExcelImportDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          title="Impor Pendapatan Bulanan (.xlsx)"
+          description="Unggah file Excel sesuai template Rekapan Bulanan. Satu bulan hanya dapat memiliki satu record."
+          previewColumns={['Bulan', 'Omzet Moka', 'Tax', 'GoFood', 'Shopee Food', 'Catatan']}
+          parseWorkbook={(wb) => parseRevenueImport(wb, existingMonths)}
+          onCommit={commitRevenueImport}
+          onCompleted={invalidateFinance}
+          onDownloadTemplate={() =>
+            downloadWorkbook(
+              `template-pendapatan-bulanan`,
+              buildRevenueTemplateSheets(currentJakartaYearMonth()),
+            )
+          }
+        />
+      )}
     </div>
   )
 }

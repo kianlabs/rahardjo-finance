@@ -134,14 +134,21 @@ function fetchAllLines(reportIds: string[]): Promise<PageResult<ShiftReportLineR
 
 export async function fetchMonthlyShiftLines(
   startDate: string,
-  endDateExclusive: string
+  endDateExclusive: string,
+  options?: { inchargeId?: string }
 ): Promise<{ data: ShiftReportLineInfo[] | null; error: string | null }> {
-  const { data: reports, error: repErr } = await supabase
+  let query = supabase
     .from('shift_reports')
     .select('id, report_date, shift_id, status')
     .gte('report_date', startDate)
     .lt('report_date', endDateExclusive)
     .in('status', ['SUBMITTED', 'LOCKED'])
+
+  if (options?.inchargeId) {
+    query = query.eq('incharge_id', options.inchargeId)
+  }
+
+  const { data: reports, error: repErr } = await query
 
   if (repErr) {
     return { data: null, error: `Gagal memuat laporan shift: ${repErr.message}` }

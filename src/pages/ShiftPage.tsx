@@ -1,4 +1,9 @@
+import { useState } from 'react'
 import { FileSpreadsheet } from 'lucide-react'
+import { toast } from 'sonner'
+
+import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
+import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/states'
 import { ShiftActions } from '@/components/shift/ShiftActions'
@@ -12,7 +17,16 @@ import { ShiftSelector } from '@/components/shift/ShiftSelector'
 import { ShiftStockSection } from '@/components/shift/ShiftStockSection'
 import { useShiftReport } from '@/components/shift/useShiftReport'
 import { useAuth } from '@/lib/auth/useAuth'
+import { fetchMonthlyItemsWithMeta, fetchMonthlyShiftLines } from '@/lib/data/monthlyRecap'
+import { fetchActiveItems } from '@/lib/data/shiftReports'
+import { buildDailyMonthlyExportSheets } from '@/lib/excel/exporters'
+import { commitDailyShiftImport, parseDailyShiftImport } from '@/lib/excel/importers'
+import { buildDailyShiftTemplateSheets } from '@/lib/excel/templates'
+import { downloadWorkbook } from '@/lib/excel/workbook'
+import { aggregateMonthlyDailyMatrix } from '@/lib/monthly/dailyMatrix'
+import { formatMonthIndonesian, getMonthDateRange } from '@/lib/monthly/dateUtils'
 import { canDeleteShiftReport, canManageShiftRevenue } from '@/lib/shift/permissions'
+import type { ActiveItemWithUnit } from '@/lib/shift/calc'
 
 export interface ShiftPageProps {
   userId?: string
@@ -24,6 +38,53 @@ export function ShiftPage({ userId }: ShiftPageProps) {
   const isAdmin = profile?.role === 'ADMIN'
   const showRevenue = canManageShiftRevenue(profile?.role)
   const shift = useShiftReport(activeUserId, { includeRevenue: showRevenue })
+  const [importOpen, setImportOpen] = useState(false)
+  const [importItems, setImportItems] = useState<ActiveItemWithUnit[]>([])
+  const selectedYearMonth = shift.selectedDate.slice(0, 7)
+
+  async function handleExportMonthlyExcel() {
+    const range = getMonthDateRange(selectedYearMonth)
+    const [itemsRes, linesRes] = await Promise.all([
+      fetchMonthlyItemsWithMeta(),
+      fetchMonthlyShiftLines(
+        range.startDate,
+        range.endDateExclusive,
+        isAdmin ? undefined : { inchargeId: activeUserId },
+      ),
+    ])
+    if (itemsRes.error || !itemsRes.data) {
+      toast.error(itemsRes.error || 'Gagal memuat daftar bahan.')
+      return
+    }
+    if (linesRes.error || !linesRes.data) {
+      toast.error(linesRes.error || 'Gagal memuat laporan shift bulanan.')
+      return
+    }
+    const matrix = aggregateMonthlyDailyMatrix(itemsRes.data, linesRes.data, selectedYearMonth)
+    const sheets = buildDailyMonthlyExportSheets(matrix, {
+      ownerName: isAdmin ? undefined : profile?.fullName || 'Barista',
+    })
+    downloadWorkbook(`daily-report-${selectedYearMonth}`, sheets)
+  }
+
+  function handleDownloadTemplate() {
+    if (!isAdmin) return
+    downloadWorkbook(
+      `template-daily-report-${selectedYearMonth}`,
+      buildDailyShiftTemplateSheets(selectedYearMonth),
+    )
+  }
+
+  async function handleOpenImport() {
+    if (!isAdmin) return
+    const itemsRes = await fetchActiveItems()
+    if (itemsRes.error || !itemsRes.data) {
+      toast.error(itemsRes.error || 'Gagal memuat daftar item aktif.')
+      return
+    }
+    setImportItems(itemsRes.data)
+    setImportOpen(true)
+  }
   const isDraft = shift.report?.status === 'DRAFT'
   const isOwner = !shift.report || shift.report.incharge_id === activeUserId
   const isReadOnly = !isDraft || !isOwner
@@ -40,6 +101,20 @@ export function ShiftPage({ userId }: ShiftPageProps) {
 
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-4 pb-12 md:gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-sm text-muted-foreground">
+          {isAdmin
+            ? `Ekspor/Impor Excel periode ${formatMonthIndonesian(selectedYearMonth)}`
+            : `Ekspor laporan shift Anda periode ${formatMonthIndonesian(selectedYearMonth)}`}
+        </div>
+        <ExcelToolbar
+          onExport={handleExportMonthlyExcel}
+          exportLabel="Ekspor Excel Bulanan"
+          canImport={isAdmin}
+          onDownloadTemplate={isAdmin ? handleDownloadTemplate : undefined}
+          onOpenImport={isAdmin ? () => void handleOpenImport() : undefined}
+        />
+      </div>
       <ShiftProgressCard fullName={profile?.fullName} isAdmin={isAdmin} steps={steps} />
       <ShiftBanner
         status={shift.report?.status}
@@ -121,6 +196,22 @@ export function ShiftPage({ userId }: ShiftPageProps) {
         onSubmitReport={shift.handleSubmitReport}
         onDeleteReport={shift.handleDeleteReport}
       />
+
+      {isAdmin && (
+        <ExcelImportDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          title={`Impor Daily Report Shift — ${formatMonthIndonesian(selectedYearMonth)}`}
+          description={`Unggah file Excel sesuai template Daily Report untuk periode ${selectedYearMonth}. Kolom Close dihitung otomatis.`}
+          previewColumns={['Tanggal', 'Shift', 'Bahan', 'Open', 'Masuk', 'Terjual', 'Kalibrasi', 'Rusak']}
+          parseWorkbook={(wb) =>
+            parseDailyShiftImport(wb, importItems, shift.shifts, selectedYearMonth)
+          }
+          onCommit={(validRows) => commitDailyShiftImport(validRows, activeUserId, importItems)}
+          onCompleted={() => void shift.reload()}
+          onDownloadTemplate={handleDownloadTemplate}
+        />
+      )}
     </div>
   )
 }

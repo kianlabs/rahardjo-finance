@@ -4,6 +4,8 @@ import { ListChecks, Plus, Receipt, Scale, Wallet } from 'lucide-react'
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
 import { DataTable } from '@/components/data-table/DataTable'
+import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
+import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { fieldInputClass } from '@/components/finance/formParts'
 import { createMonthlyPurchaseColumns } from '@/components/finance/monthlyPurchaseColumns'
 import { MonthlyPurchaseDeleteDialog } from '@/components/finance/MonthlyPurchaseDeleteDialog'
@@ -14,6 +16,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ErrorState, Skeleton } from '@/components/ui/states'
+import { useAuth } from '@/lib/auth/useAuth'
+import { buildMonthlyPurchaseExportSheets } from '@/lib/excel/exporters'
+import { commitMonthlyPurchaseImport, parseMonthlyPurchaseImport } from '@/lib/excel/importers'
+import { buildMonthlyPurchaseTemplateSheets } from '@/lib/excel/templates'
+import { downloadWorkbook } from '@/lib/excel/workbook'
 import { financeListEmpty } from '@/lib/finance/gaps'
 import { formatQuantity } from '@/lib/finance/money'
 import {
@@ -26,12 +33,15 @@ import { useMonthlyPurchaseItemsQuery, useMonthlyPurchasesQuery } from '@/querie
 import { errorMessage } from '@/queries/unwrap'
 
 export function MonthlyPurchasePage() {
+  const { profile } = useAuth()
+  const isAdmin = profile?.role === 'ADMIN'
   const [yearMonth, setYearMonth] = useState(currentJakartaYearMonth)
   const purchasesQuery = useMonthlyPurchasesQuery(yearMonth)
   const itemsQuery = useMonthlyPurchaseItemsQuery()
   const invalidateFinance = useInvalidateFinance()
 
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editing, setEditing] = useState<MonthlyPurchaseRow | null>(null)
   const [deleting, setDeleting] = useState<MonthlyPurchaseRow | null>(null)
 
@@ -140,10 +150,31 @@ export function MonthlyPurchasePage() {
               Harga Total dan Budget dihitung otomatis dari Harga Satuan × Rencana Pembelian. Total Budget dan Total Cost menjumlahkan semua record bulan ini.
             </CardDescription>
           </div>
-          <Button type="button" onClick={openCreate} className="self-start sm:self-auto">
-            <Plus />
-            Tambah Belanja
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {isAdmin && (
+              <ExcelToolbar
+                onExport={() =>
+                  downloadWorkbook(
+                    `belanja-bulanan-${yearMonth}`,
+                    buildMonthlyPurchaseExportSheets(rows, yearMonth),
+                  )
+                }
+                exportDisabled={isLoading || rows.length === 0}
+                canImport={isAdmin}
+                onDownloadTemplate={() =>
+                  downloadWorkbook(
+                    `template-belanja-bulanan-${yearMonth}`,
+                    buildMonthlyPurchaseTemplateSheets(yearMonth),
+                  )
+                }
+                onOpenImport={() => setImportOpen(true)}
+              />
+            )}
+            <Button type="button" onClick={openCreate}>
+              <Plus />
+              Tambah Belanja
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -186,6 +217,33 @@ export function MonthlyPurchasePage() {
         }}
         onDeleted={invalidateFinance}
       />
+
+      {isAdmin && (
+        <ExcelImportDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          title={`Impor Belanja Bulanan — ${monthLabel}`}
+          description={`Unggah file Excel sesuai template Budget 2026 untuk periode ${monthLabel} (${yearMonth}). Harga Total & Budget dihitung otomatis.`}
+          previewColumns={[
+            'Item',
+            'Rencana Pembelian',
+            'Harga Satuan',
+            'Cost',
+            'Realisasi Pembelian',
+            'Tanggal Transaksi',
+            'Vendor',
+          ]}
+          parseWorkbook={(wb) => parseMonthlyPurchaseImport(wb, items, yearMonth)}
+          onCommit={commitMonthlyPurchaseImport}
+          onCompleted={invalidateFinance}
+          onDownloadTemplate={() =>
+            downloadWorkbook(
+              `template-belanja-bulanan-${yearMonth}`,
+              buildMonthlyPurchaseTemplateSheets(yearMonth),
+            )
+          }
+        />
+      )}
     </div>
   )
 }
