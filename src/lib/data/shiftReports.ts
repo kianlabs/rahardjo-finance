@@ -131,6 +131,16 @@ export async function submitShiftReport(reportId: string): Promise<{ error: stri
   return { error: null }
 }
 
+export async function deleteShiftReport(reportId: string, reason?: string | null): Promise<{ error: string | null }> {
+  const trimmedReason = reason?.trim() || null
+  const { error } = await supabase.rpc('delete_shift_report', {
+    p_report_id: reportId,
+    p_reason: trimmedReason,
+  })
+  if (error) return { error: `Gagal menghapus laporan shift: ${error.message}` }
+  return { error: null }
+}
+
 export async function setShiftRevenue(reportId: string, amount: number): Promise<{ error: string | null }> {
   const val = revenueSchema.safeParse(amount)
   if (!val.success) return { error: val.error.issues[0]?.message ?? 'Nominal omzet tidak valid' }

@@ -18,7 +18,7 @@ const DEFAULT_CHECKLIST: ChecklistItem[] = [
   { id: '3', text: 'Kalibrasi grinder pagi (dial-in rasa espresso & timbang yield)', completed: false },
   { id: '4', text: 'Catat stok bahan baku yang diambil dari gudang utama', completed: false },
   { id: '5', text: 'Hitung sisa fisik bahan baku bar saat closing shift', completed: false },
-  { id: '6', text: 'Hitung setoran omzet kasir & submit Laporan Shift', completed: false },
+  { id: '6', text: 'Periksa ulang stok bar & submit Laporan Shift', completed: false },
 ]
 
 function isChecklist(value: unknown): value is ChecklistItem[] {

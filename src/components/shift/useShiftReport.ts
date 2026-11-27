@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import {
   createShiftReportDraft,
+  deleteShiftReport,
   fetchShiftReport,
   fetchShiftReportLines,
   fetchShiftRevenueEntered,
@@ -21,7 +22,12 @@ import {
 } from '@/lib/shift/calc'
 import { useShiftMeta } from './useShiftMeta'
 
-export function useShiftReport(userId: string) {
+interface UseShiftReportOptions {
+  includeRevenue?: boolean
+}
+
+export function useShiftReport(userId: string, options: UseShiftReportOptions = {}) {
+  const includeRevenue = options.includeRevenue ?? true
   const [selectedDate, setSelectedDate] = useState<string>(getTodayLocalDateString())
   const [selectedShiftId, setSelectedShiftId] = useState<string>('')
   const [shifts, setShifts] = useState<ShiftRow[]>([])
@@ -36,6 +42,7 @@ export function useShiftReport(userId: string) {
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isSaving, setIsSaving] = useState<boolean>(false)
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false)
+  const [isDeleting, setIsDeleting] = useState<boolean>(false)
   const [refreshIndex, setRefreshIndex] = useState<number>(0)
 
   useShiftMeta(setShifts, setSelectedShiftId, setActiveItems)
@@ -59,7 +66,9 @@ export function useShiftReport(userId: string) {
         }
         const [lRes, revRes] = await Promise.all([
           fetchShiftReportLines(repData.id),
-          repData.incharge_id === userId ? fetchShiftRevenueEntered(repData.id) : Promise.resolve({ data: false, error: null }),
+          includeRevenue && repData.incharge_id === userId
+            ? fetchShiftRevenueEntered(repData.id)
+            : Promise.resolve({ data: false, error: null }),
         ])
         if (active) {
           setLines(buildInitialLines(activeItems, repData.id, lRes.data || []))
@@ -73,10 +82,10 @@ export function useShiftReport(userId: string) {
     }
     void fetchReportData()
     return () => { active = false }
-  }, [selectedDate, selectedShiftId, activeItems, refreshIndex, userId])
+  }, [selectedDate, selectedShiftId, activeItems, refreshIndex, userId, includeRevenue])
 
   const reloadRevenueStatus = async () => {
-    if (!report || report.incharge_id !== userId) return
+    if (!includeRevenue || !report || report.incharge_id !== userId) return
     const res = await fetchShiftRevenueEntered(report.id)
     if (res.data !== null) setRevenueEntered(res.data)
   }
@@ -184,12 +193,39 @@ export function useShiftReport(userId: string) {
     setRefreshIndex((prev) => prev + 1)
   }
 
+  const handleDeleteReport = async (reason?: string): Promise<boolean> => {
+    if (!report) return false
+    const wasSubmitted = report.status === 'SUBMITTED'
+    setIsDeleting(true)
+    setError(null)
+    setSuccessMsg(null)
+    const res = await deleteShiftReport(report.id, reason)
+    setIsDeleting(false)
+    if (res.error) {
+      setError(res.error)
+      toast.error(res.error)
+      return false
+    }
+    setReport(null)
+    setLines([])
+    setNotes('')
+    setRevenueEntered(false)
+    setErrorsByItem({})
+    const msg = wasSubmitted
+      ? 'Laporan shift terkirim berhasil dihapus. Stok telah dikembalikan dan Anda dapat membuat laporan baru.'
+      : 'Draf laporan shift berhasil dihapus.'
+    setSuccessMsg(msg)
+    toast.success(msg)
+    setRefreshIndex((prev) => prev + 1)
+    return true
+  }
+
   const reload = () => setRefreshIndex((prev) => prev + 1)
 
   return {
     selectedDate, setSelectedDate, selectedShiftId, setSelectedShiftId,
     shifts, report, lines, notes, setNotes, revenueEntered,
-    errorsByItem, error, successMsg, isLoading, isSaving, isSubmitting,
-    handleLineChange, handleCreateDraft, handleSaveDraft, handleSubmitReport, reloadRevenueStatus, reload,
+    errorsByItem, error, successMsg, isLoading, isSaving, isSubmitting, isDeleting,
+    handleLineChange, handleCreateDraft, handleSaveDraft, handleSubmitReport, handleDeleteReport, reloadRevenueStatus, reload,
   }
 }

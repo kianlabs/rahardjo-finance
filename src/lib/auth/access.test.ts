@@ -6,7 +6,7 @@ import { allowedPages, canAccess, defaultPageFor } from './access'
 describe('role-based access control', () => {
   const allPageIds = Object.keys(PAGES) as PageId[]
   const mainPages = allPageIds.filter((id) => PAGES[id].section === 'main')
-  const operationalPages = allPageIds.filter((id) => PAGES[id].section === 'operational')
+  const baristaAllowedPages: PageId[] = ['dashboard', 'monthly', 'warehouse', 'daily', 'shift']
 
   describe('canAccess', () => {
     it('mengizinkan role ADMIN mengakses semua halaman tanpa pengecualian', () => {
@@ -15,11 +15,15 @@ describe('role-based access control', () => {
       }
     })
 
-    it('mengizinkan role BARISTA mengakses modul operasional Notion', () => {
-      expect(operationalPages).toEqual(['dashboard', 'master', 'monthly', 'warehouse', 'daily', 'shift'])
-      for (const pageId of operationalPages) {
+    it('mengizinkan role BARISTA mengakses modul operasional selain Master Data', () => {
+      for (const pageId of baristaAllowedPages) {
         expect(canAccess('BARISTA', pageId)).toBe(true)
       }
+    })
+
+    it('memblokir role BARISTA dari Master Data', () => {
+      expect(canAccess('BARISTA', 'master')).toBe(false)
+      expect(canAccess('ADMIN', 'master')).toBe(true)
     })
 
     it('memblokir role BARISTA dari modul keuangan dan pengaturan', () => {
@@ -37,12 +41,12 @@ describe('role-based access control', () => {
       expect(pages.length).toBe(allPageIds.length)
     })
 
-    it('hanya mengembalikan modul ber-section operational untuk BARISTA', () => {
+    it('hanya mengembalikan modul operasional non-master untuk BARISTA', () => {
       const pages = allowedPages('BARISTA')
-      expect(pages).toEqual(operationalPages)
+      expect(pages).toEqual(baristaAllowedPages)
       expect(pages).toContain('dashboard')
-      expect(pages).toContain('master')
       expect(pages).toContain('monthly')
+      expect(pages).not.toContain('master')
       expect(pages).not.toContain('settings')
       expect(pages).not.toContain('finance')
     })

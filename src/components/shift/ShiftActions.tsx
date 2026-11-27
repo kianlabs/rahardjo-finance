@@ -1,37 +1,49 @@
 import { useState } from 'react'
-import { FilePlus, Loader2, Save, Send } from 'lucide-react'
+import { FilePlus, Loader2, Save, Send, Trash2 } from 'lucide-react'
 import { useDensity } from '@/app/density'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { ShiftLineInput } from '@/lib/shift/calc'
+import type { ShiftLineInput, ShiftReportStatus } from '@/lib/shift/calc'
+import { ShiftDeleteDialog } from './ShiftDeleteDialog'
 import { ShiftSubmitDialog } from './ShiftSubmitDialog'
 
 interface ShiftActionsProps {
   hasReport: boolean
+  reportStatus?: ShiftReportStatus | null
   isDraft: boolean
   isOwner: boolean
+  canDelete?: boolean
   isSaving: boolean
   isSubmitting: boolean
+  isDeleting?: boolean
   revenueEntered: boolean
+  showRevenueStatus?: boolean
   lines?: ShiftLineInput[]
   onCreateDraft: () => void
   onSaveDraft: () => void
   onSubmitReport: () => void
+  onDeleteReport?: (reason?: string) => Promise<boolean>
 }
 
 export function ShiftActions({
   hasReport,
+  reportStatus,
   isDraft,
   isOwner,
+  canDelete = false,
   isSaving,
   isSubmitting,
+  isDeleting = false,
   revenueEntered,
+  showRevenueStatus = true,
   lines = [],
   onCreateDraft,
   onSaveDraft,
   onSubmitReport,
+  onDeleteReport,
 }: ShiftActionsProps) {
   const [showConfirm, setShowConfirm] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const isTouch = useDensity() === 'touch'
 
   if (!hasReport) {
@@ -51,36 +63,100 @@ export function ShiftActions({
     )
   }
 
-  if (!isDraft || !isOwner) return null
-  const isBusy = isSaving || isSubmitting
+  const isBusy = isSaving || isSubmitting || isDeleting
+  const isSubmitted = reportStatus === 'SUBMITTED'
 
-  // On touch devices the save/submit bar stays reachable above the bottom navigation.
-  return (
-    <>
-      <Card className={isTouch ? 'sticky bottom-20 z-20 shadow-lg lg:bottom-4' : undefined}>
-        <CardHeader>
-          <CardTitle>Simpan atau kirim laporan</CardTitle>
-          <CardDescription>Simpan draf selama shift berjalan. Kirim laporan setelah shift selesai.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" size="lg" onClick={onSaveDraft} disabled={isBusy}>
-            {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
-            Simpan draf
-          </Button>
-          <Button type="button" size="lg" onClick={() => setShowConfirm(true)} disabled={isBusy}>
-            {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
-            {isSubmitting ? 'Mengirim...' : 'Periksa & kirim laporan'}
-          </Button>
-        </CardContent>
-      </Card>
-      <ShiftSubmitDialog
-        open={showConfirm}
-        onOpenChange={setShowConfirm}
-        lines={lines}
-        revenueEntered={revenueEntered}
-        isSubmitting={isSubmitting}
-        onConfirm={onSubmitReport}
-      />
-    </>
-  )
+  if (isDraft && isOwner) {
+    // On touch devices the save/submit bar stays reachable above the bottom navigation.
+    return (
+      <>
+        <Card className={isTouch ? 'sticky bottom-20 z-20 shadow-lg lg:bottom-4' : undefined}>
+          <CardHeader>
+            <CardTitle>Simpan atau kirim laporan</CardTitle>
+            <CardDescription>Simpan draf selama shift berjalan. Kirim laporan setelah shift selesai.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
+            {canDelete && onDeleteReport && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => setShowDeleteConfirm(true)}
+                disabled={isBusy}
+                className="text-danger-foreground hover:text-danger-foreground sm:mr-auto"
+              >
+                {isDeleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                Hapus draf
+              </Button>
+            )}
+            <Button type="button" variant="outline" size="lg" onClick={onSaveDraft} disabled={isBusy}>
+              {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+              Simpan draf
+            </Button>
+            <Button type="button" size="lg" onClick={() => setShowConfirm(true)} disabled={isBusy}>
+              {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
+              {isSubmitting ? 'Mengirim...' : 'Periksa & kirim laporan'}
+            </Button>
+          </CardContent>
+        </Card>
+        <ShiftSubmitDialog
+          open={showConfirm}
+          onOpenChange={setShowConfirm}
+          lines={lines}
+          revenueEntered={revenueEntered}
+          showRevenueStatus={showRevenueStatus}
+          isSubmitting={isSubmitting}
+          onConfirm={onSubmitReport}
+        />
+        {canDelete && onDeleteReport && (
+          <ShiftDeleteDialog
+            open={showDeleteConfirm}
+            onOpenChange={setShowDeleteConfirm}
+            isSubmitted={false}
+            isDeleting={isDeleting}
+            onConfirm={onDeleteReport}
+          />
+        )}
+      </>
+    )
+  }
+
+  if (canDelete && onDeleteReport && (isDraft || isSubmitted)) {
+    return (
+      <>
+        <Card>
+          <CardHeader>
+            <CardTitle>{isSubmitted ? 'Hapus laporan terkirim' : 'Hapus draf laporan'}</CardTitle>
+            <CardDescription>
+              {isSubmitted
+                ? 'Jika ada kesalahan kirim, hapus laporan ini untuk membalikkan efek stok dan membuat ulang laporan pada tanggal dan shift yang sama.'
+                : 'Hapus draf laporan shift ini agar dapat dibuat ulang untuk tanggal dan shift yang sama.'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex justify-end">
+            <Button
+              type="button"
+              variant="destructive"
+              size="lg"
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={isBusy}
+              className="w-full sm:w-auto"
+            >
+              {isDeleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
+              {isSubmitted ? 'Hapus laporan terkirim' : 'Hapus draf'}
+            </Button>
+          </CardContent>
+        </Card>
+        <ShiftDeleteDialog
+          open={showDeleteConfirm}
+          onOpenChange={setShowDeleteConfirm}
+          isSubmitted={isSubmitted}
+          isDeleting={isDeleting}
+          onConfirm={onDeleteReport}
+        />
+      </>
+    )
+  }
+
+  return null
 }

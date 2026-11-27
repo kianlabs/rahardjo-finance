@@ -23,7 +23,7 @@ import {
 import { AppLoading } from '@/components/common/AppLoading'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Skeleton } from '@/components/ui/skeleton'
-import { OfflineNotice } from '@/components/ui/states'
+import { AccessDeniedState, OfflineNotice } from '@/components/ui/states'
 import { allowedPages, canAccess, defaultPageFor } from '@/lib/auth/access'
 import type { UserProfile } from '@/lib/auth/types'
 import { useAuth } from '@/lib/auth/useAuth'
@@ -85,11 +85,12 @@ function MainLayout({ profile }: { profile: UserProfile }) {
   const requestedPage = pageIdFromPath(location.pathname)
 
   // Navigation visibility is UX only; RLS enforces the real boundary.
-  if (!requestedPage || !canAccess(profile.role, requestedPage)) {
+  if (!requestedPage) {
     return <Navigate to={PAGE_PATHS[defaultPage]} replace />
   }
 
   const meta = PAGES[requestedPage]
+  const hasAccess = canAccess(profile.role, requestedPage)
   const subtitle =
     requestedPage === 'dashboard' && profile.role !== 'ADMIN'
       ? 'Ringkasan operasional shift dan stok hari ini'
@@ -107,9 +108,13 @@ function MainLayout({ profile }: { profile: UserProfile }) {
       title={meta.title}
       subtitle={subtitle}
     >
-      <Suspense fallback={<Skeleton className="h-96 rounded-xl" aria-label="Memuat halaman" />}>
-        {renderPage(requestedPage, handleNavigate, profile.role === 'ADMIN')}
-      </Suspense>
+      {!hasAccess ? (
+        <AccessDeniedState onBackToHome={() => navigate(PAGE_PATHS[defaultPage], { replace: true })} />
+      ) : (
+        <Suspense fallback={<Skeleton className="h-96 rounded-xl" aria-label="Memuat halaman" />}>
+          {renderPage(requestedPage, handleNavigate, profile.role === 'ADMIN')}
+        </Suspense>
+      )}
     </AppLayout>
   )
 }

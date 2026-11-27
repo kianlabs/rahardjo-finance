@@ -18,7 +18,7 @@ interface QuickAction {
 }
 
 const ACTIONS: QuickAction[] = [
-  { page: 'shift', title: 'Buat laporan shift', text: 'Catat stok masuk, pemakaian, dan setoran omzet', icon: ClipboardList, primary: true },
+  { page: 'shift', title: 'Buat laporan shift', text: 'Catat stok masuk, pemakaian, kalibrasi, dan bahan rusak', icon: ClipboardList, primary: true },
   { page: 'warehouse', title: 'Cek stok', text: 'Stok gudang dan meja bar, ambil ke bar', icon: Package },
   { page: 'daily', title: 'Laporan harian', text: 'Rekap kedua shift hari ini', icon: CalendarDays },
 ]

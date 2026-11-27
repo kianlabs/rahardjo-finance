@@ -14,7 +14,9 @@ export function ShiftProgressCard({ fullName, isAdmin, steps }: ShiftProgressCar
       <CardHeader className="max-sm:grid-cols-1">
         <CardTitle>Laporan shift bar</CardTitle>
         <CardDescription>
-          Catat stok masuk dari gudang, pemakaian, kalibrasi, bahan rusak, dan setoran omzet shift Anda.
+          {isAdmin
+            ? 'Catat stok masuk dari gudang, pemakaian, kalibrasi, bahan rusak, dan setoran omzet shift Anda.'
+            : 'Catat stok masuk dari gudang, pemakaian, kalibrasi, dan bahan rusak shift Anda.'}
         </CardDescription>
         <CardAction className="hidden sm:flex sm:items-center sm:gap-2">
           <span className="flex size-9 items-center justify-center rounded-full bg-muted text-sm font-medium">

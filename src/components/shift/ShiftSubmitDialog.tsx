@@ -18,11 +18,20 @@ interface ShiftSubmitDialogProps {
   onOpenChange: (open: boolean) => void
   lines: ShiftLineInput[]
   revenueEntered: boolean
+  showRevenueStatus?: boolean
   isSubmitting: boolean
   onConfirm: () => void
 }
 
-export function ShiftSubmitDialog({ open, onOpenChange, lines, revenueEntered, isSubmitting, onConfirm }: ShiftSubmitDialogProps) {
+export function ShiftSubmitDialog({
+  open,
+  onOpenChange,
+  lines,
+  revenueEntered,
+  showRevenueStatus = true,
+  isSubmitting,
+  onConfirm,
+}: ShiftSubmitDialogProps) {
   const negativeCount = lines.filter((l) => l.closing_qty < 0).length
   const wasteCount = lines.filter((l) => l.waste_qty > 0 || l.calibration_qty > 0).length
 
@@ -32,7 +41,7 @@ export function ShiftSubmitDialog({ open, onOpenChange, lines, revenueEntered, i
         <AlertDialogHeader>
           <AlertDialogTitle>Kirim laporan shift?</AlertDialogTitle>
           <AlertDialogDescription>
-            Setelah dikirim, laporan dikunci dan dicatat ke jurnal stok. Perubahan setelahnya hanya lewat koreksi Admin.
+            Setelah dikirim, laporan dikunci dan dicatat ke jurnal stok. Jika terjadi kesalahan, laporan dapat dihapus untuk kirim ulang atau dikoreksi oleh Admin.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="grid gap-3 text-sm">
@@ -59,10 +68,12 @@ export function ShiftSubmitDialog({ open, onOpenChange, lines, revenueEntered, i
               </li>
             ))}
           </ul>
-          <div className="flex items-center justify-between gap-2 rounded-md border px-3 py-2">
-            <span>Setoran omzet</span>
-            {revenueEntered ? <Badge variant="good">Sudah dicatat</Badge> : <Badge variant="warn">Belum diisi</Badge>}
-          </div>
+          {showRevenueStatus && (
+            <div className="flex items-center justify-between gap-2 rounded-md border px-3 py-2">
+              <span>Setoran omzet</span>
+              {revenueEntered ? <Badge variant="good">Sudah dicatat</Badge> : <Badge variant="warn">Belum diisi</Badge>}
+            </div>
+          )}
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isSubmitting}>Periksa lagi</AlertDialogCancel>

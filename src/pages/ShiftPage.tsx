@@ -12,6 +12,7 @@ import { ShiftSelector } from '@/components/shift/ShiftSelector'
 import { ShiftStockSection } from '@/components/shift/ShiftStockSection'
 import { useShiftReport } from '@/components/shift/useShiftReport'
 import { useAuth } from '@/lib/auth/useAuth'
+import { canDeleteShiftReport, canManageShiftRevenue } from '@/lib/shift/permissions'
 
 export interface ShiftPageProps {
   userId?: string
@@ -20,18 +21,20 @@ export interface ShiftPageProps {
 export function ShiftPage({ userId }: ShiftPageProps) {
   const { profile } = useAuth()
   const activeUserId = userId || profile?.id || ''
-  const shift = useShiftReport(activeUserId)
   const isAdmin = profile?.role === 'ADMIN'
+  const showRevenue = canManageShiftRevenue(profile?.role)
+  const shift = useShiftReport(activeUserId, { includeRevenue: showRevenue })
   const isDraft = shift.report?.status === 'DRAFT'
   const isOwner = !shift.report || shift.report.incharge_id === activeUserId
   const isReadOnly = !isDraft || !isOwner
   const isOther = Boolean(shift.report && shift.report.incharge_id !== activeUserId && !isAdmin)
+  const canDelete = canDeleteShiftReport({ role: profile?.role, userId: activeUserId, report: shift.report })
   const hasLines = Boolean(shift.report && shift.lines.length > 0)
   const steps = [
     { label: 'Shift & tanggal', done: Boolean(shift.selectedDate && shift.selectedShiftId) },
     { label: 'Stok masuk & terjual', done: hasLines },
     { label: 'Kalibrasi & rusak', done: hasLines },
-    { label: 'Setoran omzet', done: shift.revenueEntered },
+    ...(showRevenue ? [{ label: 'Setoran omzet', done: shift.revenueEntered }] : []),
     { label: 'Kirim laporan', done: shift.report?.status === 'SUBMITTED' || shift.report?.status === 'LOCKED' },
   ]
 
@@ -81,13 +84,15 @@ export function ShiftPage({ userId }: ShiftPageProps) {
               onCorrected={shift.reload}
             />
           )}
-          <ShiftRevenueCard
-            reportId={shift.report.id}
-            isDraft={isDraft}
-            isOwner={isOwner}
-            revenueEntered={shift.revenueEntered}
-            onRevenueSaved={shift.reloadRevenueStatus}
-          />
+          {showRevenue && (
+            <ShiftRevenueCard
+              reportId={shift.report.id}
+              isDraft={isDraft}
+              isOwner={isOwner}
+              revenueEntered={shift.revenueEntered}
+              onRevenueSaved={shift.reloadRevenueStatus}
+            />
+          )}
         </>
       ) : (
         <EmptyState
@@ -99,15 +104,20 @@ export function ShiftPage({ userId }: ShiftPageProps) {
       )}
       <ShiftActions
         hasReport={Boolean(shift.report)}
+        reportStatus={shift.report?.status ?? null}
         isDraft={isDraft}
         isOwner={isOwner}
+        canDelete={canDelete}
         isSaving={shift.isSaving}
         isSubmitting={shift.isSubmitting}
+        isDeleting={shift.isDeleting}
         revenueEntered={shift.revenueEntered}
+        showRevenueStatus={showRevenue}
         lines={shift.lines}
         onCreateDraft={shift.handleCreateDraft}
         onSaveDraft={shift.handleSaveDraft}
         onSubmitReport={shift.handleSubmitReport}
+        onDeleteReport={shift.handleDeleteReport}
       />
     </div>
   )

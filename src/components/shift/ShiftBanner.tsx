@@ -79,7 +79,7 @@ export function ShiftBanner({ status, submittedAt, isOtherUser, error, successMe
         >
           {status === 'LOCKED'
             ? 'Laporan ini telah dikunci permanen oleh sistem.'
-            : 'Data stok dan omzet sudah dibukukan ke jurnal inventaris. Koreksi hanya bisa dilakukan Admin melalui alur koreksi.'}
+            : 'Data stok sudah dibukukan ke jurnal inventaris. Pemilik laporan atau Admin dapat menghapus laporan ini untuk kirim ulang, atau Admin dapat melakukan koreksi.'}
         </Banner>
       )}
     </div>
