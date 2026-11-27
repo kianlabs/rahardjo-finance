@@ -5,6 +5,7 @@ export type PageId =
   | 'warehouse'
   | 'daily'
   | 'shift'
+  | 'revenue'
   | 'budget'
   | 'purchase'
   | 'expense'
@@ -75,6 +76,14 @@ export const PAGES: Record<PageId, PageMeta> = {
     subtitle: 'Formulir pencatatan operasional per shift kerja barista',
     section: 'operational',
     group: 'operational',
+  },
+  revenue: {
+    id: 'revenue',
+    label: 'Pendapatan',
+    title: 'Pendapatan Bulanan',
+    subtitle: 'Rekap bulanan Omzet Moka, Tax, GoFood, Shopee Food, dan Nett Income',
+    section: 'main',
+    group: 'finance',
   },
   budget: {
     id: 'budget',
@@ -153,6 +162,7 @@ export const OPERATIONAL_NAV_ITEMS: PageId[] = [
 ]
 
 export const FINANCE_NAV_ITEMS: PageId[] = [
+  'revenue',
   'budget',
   'purchase',
   'expense',

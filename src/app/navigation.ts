@@ -1,4 +1,5 @@
 import {
+  Banknote,
   BarChart3,
   CalendarDays,
   ClipboardList,
@@ -31,6 +32,7 @@ export const PAGE_PATHS: Record<PageId, string> = {
   daily: '/harian',
   monthly: '/bulanan',
   master: '/master',
+  revenue: '/pendapatan',
   budget: '/budget',
   purchase: '/pembelian',
   expense: '/pengeluaran',
@@ -48,6 +50,7 @@ export const PAGE_ICONS: Record<PageId, LucideIcon> = {
   daily: CalendarDays,
   monthly: BarChart3,
   master: Database,
+  revenue: Banknote,
   budget: Wallet,
   purchase: ShoppingCart,
   expense: Receipt,

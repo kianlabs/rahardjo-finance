@@ -15,6 +15,10 @@ export const financeListEmpty = {
     title: 'Belum ada pembelian',
     detail: 'Pembelian mencatat pesanan ke vendor. Jumlah pembelian bukan HPP dan tidak menambah stok.',
   },
+  revenues: {
+    title: 'Belum ada data pendapatan bulanan',
+    detail: 'Tambahkan rekap pendapatan per bulan (Omzet Moka, Tax, GoFood, Shopee Food) untuk menghitung Nett Income otomatis.',
+  },
 } as const
 
 export type FinanceListEmptyKey = keyof typeof financeListEmpty

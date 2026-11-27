@@ -13,6 +13,7 @@ import {
   loadMasterDataPanel,
   loadMonthlyPage,
   loadPurchasePage,
+  loadRevenuePage,
   loadReportsPage,
   loadSettingsPage,
   loadShiftPage,
@@ -38,6 +39,7 @@ const ExpensePage = lazy(() => loadExpensePage().then((m) => ({ default: m.Expen
 const FinancePage = lazy(() => loadFinancePage().then((m) => ({ default: m.FinancePage })))
 const MonthlyPage = lazy(() => loadMonthlyPage().then((m) => ({ default: m.MonthlyPage })))
 const PurchasePage = lazy(() => loadPurchasePage().then((m) => ({ default: m.PurchasePage })))
+const RevenuePage = lazy(() => loadRevenuePage().then((m) => ({ default: m.RevenuePage })))
 const ReportsPage = lazy(() => loadReportsPage().then((m) => ({ default: m.ReportsPage })))
 const SettingsPage = lazy(() => loadSettingsPage().then((m) => ({ default: m.SettingsPage })))
 const ShiftPage = lazy(() => loadShiftPage().then((m) => ({ default: m.ShiftPage })))
@@ -61,6 +63,8 @@ function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: b
       return <FinancePage view="hpp" onNavigate={onNavigate} />
     case 'finance':
       return <FinancePage view="pnl" onNavigate={onNavigate} />
+    case 'revenue':
+      return <RevenuePage />
     case 'budget':
       return <BudgetPage />
     case 'purchase':

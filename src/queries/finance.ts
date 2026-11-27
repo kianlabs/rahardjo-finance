@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 
 import { EMPTY_HPP_ERROR, listBudgetLines, listExpenseCategories, listExpenses, loadMonthClose } from '@/lib/finance/api'
+import { listMonthlyRevenues } from '@/lib/finance/revenue'
 import { getPreviousYearMonth } from '@/lib/monthly/dateUtils'
 import { unwrap } from './unwrap'
 
@@ -8,6 +9,7 @@ export const financeKeys = {
   all: ['finance'] as const,
   monthClose: (yearMonth: string) => ['finance', 'month-close', yearMonth] as const,
   expenses: () => ['finance', 'expenses'] as const,
+  revenues: () => ['finance', 'revenues'] as const,
   categories: () => ['finance', 'categories'] as const,
   budget: (yearMonth: string) => ['finance', 'budget', yearMonth] as const,
 }
@@ -93,5 +95,12 @@ export function useExpenseCategoriesQuery() {
   return useQuery({
     queryKey: financeKeys.categories(),
     queryFn: () => unwrap(listExpenseCategories(), 'Gagal memuat kategori'),
+  })
+}
+
+export function useMonthlyRevenuesQuery() {
+  return useQuery({
+    queryKey: financeKeys.revenues(),
+    queryFn: () => unwrap(listMonthlyRevenues(), 'Gagal memuat pendapatan bulanan'),
   })
 }

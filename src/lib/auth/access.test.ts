@@ -26,6 +26,11 @@ describe('role-based access control', () => {
       expect(canAccess('ADMIN', 'master')).toBe(true)
     })
 
+    it('memblokir role BARISTA dari menu Pendapatan (Revenue) dan mengizinkan ADMIN', () => {
+      expect(canAccess('BARISTA', 'revenue')).toBe(false)
+      expect(canAccess('ADMIN', 'revenue')).toBe(true)
+    })
+
     it('memblokir role BARISTA dari modul keuangan dan pengaturan', () => {
       expect(mainPages.length).toBeGreaterThan(0)
       for (const pageId of mainPages) {
@@ -47,6 +52,7 @@ describe('role-based access control', () => {
       expect(pages).toContain('dashboard')
       expect(pages).toContain('monthly')
       expect(pages).not.toContain('master')
+      expect(pages).not.toContain('revenue')
       expect(pages).not.toContain('settings')
       expect(pages).not.toContain('finance')
     })
