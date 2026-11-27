@@ -1,9 +1,9 @@
-import { ClipboardCheck, PackagePlus, Boxes } from 'lucide-react'
+import { Boxes, ClipboardCheck, PackagePlus } from 'lucide-react'
 
 import { ReceiptPanel } from '@/components/warehouse/receiptPanel'
 import { StocktakePanel } from '@/components/warehouse/StocktakePanel'
 import { useWarehouseStock } from '@/components/warehouse/useWarehouseStock'
-import { WarehouseStockTab } from '@/components/warehouse/WarehouseStockTab'
+import { WarehouseStockLedgerTab } from '@/components/warehouse/WarehouseStockLedgerTab'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { PageId } from '@/types/navigation'
 
@@ -12,7 +12,7 @@ export interface WarehousePageProps {
   onNavigate?: (page: PageId) => void
 }
 
-export function WarehousePage({ showCosts = false, onNavigate }: WarehousePageProps) {
+export function WarehousePage({ showCosts = true }: WarehousePageProps) {
   const { reload } = useWarehouseStock(showCosts)
 
   return (
@@ -20,7 +20,7 @@ export function WarehousePage({ showCosts = false, onNavigate }: WarehousePagePr
       <TabsList className="h-11 w-full justify-start overflow-x-auto sm:w-fit md:h-9">
         <TabsTrigger value="stock" className="px-3">
           <Boxes />
-          Stok
+          Stok Gudang
         </TabsTrigger>
         <TabsTrigger value="receipts" className="px-3">
           <PackagePlus />
@@ -32,7 +32,7 @@ export function WarehousePage({ showCosts = false, onNavigate }: WarehousePagePr
         </TabsTrigger>
       </TabsList>
       <TabsContent value="stock">
-        <WarehouseStockTab showCosts={showCosts} onNavigate={onNavigate} />
+        <WarehouseStockLedgerTab />
       </TabsContent>
       <TabsContent value="receipts">
         <ReceiptPanel showCosts={showCosts} onPosted={reload} />

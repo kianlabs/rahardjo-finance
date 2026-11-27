@@ -6,7 +6,7 @@ import { allowedPages, canAccess, defaultPageFor } from './access'
 describe('role-based access control', () => {
   const allPageIds = Object.keys(PAGES) as PageId[]
   const mainPages = allPageIds.filter((id) => PAGES[id].section === 'main')
-  const baristaAllowedPages: PageId[] = ['dashboard', 'monthly', 'warehouse', 'daily', 'shift']
+  const baristaAllowedPages: PageId[] = ['dashboard', 'monthly', 'daily', 'shift']
 
   describe('canAccess', () => {
     it('mengizinkan role ADMIN mengakses semua halaman tanpa pengecualian', () => {
@@ -24,6 +24,11 @@ describe('role-based access control', () => {
     it('memblokir role BARISTA dari Master Data', () => {
       expect(canAccess('BARISTA', 'master')).toBe(false)
       expect(canAccess('ADMIN', 'master')).toBe(true)
+    })
+
+    it('memblokir role BARISTA dari menu Gudang dan mengizinkan ADMIN', () => {
+      expect(canAccess('BARISTA', 'warehouse')).toBe(false)
+      expect(canAccess('ADMIN', 'warehouse')).toBe(true)
     })
 
     it('memblokir role BARISTA dari menu Pendapatan (Revenue) dan mengizinkan ADMIN', () => {
@@ -57,6 +62,7 @@ describe('role-based access control', () => {
       expect(pages).toContain('dashboard')
       expect(pages).toContain('monthly')
       expect(pages).not.toContain('master')
+      expect(pages).not.toContain('warehouse')
       expect(pages).not.toContain('revenue')
       expect(pages).not.toContain('monthlyPurchase')
       expect(pages).not.toContain('settings')

@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, ClipboardList, Package, type LucideIcon } from 'lucide-react'
+import { ArrowRight, CalendarDays, ClipboardList, type LucideIcon } from 'lucide-react'
 
 import type { DashboardModel } from '@/lib/dashboard/summary'
 import { cn } from '@/lib/utils'
@@ -19,7 +19,6 @@ interface QuickAction {
 
 const ACTIONS: QuickAction[] = [
   { page: 'shift', title: 'Buat laporan shift', text: 'Catat stok masuk, pemakaian, kalibrasi, dan bahan rusak', icon: ClipboardList, primary: true },
-  { page: 'warehouse', title: 'Cek stok', text: 'Stok gudang dan meja bar, ambil ke bar', icon: Package },
   { page: 'daily', title: 'Laporan harian', text: 'Rekap kedua shift hari ini', icon: CalendarDays },
 ]
 
@@ -32,7 +31,7 @@ interface BaristaDashboardProps {
 export function BaristaDashboard({ model, onNavigate }: BaristaDashboardProps) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid gap-3 lg:grid-cols-2">
         {ACTIONS.map(({ page, title, text, icon: Icon, primary }) => (
           <button
             key={page}

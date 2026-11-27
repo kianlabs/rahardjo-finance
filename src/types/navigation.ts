@@ -56,9 +56,9 @@ export const PAGES: Record<PageId, PageMeta> = {
   },
   warehouse: {
     id: 'warehouse',
-    label: 'Gudang & Stok',
-    title: 'Gudang & Stok',
-    subtitle: 'Data stok bahan baku dan perlengkapan',
+    label: 'Gudang',
+    title: 'Stok Gudang',
+    subtitle: 'Stok awal, barang masuk dari realisasi belanja, barang keluar, stok akhir, dan nilai stok gudang',
     section: 'operational',
     group: 'operational',
   },

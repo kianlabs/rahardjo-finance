@@ -5,7 +5,7 @@ import { PAGES, type PageId } from '../../types/navigation'
 export type UserRole = 'ADMIN' | 'BARISTA'
 
 const ALL_PAGES = Object.keys(PAGES) as PageId[]
-const BARISTA_DENIED_PAGES: ReadonlySet<PageId> = new Set(['master'])
+const BARISTA_DENIED_PAGES: ReadonlySet<PageId> = new Set(['master', 'warehouse'])
 
 export function canAccess(role: UserRole, pageId: PageId): boolean {
   if (role === 'ADMIN') {

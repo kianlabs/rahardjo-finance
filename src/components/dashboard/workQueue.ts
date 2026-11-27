@@ -17,15 +17,17 @@ const quantity = (value: number) => value.toLocaleString('id-ID')
 
 /** Exceptions that need action, each with one target page. Finance items only for ADMIN. */
 export function buildWorkQueue(model: DashboardModel, includeFinance: boolean): WorkQueueItem[] {
-  const stock = model.stockAlerts.map<WorkQueueItem>((alert) => ({
-    key: `stock-${alert.itemId}`,
-    title: alert.itemName,
-    detail: `Sisa stok: ${quantity(alert.totalStock)} ${alert.baseUnit}`,
-    badgeLabel: alert.status === 'habis' ? 'Stok habis' : 'Perlu restock',
-    tone: alert.status === 'habis' ? 'bad' : 'warn',
-    actionLabel: 'Buka gudang',
-    actionPage: 'warehouse',
-  }))
+  const stock = includeFinance
+    ? model.stockAlerts.map<WorkQueueItem>((alert) => ({
+        key: `stock-${alert.itemId}`,
+        title: alert.itemName,
+        detail: `Sisa stok: ${quantity(alert.totalStock)} ${alert.baseUnit}`,
+        badgeLabel: alert.status === 'habis' ? 'Stok habis' : 'Perlu restock',
+        tone: alert.status === 'habis' ? 'bad' : 'warn',
+        actionLabel: 'Buka gudang',
+        actionPage: 'warehouse',
+      }))
+    : []
 
   const usage = model.usageAlerts.map<WorkQueueItem>((alert) => ({
     key: `usage-${alert.itemId}`,

@@ -23,6 +23,10 @@ export const financeListEmpty = {
     title: 'Belum ada data belanja bulanan',
     detail: 'Tambahkan catatan rencana dan realisasi belanja untuk bulan ini agar Total Budget dan Total Cost terhitung otomatis.',
   },
+  warehouseStocks: {
+    title: 'Belum ada data stok gudang',
+    detail: 'Tambahkan catatan stok gudang per item untuk bulan ini. Barang Masuk terisi otomatis dari Realisasi Belanja Bulanan (kecuali Buah dan Es Batu yang langsung ke Bar).',
+  },
 } as const
 
 export type FinanceListEmptyKey = keyof typeof financeListEmpty
