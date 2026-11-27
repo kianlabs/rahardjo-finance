@@ -5,7 +5,7 @@ import { pnlNetProfit, type PnlView } from '@/lib/finance/calc'
 function buildBreakdown(pnl: PnlView): BarDatum[] {
   const net = pnlNetProfit(pnl)
   const rows: (BarDatum | null)[] = [
-    { key: 'revenue', label: 'Omzet shift', value: pnl.recordedRevenue, color: 'var(--chart-1)' },
+    { key: 'revenue', label: 'Pendapatan kotor', value: pnl.recordedRevenue, color: 'var(--chart-1)' },
     pnl.actualHpp === null ? null : { key: 'hpp', label: 'HPP aktual', value: pnl.actualHpp, color: 'var(--chart-4)' },
     pnl.grossProfit === null ? null : { key: 'gross', label: 'Laba kotor', value: pnl.grossProfit, color: 'var(--chart-2)' },
     { key: 'expenses', label: 'Biaya operasional', value: pnl.otherExpenses, color: 'var(--chart-5)' },

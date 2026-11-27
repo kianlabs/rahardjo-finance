@@ -35,7 +35,7 @@ function ProfitCards({ pnl }: { pnl: PnlView }) {
   const net = pnlNetProfit(pnl)
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-      <KpiCard label="Laba kotor" value={<Rupiah value={pnl.grossProfit} />} icon={TrendingUp} tone={pnl.grossProfit < 0 ? 'bad' : 'good'} hint="Omzet shift tercatat dikurangi HPP aktual." />
+      <KpiCard label="Laba kotor" value={<Rupiah value={pnl.grossProfit} />} icon={TrendingUp} tone={pnl.grossProfit < 0 ? 'bad' : 'good'} hint="Pendapatan kotor dikurangi HPP aktual." />
       <KpiCard
         label="Insentif"
         value={rateValue(pnl.incentive, pnl.incentiveRate, 'Tarif insentif belum ada')}
@@ -72,16 +72,16 @@ export function FinanceSummaryCards({ pnl, monthLabel, scope = 'full' }: Finance
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          label="Omzet shift tercatat"
+          label="Pendapatan kotor"
           value={<Rupiah value={pnl.recordedRevenue} />}
           icon={Banknote}
-          hint={`Jumlah omzet yang tercatat pada shift ${monthLabel}. Bukan definisi omzet kotor atau bersih.`}
+          hint={`Nett Income dari menu Pendapatan untuk ${monthLabel}.`}
         />
         <KpiCard
-          label="Perbandingan 40% omzet"
+          label="Perbandingan 40% pendapatan"
           value={<Rupiah value={pnl.comparison40} />}
           icon={Scale}
-          hint="40% dari omzet shift tercatat bulan yang sama. Ini pembanding, bukan HPP aktual."
+          hint="40% dari pendapatan kotor bulan yang sama. Ini pembanding, bukan HPP aktual."
         />
         <KpiCard
           label="HPP aktual"

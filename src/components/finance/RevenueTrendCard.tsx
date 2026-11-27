@@ -10,11 +10,11 @@ export function RevenueTrendCard({ yearMonth, className }: { yearMonth: string; 
     <ChartCard
       className={className}
       title="Tren 6 bulan"
-      description="Omzet shift tercatat, HPP aktual, dan laba kotor per bulan"
+      description="Pendapatan kotor, HPP aktual, dan laba kotor per bulan"
       isLoading={trend.isLoading}
       isEmpty={!hasData}
-      emptyTitle="Belum ada omzet atau HPP"
-      emptyDescription="Grafik terisi setelah laporan shift dengan omzet disubmit."
+      emptyTitle="Belum ada pendapatan atau HPP"
+      emptyDescription="Grafik terisi setelah data pendapatan bulanan atau konsumsi bahan tercatat."
       footer={
         trend.failedCount > 0
           ? `${trend.failedCount} bulan gagal dimuat dan tidak ditampilkan.`

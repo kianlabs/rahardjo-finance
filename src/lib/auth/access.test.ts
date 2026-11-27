@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { pageIdFromPath } from '../../app/navigation'
 import { PAGES, type PageId } from '../../types/navigation'
 import { allowedPages, canAccess, defaultPageFor } from './access'
 
@@ -41,10 +42,16 @@ describe('role-based access control', () => {
       expect(canAccess('ADMIN', 'monthlyPurchase')).toBe(true)
     })
 
-    it('memblokir role BARISTA dari modul keuangan dan pengaturan', () => {
+    it('memblokir role BARISTA dari modul keuangan dan pengaturan termasuk /keuangan, /hpp, dan /laba-rugi', () => {
       expect(mainPages.length).toBeGreaterThan(0)
       for (const pageId of mainPages) {
         expect(canAccess('BARISTA', pageId)).toBe(false)
+      }
+      for (const path of ['/keuangan', '/hpp', '/laba-rugi']) {
+        const pageId = pageIdFromPath(path)
+        expect(pageId).toBeDefined()
+        expect(canAccess('BARISTA', pageId!)).toBe(false)
+        expect(canAccess('ADMIN', pageId!)).toBe(true)
       }
     })
   })

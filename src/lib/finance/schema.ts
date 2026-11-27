@@ -29,6 +29,14 @@ const optionalText = (max: number, label: string) =>
     .optional()
     .or(z.literal(''))
 
+export const DEFAULT_INDIRECT_EXPENSE_CATEGORIES = [
+  'Listrik/Air',
+  'Wifi',
+  'Iuran',
+  'Gaji',
+  'Sewa',
+] as const
+
 const AUTO_COMPUTED_CATEGORY = /insentif|pajak/i
 export const AUTO_COMPUTED_CATEGORY_MESSAGE =
   'Insentif dan pajak dihitung otomatis dari tarif di Laba Rugi; jangan dicatat sebagai pengeluaran.'

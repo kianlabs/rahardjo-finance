@@ -1,7 +1,9 @@
 import { getMonthDateRange } from '../monthly/dateUtils'
 import { supabase } from '../supabase'
-import { budgetRemaining, buildPnlView, purchaseSettlement, type HppItemView, type PnlView } from './calc'
+import { budgetRemaining, buildPnlView, purchaseSettlement, roundMoney, type HppItemView, type PnlView } from './calc'
+import { applyMonthlyWacFallback, computeMonthlyWacSnapshot, type PurchaseCostEntry } from './hpp'
 import { readNumeric } from './money'
+import { getGrossRevenue, periodDateToYearMonth } from './revenue'
 import {
   blankToNull,
   budgetLineInputSchema,
@@ -502,7 +504,7 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
     return { data: null, error: 'Bulan laporan tidak valid.' }
   }
 
-  const [hppRes, expenseRes, settingsRes] = await Promise.all([
+  const [hppRes, expenseRes, settingsRes, grossRevenueRes] = await Promise.all([
     supabase.rpc('get_hpp_month', { p_month: range.startDate }),
     supabase
       .from('expenses')
@@ -510,24 +512,30 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
       .gte('expense_date', range.startDate)
       .lt('expense_date', range.endDateExclusive),
     supabase.from('application_settings').select('key, numeric_value'),
+    getGrossRevenue(yearMonth),
   ])
 
   if (hppRes.error) return { data: null, error: formatDbError(hppRes.error, 'Gagal memuat HPP bulan ini.') }
   if (expenseRes.error) return { data: null, error: formatDbError(expenseRes.error, 'Gagal memuat pengeluaran bulan ini.') }
   if (settingsRes.error) return { data: null, error: formatDbError(settingsRes.error, 'Gagal memuat tarif insentif dan pajak.') }
+  if (grossRevenueRes.error) return { data: null, error: grossRevenueRes.error }
 
   const hppRows = (hppRes.data ?? []) as HppRpcRow[]
   if (hppRows.length === 0) {
     return { data: null, error: EMPTY_HPP_ERROR }
   }
 
-  const recordedRevenue = requireNumber(hppRows[0]?.recorded_revenue)
-  const comparison40 = requireNumber(hppRows[0]?.scenario_40)
-  if (recordedRevenue === null || comparison40 === null) {
-    return { data: null, error: 'Omzet atau pembanding 40% dari database tidak bisa dibaca.' }
+  const rpcRevenue = requireNumber(hppRows[0]?.recorded_revenue)
+  const rpcComparison40 = requireNumber(hppRows[0]?.scenario_40)
+  if (rpcRevenue === null || rpcComparison40 === null) {
+    return { data: null, error: 'Pendapatan atau pembanding 40% dari database tidak bisa dibaca.' }
   }
 
-  const items: HppItemView[] = []
+  // Pendapatan Kotor diambil dari Nett Income Revenue Fase 1 (monthly_revenues) bila tercatat.
+  const recordedRevenue = grossRevenueRes.data !== null ? grossRevenueRes.data : rpcRevenue
+  const comparison40 = grossRevenueRes.data !== null ? roundMoney(recordedRevenue * 0.4) : rpcComparison40
+
+  let items: HppItemView[] = []
   for (const row of hppRows) {
     if (!row.item_id) continue
     const consumed = requireNumber(row.consumed_base_qty)
@@ -547,6 +555,38 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
       weightedAverageCost: weighted,
       actualHpp: actual,
     })
+  }
+
+  // Jika ada item yang belum punya WAC dari goods_receipts, lengkapi dari snapshot Belanja Bulanan (Fase 2)
+  // sampai bulan target (period_month <= range.startDate) agar histori bulan lalu tidak berubah.
+  const missingCostIds = items.filter((item) => item.weightedAverageCost === null).map((item) => item.itemId)
+  if (missingCostIds.length > 0) {
+    const { data: purchaseRows, error: purchaseError } = await supabase
+      .from('monthly_purchases')
+      .select('item_id, period_month, actual_qty, cost, unit_price')
+      .in('item_id', missingCostIds)
+      .lte('period_month', range.startDate)
+      .gt('actual_qty', 0)
+
+    if (!purchaseError && purchaseRows && purchaseRows.length > 0) {
+      const entries: PurchaseCostEntry[] = []
+      for (const p of purchaseRows) {
+        const qty = requireNumber(p.actual_qty)
+        const cost = requireNumber(p.cost)
+        const unitPrice = p.unit_price === null ? null : requireNumber(p.unit_price)
+        if (qty === null || qty <= 0) continue
+        const totalCost = cost !== null && cost > 0 ? cost : unitPrice !== null ? qty * unitPrice : null
+        if (totalCost === null) continue
+        entries.push({
+          itemId: String(p.item_id),
+          periodMonth: periodDateToYearMonth(String(p.period_month)),
+          quantity: qty,
+          totalCost,
+        })
+      }
+      const wacSnapshot = computeMonthlyWacSnapshot(entries, yearMonth)
+      items = applyMonthlyWacFallback(items, wacSnapshot)
+    }
   }
 
   let otherExpenses = 0

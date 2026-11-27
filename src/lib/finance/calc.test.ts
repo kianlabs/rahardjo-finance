@@ -131,6 +131,71 @@ describe('buildPnlView', () => {
     expect(view.grossProfit).toBe(100)
     expect(view.incentive).toBeNull()
   })
+
+  it('menghitung Laba Kotor, Insentif 5%, Pajak 10%, dan Laba Bersih persis sesuai referensi Okt 2025', () => {
+    // Referensi Okt 2025:
+    // Pendapatan Kotor (Nett Income Fase 1): 29.220.854
+    // HPP Aktual: 16.777.700 -> Laba Kotor: 12.443.154
+    // Insentif 5% dari Laba Kotor: 622.157,70
+    // Pajak 10% dari Laba Kotor: 1.244.315,40
+    // Pengeluaran Tidak Langsung (Listrik/Air, Wifi, Iuran, Gaji, Sewa): 8.725.531,00
+    // Total Pengeluaran Tidak Langsung + Insentif + Pajak = 10.592.004,10
+    // Laba Bersih = 12.443.154 - 8.725.531 - 622.157,70 - 1.244.315,40 = 1.851.149,90
+    const indirectOperatingExpenses = 8725531
+    const view = buildPnlView({
+      recordedRevenue: 29220854,
+      comparison40: 29220854 * 0.4,
+      items: [
+        {
+          itemId: 'okt-total',
+          itemName: 'Total Bahan Okt 2025',
+          consumedBaseQty: 1,
+          weightedAverageCost: 16777700,
+          actualHpp: 16777700,
+        },
+      ],
+      incentiveRate: 0.05,
+      taxRate: 0.1,
+      otherExpenses: indirectOperatingExpenses,
+    })
+
+    expect(view.hppStatus).toBe('ready')
+    expect(view.actualHpp).toBe(16777700)
+    expect(view.grossProfit).toBe(12443154)
+    expect(view.incentive).toBe(622157.7)
+    expect(view.tax).toBe(1244315.4)
+    expect(view.otherExpenses + (view.incentive ?? 0) + (view.tax ?? 0)).toBeCloseTo(10592004.1, 2)
+    expect(pnlNetProfit(view)).toBe(1851149.9)
+    // Skenario 40% hanya pembanding, tidak mengubah HPP aktual maupun laba kotor
+    expect(view.comparison40).toBeCloseTo(11688341.6, 2)
+    expect(view.actualHpp).not.toBe(view.comparison40)
+  })
+
+  it('menerapkan tarif insentif dan pajak secara global untuk semua bulan (BR-023)', () => {
+    const globalRates = { incentiveRate: 0.06, taxRate: 0.11 }
+    const oct = buildPnlView({
+      recordedRevenue: 20000000,
+      comparison40: 8000000,
+      items: [{ itemId: 'a', itemName: 'Kopi', consumedBaseQty: 10, weightedAverageCost: 1000000, actualHpp: 10000000 }],
+      ...globalRates,
+      otherExpenses: 2000000,
+    })
+    const nov = buildPnlView({
+      recordedRevenue: 30000000,
+      comparison40: 12000000,
+      items: [{ itemId: 'a', itemName: 'Kopi', consumedBaseQty: 15, weightedAverageCost: 1000000, actualHpp: 15000000 }],
+      ...globalRates,
+      otherExpenses: 3000000,
+    })
+
+    expect(oct.incentive).toBe(600000)
+    expect(oct.tax).toBe(1100000)
+    expect(pnlNetProfit(oct)).toBe(6300000)
+
+    expect(nov.incentive).toBe(900000)
+    expect(nov.tax).toBe(1650000)
+    expect(pnlNetProfit(nov)).toBe(9450000)
+  })
 })
 
 describe('readNumeric', () => {

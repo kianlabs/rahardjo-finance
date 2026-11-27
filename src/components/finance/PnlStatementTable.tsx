@@ -52,9 +52,9 @@ export function PnlStatementTable({ statement, mode, expenseLines }: PnlStatemen
     <Table>
       <TableBody>
         <SectionRow>Pendapatan dan HPP</SectionRow>
-        <LineRow label="Omzet shift tercatat" value={<Money value={statement.revenue} />} />
+        <LineRow label="Pendapatan kotor (Nett Income)" value={<Money value={statement.revenue} />} />
         <LineRow
-          label={mode === 'actual' ? 'HPP aktual (weighted average)' : 'HPP skenario 40% dari omzet'}
+          label={mode === 'actual' ? 'HPP aktual (weighted average)' : 'HPP skenario 40% dari pendapatan kotor'}
           value={<MoneyOrPending value={statement.hpp} negative />}
         />
         <LineRow label="Laba kotor" value={<MoneyOrPending value={statement.grossProfit} />} tone="subtotal" />

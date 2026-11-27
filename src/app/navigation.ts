@@ -75,9 +75,10 @@ export const NAV_GROUPS: NavGroupConfig[] = [
   { label: 'Sistem', items: SYSTEM_NAV_ITEMS },
 ]
 
-const PATH_TO_PAGE = new Map<string, PageId>(
-  (Object.keys(PAGE_PATHS) as PageId[]).map((id) => [PAGE_PATHS[id], id]),
-)
+const PATH_TO_PAGE = new Map<string, PageId>([
+  ...(Object.keys(PAGE_PATHS) as PageId[]).map((id): [string, PageId] => [PAGE_PATHS[id], id]),
+  ['/keuangan', 'finance'],
+])
 
 export function pageIdFromPath(pathname: string): PageId | undefined {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname

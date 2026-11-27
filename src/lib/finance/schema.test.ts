@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   AUTO_COMPUTED_CATEGORY_MESSAGE,
   budgetLineInputSchema,
+  DEFAULT_INDIRECT_EXPENSE_CATEGORIES,
   expenseCategoryInputSchema,
   expenseInputSchema,
   paymentInputSchema,
@@ -18,8 +19,12 @@ const vendorId = '33333333-3333-4333-8333-333333333333'
 const purchaseId = '44444444-4444-4444-8444-444444444444'
 
 describe('finance input schemas', () => {
-  it('menerima kategori yang diisi admin', () => {
+  it('menerima kategori yang diisi admin dan seluruh kategori default Okt 2025', () => {
     expect(expenseCategoryInputSchema.safeParse({ name: '  Kategori uji  ' }).success).toBe(true)
+    expect(DEFAULT_INDIRECT_EXPENSE_CATEGORIES).toEqual(['Listrik/Air', 'Wifi', 'Iuran', 'Gaji', 'Sewa'])
+    for (const name of DEFAULT_INDIRECT_EXPENSE_CATEGORIES) {
+      expect(expenseCategoryInputSchema.safeParse({ name }).success).toBe(true)
+    }
   })
 
   it.each(['Insentif', 'pajak bulanan', 'PAJAK', 'Biaya Insentif Barista', 'Pajak & Retribusi'])(

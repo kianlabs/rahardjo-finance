@@ -390,10 +390,10 @@ describe('CSV Export Module', () => {
       const csv = exportFinanceSummaryCsv(mockPnl, 'November 2026')
 
       expect(csv).toContain('Periode,November 2026,Bulan laporan')
-      expect(csv).toContain('Omzet Shift Tercatat,50000000')
-      expect(csv).toContain('Perbandingan 40% Omzet,20000000')
+      expect(csv).toContain('Pendapatan Kotor,50000000')
+      expect(csv).toContain('Perbandingan 40% Pendapatan,20000000')
       expect(csv).toContain('HPP Aktual,11500000,Status HPP: ready')
-      expect(csv).toContain('Pengeluaran Lain,5000000')
+      expect(csv).toContain('Pengeluaran Tidak Langsung,5000000')
       expect(csv).toContain('Laba Kotor,38500000')
       expect(csv).toContain('Tarif Insentif,5.0%')
       expect(csv).toContain('Insentif,1925000')
@@ -410,7 +410,7 @@ describe('CSV Export Module', () => {
     it('accepts MonthClose container object', () => {
       const monthClose: MonthClose = { pnl: mockPnl }
       const csv = exportFinanceSummaryCsv(monthClose, { monthLabel: 'November 2026' })
-      expect(csv).toContain('Omzet Shift Tercatat,50000000')
+      expect(csv).toContain('Pendapatan Kotor,50000000')
       expect(csv).toContain('Periode,November 2026')
     })
 
@@ -459,7 +459,7 @@ describe('CSV Export Module', () => {
       }
       const csv = exportFinanceSummaryCsv(emptyItemsPnl)
       expect(csv).not.toContain('Rincian HPP Item')
-      expect(csv).toContain('Omzet Shift Tercatat,50000000')
+      expect(csv).toContain('Pendapatan Kotor,50000000')
     })
 
     it('triggers download when download option is passed', () => {

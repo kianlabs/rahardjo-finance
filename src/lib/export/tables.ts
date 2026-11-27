@@ -150,11 +150,11 @@ export function buildFinanceSummaryTable(pnl: PnlView, monthLabel?: string): Exp
   const rows: ExportCell[][] = []
   if (monthLabel) rows.push(['Periode', monthLabel, 'Bulan laporan'])
   rows.push(
-    ['Omzet Shift Tercatat', pnl.recordedRevenue, 'Total omzet shift tercatat'],
-    ['Perbandingan 40% Omzet', pnl.comparison40, '40% dari omzet shift tercatat'],
+    ['Pendapatan Kotor', pnl.recordedRevenue, 'Nett Income dari menu Pendapatan bulanan'],
+    ['Perbandingan 40% Pendapatan', pnl.comparison40, '40% dari pendapatan kotor (pembanding, bukan HPP aktual)'],
     ['HPP Aktual', pnl.actualHpp ?? 'Belum dihitung', `Status HPP: ${pnl.hppStatus}`],
-    ['Pengeluaran Lain', pnl.otherExpenses, 'Total pengeluaran operasional'],
-    ['Laba Kotor', pnl.grossProfit ?? 'Belum dihitung', 'Omzet shift dikurangi HPP aktual'],
+    ['Pengeluaran Tidak Langsung', pnl.otherExpenses, 'Total pengeluaran operasional tidak langsung'],
+    ['Laba Kotor', pnl.grossProfit ?? 'Belum dihitung', 'Pendapatan kotor dikurangi HPP aktual'],
     ['Tarif Insentif', ratePercent(pnl.incentiveRate), 'Persentase insentif dari laba kotor'],
     ['Insentif', pnl.incentive ?? 'Belum dihitung', 'Nominal insentif'],
     ['Tarif Pajak', ratePercent(pnl.taxRate), 'Persentase pajak dari laba kotor'],

@@ -20,7 +20,7 @@ export function PnlKpiRow({ pnl }: { pnl: PnlView }) {
   const net = pnlNetProfit(pnl)
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <KpiCard label="Omzet shift tercatat" value={<Money value={revenue} />} icon={Banknote} hint="Dari laporan shift bulan ini" />
+      <KpiCard label="Pendapatan kotor" value={<Money value={revenue} />} icon={Banknote} hint="Nett Income dari menu Pendapatan" />
       <KpiCard
         label="HPP aktual"
         value={<MoneyOrPending value={pnl.actualHpp} />}
@@ -33,7 +33,7 @@ export function PnlKpiRow({ pnl }: { pnl: PnlView }) {
         value={<MoneyOrPending value={gross} />}
         icon={TrendingUp}
         tone={gross === null ? 'neutral' : gross < 0 ? 'bad' : 'good'}
-        hint={ratioHint(gross, revenue, 'omzet − HPP aktual')}
+        hint={ratioHint(gross, revenue, 'pendapatan kotor − HPP aktual')}
       />
       <KpiCard
         label="Laba bersih"

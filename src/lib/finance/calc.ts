@@ -24,13 +24,19 @@ export interface PnlView {
   otherExpenses: number
 }
 
+/** Rounds a monetary amount to 2 decimal places without IEEE-754 drift. */
+export function roundMoney(value: number): number {
+  const rounded = Math.round((value + Number.EPSILON) * 100) / 100
+  return Object.is(rounded, -0) ? 0 : rounded
+}
+
 /**
  * Laba bersih: laba kotor − biaya operasional − insentif − pajak.
  * `afterIncentiveAndTax` is laba kotor − insentif − pajak. Null while any part is unknown.
  * The only place this formula lives (Laba Rugi, Laporan and exports all call it).
  */
 export function netProfit(afterIncentiveAndTax: number | null, operatingExpenses: number): number | null {
-  return afterIncentiveAndTax === null ? null : afterIncentiveAndTax - operatingExpenses
+  return afterIncentiveAndTax === null ? null : roundMoney(afterIncentiveAndTax - operatingExpenses)
 }
 export function pnlNetProfit(pnl: Pick<PnlView, 'profitAfterIncentiveAndTax' | 'otherExpenses'>): number | null {
   return netProfit(pnl.profitAfterIncentiveAndTax, pnl.otherExpenses)
@@ -77,15 +83,15 @@ export function buildPnlView(input: {
   } else if (missingItemIds.length > 0) {
     hppStatus = 'missing_cost'
   } else {
-    actualHpp = input.items.reduce((total, item) => total + (item.actualHpp ?? 0), 0)
+    actualHpp = roundMoney(input.items.reduce((total, item) => total + (item.actualHpp ?? 0), 0))
   }
 
-  const grossProfit = actualHpp === null ? null : input.recordedRevenue - actualHpp
+  const grossProfit = actualHpp === null ? null : roundMoney(input.recordedRevenue - actualHpp)
   const incentive =
-    grossProfit === null || input.incentiveRate === null ? null : grossProfit * input.incentiveRate
-  const tax = grossProfit === null || input.taxRate === null ? null : grossProfit * input.taxRate
+    grossProfit === null || input.incentiveRate === null ? null : roundMoney(grossProfit * input.incentiveRate)
+  const tax = grossProfit === null || input.taxRate === null ? null : roundMoney(grossProfit * input.taxRate)
   const profitAfterIncentiveAndTax =
-    grossProfit === null || incentive === null || tax === null ? null : grossProfit - incentive - tax
+    grossProfit === null || incentive === null || tax === null ? null : roundMoney(grossProfit - incentive - tax)
 
   return {
     recordedRevenue: input.recordedRevenue,

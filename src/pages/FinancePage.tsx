@@ -4,14 +4,17 @@ import { Settings2 } from 'lucide-react'
 import { ExportMenu } from '@/components/common/ExportMenu'
 import { FinanceHppSection } from '@/components/finance/FinanceHppSection'
 import { FinancePnlSection } from '@/components/finance/FinancePnlSection'
+import { fieldInputClass } from '@/components/finance/formParts'
 import { HppStatusAlert } from '@/components/finance/HppStatusAlert'
 import { RateSettingsDialog } from '@/components/finance/RateSettingsDialog'
 import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { EMPTY_HPP_ERROR } from '@/lib/finance/api'
 import { buildFinanceTables } from '@/lib/export/tables'
-import { currentYearMonth } from '@/lib/finance/presentation'
+import { currentJakartaYearMonth } from '@/lib/finance/revenue'
 import { financeViewSections, type FinanceView } from '@/lib/finance/view'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
 import { useMonthCloseQuery } from '@/queries/finance'
@@ -26,7 +29,7 @@ interface FinancePageProps {
 
 export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
   const sections = financeViewSections(view)
-  const yearMonth = currentYearMonth()
+  const [yearMonth, setYearMonth] = useState(currentJakartaYearMonth)
   const monthLabel = formatMonthIndonesian(yearMonth)
   const monthClose = useMonthCloseQuery(yearMonth)
   const invalidateFinance = useInvalidateFinance()
@@ -38,21 +41,33 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
-      {sections.showToolbar && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <ExportMenu
-            label="Ekspor laporan"
-            filename={`laporan-keuangan-${yearMonth}`}
-            getTables={() => (pnl ? buildFinanceTables(pnl, monthLabel) : [])}
-            disabled={!pnl || isLoading}
-            className="h-9"
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Label htmlFor={`finance-month-${view}`}>Periode</Label>
+          <Input
+            id={`finance-month-${view}`}
+            type="month"
+            value={yearMonth}
+            onChange={(e) => e.target.value && setYearMonth(e.target.value)}
+            className={`w-44 ${fieldInputClass}`}
           />
-          <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
-            <Settings2 />
-            Atur tarif
-          </Button>
         </div>
-      )}
+        {sections.showToolbar && (
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportMenu
+              label="Ekspor laporan"
+              filename={`laporan-keuangan-${yearMonth}`}
+              getTables={() => (pnl ? buildFinanceTables(pnl, monthLabel) : [])}
+              disabled={!pnl || isLoading}
+              className="h-9"
+            />
+            <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
+              <Settings2 />
+              Atur tarif
+            </Button>
+          </div>
+        )}
+      </div>
 
       {isLoading && (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">

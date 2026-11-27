@@ -13,7 +13,7 @@ import { formatMonthShort, formatRupiahCompact } from './format'
 import { rupiahTooltip } from './tooltip'
 
 const config = {
-  revenue: { label: 'Omzet shift', color: 'var(--chart-1)' },
+  revenue: { label: 'Pendapatan kotor', color: 'var(--chart-1)' },
   actualHpp: { label: 'HPP aktual', color: 'var(--chart-4)' },
   grossProfit: { label: 'Laba kotor', color: 'var(--chart-2)' },
 } satisfies ChartConfig

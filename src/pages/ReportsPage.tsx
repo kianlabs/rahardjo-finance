@@ -1,15 +1,20 @@
+import { useState } from 'react'
+
 import { ExportMenu } from '@/components/common/ExportMenu'
 import { FinanceSummaryCards } from '@/components/finance/FinanceSummaryCards'
+import { fieldInputClass } from '@/components/finance/formParts'
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { ErrorState, Skeleton } from '@/components/ui/states'
 import { buildFinanceTables } from '@/lib/export/tables'
-import { currentYearMonth } from '@/lib/finance/presentation'
+import { currentJakartaYearMonth } from '@/lib/finance/revenue'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
 import { useMonthCloseQuery } from '@/queries/finance'
 import { errorMessage } from '@/queries/unwrap'
 
 export function ReportsPage() {
-  const yearMonth = currentYearMonth()
+  const [yearMonth, setYearMonth] = useState(currentJakartaYearMonth)
   const monthLabel = formatMonthIndonesian(yearMonth)
   const monthClose = useMonthCloseQuery(yearMonth)
   const pnl = monthClose.data?.pnl
@@ -17,6 +22,16 @@ export function ReportsPage() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
+      <div className="flex items-center gap-2">
+        <Label htmlFor="reports-month">Periode</Label>
+        <Input
+          id="reports-month"
+          type="month"
+          value={yearMonth}
+          onChange={(e) => e.target.value && setYearMonth(e.target.value)}
+          className={`w-44 ${fieldInputClass}`}
+        />
+      </div>
       <Card>
         <CardHeader>
           <CardTitle>Ringkasan {monthLabel}</CardTitle>
