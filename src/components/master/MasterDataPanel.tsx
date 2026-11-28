@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeftRight, Info, Package, Ruler, Tags, Truck } from 'lucide-react'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -6,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ui/states'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { setItemActive, setVendorActive } from '@/lib/master/data'
+import { financeKeys } from '@/queries/finance'
 import { CategoryTab } from './CategoryTab'
 import { ConversionTab } from './ConversionTab'
 import { ImportButton } from './import/ImportButton'
@@ -28,8 +30,14 @@ const TABS = [
 // - Konversi satuan TETAP Admin-only (doc 03: Finance/ADMIN-controlled).
 // - Harga acuan + batas pemakaian item TETAP Admin-only (kolom keuangan).
 export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
+  const queryClient = useQueryClient()
   const { catalog, loading, error, setError, busy, run, reload } = useMasterCatalog(isAdmin)
   const [actionError, setActionError] = useState<string | null>(null)
+
+  const handleImported = useCallback(async () => {
+    void queryClient.invalidateQueries({ queryKey: financeKeys.monthlyPurchaseItems() })
+    await reload()
+  }, [queryClient, reload])
 
   const canEditBasic = true
   const canEditConversion = isAdmin
@@ -67,7 +75,7 @@ export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
           Kategori, satuan, vendor, dan item bisa diedit untuk membetulkan salah ketik. Konversi satuan dan batas
           pemakaian hanya diubah Admin. Data ini yang dipakai gudang dan penerimaan.
         </p>
-        {isAdmin && <ImportButton catalog={catalog} onImported={reload} />}
+        {isAdmin && <ImportButton catalog={catalog} onImported={handleImported} />}
       </div>
       {!isAdmin && (
         <Alert>

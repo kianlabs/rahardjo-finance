@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { getTodayJakartaDateString } from './openingRules'
+import { currentJakartaDate } from '../date/jakarta'
 import { MAX_REVENUE, parseRevenueInput, revenueSchema, type RevenueParseResult } from './revenue'
 import type {
   ActiveItemWithUnit,
@@ -79,7 +79,7 @@ export function buildInitialLines(
 }
 
 export function getTodayLocalDateString(): string {
-  return getTodayJakartaDateString()
+  return currentJakartaDate()
 }
 
 export const qtySchema = z

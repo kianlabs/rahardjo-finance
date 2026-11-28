@@ -56,7 +56,7 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
 
   function handleExportPnlExcel() {
     if (!isAdmin || !pnl) return
-    downloadWorkbook(
+    return downloadWorkbook(
       `laba-rugi-${yearMonth}`,
       buildPnlExportSheets(pnl, yearMonth, expenseLines),
     )

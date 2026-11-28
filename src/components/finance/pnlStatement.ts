@@ -32,8 +32,8 @@ export function buildPnlStatement(pnl: PnlView, mode: HppMode): PnlStatement {
       afterIncentiveAndTax: pnl.profitAfterIncentiveAndTax,
     }
   }
-  const hpp = Math.round(revenue * 0.4)
-  const grossProfit = revenue - hpp
+  const hpp = roundMoney(revenue * 0.4)
+  const grossProfit = roundMoney(revenue - hpp)
   const incentive = pnl.incentive
   const tax = pnl.tax
   return {

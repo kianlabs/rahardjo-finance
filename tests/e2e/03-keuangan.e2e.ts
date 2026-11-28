@@ -6,19 +6,24 @@ test.describe.configure({ mode: 'serial' })
 test.use({ storageState: ADMIN_STATE })
 
 test.describe('Keuangan (ADMIN)', () => {
-  test('pengeluaran: kategori, validasi jumlah kosong, lalu simpan 350.000', async ({ page }) => {
+  test('pengeluaran: read-only, kelola kategori, lalu input 350.000 lewat Rekapan Keuangan', async ({ page }) => {
     await openPage(page, '/pengeluaran')
-    await page.fill('#category-name', 'Listrik & air')
+    await expect(page.getByText('Pengeluaran Tidak Langsung (Otomatis)')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Input di Rekapan Keuangan' })).toBeVisible()
+
+    await page.fill('#category-name', 'Biaya Uji E2E')
     await page.locator('form', { has: page.locator('#category-name') }).getByRole('button').click()
-    await expect(page.getByRole('button', { name: 'Nonaktifkan' })).toBeVisible()
+    await expect(page.getByRole('listitem').filter({ hasText: 'Biaya Uji E2E' })).toBeVisible()
 
-    await selectOption(page, '#expense-category', /Listrik/)
-    await page.getByRole('button', { name: 'Simpan pengeluaran' }).click()
-    await expect(page.getByRole('alert').first()).toBeVisible()
+    await page.getByRole('button', { name: 'Input di Rekapan Keuangan' }).click()
+    await expect(page).toHaveURL(/\/rekapan-keuangan$/)
+    await page.getByRole('button', { name: 'Tambah Input Harian' }).click()
+    await page.fill('#recap-exp-listrik', '350000')
+    await page.getByRole('button', { name: 'Simpan rekapan' }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
 
-    await page.fill('#expense-amount', '350000')
-    await page.getByRole('button', { name: 'Simpan pengeluaran' }).click()
-    await expect(page.getByRole('row', { name: /Listrik/ })).toContainText('350.000')
+    await openPage(page, '/pengeluaran')
+    await expect(page.getByRole('row', { name: /Listrik\/Air/ })).toContainText('350.000')
   })
 
   test('budget: rencana 500.000, realisasi 350.000, sisa 150.000', async ({ page }) => {
@@ -53,6 +58,7 @@ test.describe('Keuangan (ADMIN)', () => {
 
   test('pembelian tidak menambah stok gudang (aturan Notion)', async ({ page }) => {
     await openPage(page, '/gudang')
+    await expect(page.locator('h1')).toHaveText('Stok Gudang')
     await expect(page.getByRole('row', { name: /Biji Espresso/ })).toContainText('4.000')
   })
 

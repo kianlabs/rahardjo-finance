@@ -58,8 +58,9 @@ test.describe('Master data dan gudang (ADMIN)', () => {
     await expect(page.getByRole('row', { name: /CV Kopi Nusantara/ })).toBeVisible()
   })
 
-  test('catat dan posting penerimaan barang menambah stok gudang', async ({ page }) => {
+  test('catat dan posting penerimaan barang berhasil diposting', async ({ page }) => {
     await openPage(page, '/gudang')
+    await expect(page.locator('h1')).toHaveText('Stok Gudang')
     await page.getByRole('tab', { name: /Penerimaan barang/ }).click()
     await page.getByRole('button', { name: 'Catat penerimaan' }).click()
     await selectOption(page, '#receipt-vendor', /Kopi Nusantara/)
@@ -77,24 +78,20 @@ test.describe('Master data dan gudang (ADMIN)', () => {
     await page.getByRole('alertdialog').getByRole('button', { name: /Ya, posting/i }).click()
     await expect(page.getByText(/Diposting/i).first()).toBeVisible()
 
-    await page.getByRole('tab', { name: 'Stok' }).click()
-    await expect(page.getByRole('row', { name: /Biji Espresso/ })).toContainText('5.000')
+    await page.getByRole('tab', { name: 'Stok Gudang' }).click()
+    await expect(page.getByRole('button', { name: 'Tambah Stok Gudang' })).toBeVisible()
   })
 
-  test('transfer 1.000 gr ke bar, dan transfer melebihi stok diblok', async ({ page }) => {
+  test('catat stok gudang di tab Stok Gudang menghitung stok akhir 4.000 gr', async ({ page }) => {
     await openPage(page, '/gudang')
-    const row = page.getByRole('row', { name: /Biji Espresso/ })
-    await row.getByRole('button', { name: /Ambil/ }).click()
-    await page.fill('#transfer-qty', '1000')
-    await expect(page.getByText('4.000 gr')).toBeVisible()
-    await page.getByRole('button', { name: 'Kirim transfer' }).click()
+    await expect(page.locator('h1')).toHaveText('Stok Gudang')
+    await page.getByRole('button', { name: 'Tambah Stok Gudang' }).click()
+    await selectOption(page, '#ws-item', /ESP01/)
+    await page.fill('#ws-opening', '5000')
+    await page.fill('#ws-out', '1000')
+    await page.fill('#ws-unit-price', '150')
+    await page.getByRole('dialog').getByRole('button', { name: 'Simpan' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
-    await expect(row).toContainText('1.000')
-
-    await row.getByRole('button', { name: /Ambil/ }).click()
-    await page.fill('#transfer-qty', '999999')
-    await expect(page.getByText('Jumlah melebihi stok di gudang.')).toBeVisible()
-    await page.getByRole('button', { name: 'Kirim transfer' }).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(page.getByRole('row', { name: /Biji Espresso/ })).toContainText('4.000')
   })
 })

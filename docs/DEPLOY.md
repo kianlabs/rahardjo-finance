@@ -27,10 +27,12 @@ npx supabase@3.2.0 db push             # menampilkan daftar dan meminta konfirma
 ## 2. Edge Function `admin-accounts`
 
 ```bash
+npx supabase@3.2.0 secrets set ALLOWED_ORIGINS=https://rahardjo-finance.pages.dev
 npx supabase@3.2.0 functions deploy admin-accounts
 ```
 
-`SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` disediakan otomatis oleh Supabase; jangan disalin ke frontend.
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` disediakan otomatis oleh Supabase; jangan disalin ke frontend.
+- `ALLOWED_ORIGINS` membatasi origin CORS yang diizinkan memanggil `admin-accounts` (pisahkan dengan koma bila ada lebih dari satu domain, mis. domain kustom). Wajib disetel sebelum go-live agar endpoint tidak menerima request lintas origin sembarangan.
 
 ## 3. Pengaturan Auth di dashboard Supabase
 
@@ -62,6 +64,27 @@ npx wrangler@4 pages deploy dist --project-name rahardjo-finance --branch main
 - Halaman Pengguna: buat akun barista, login dari tablet, kirim satu laporan shift.
 - Stok awal: lakukan stock opname fisik sekali sebelum go-live (BR-006).
 - Jalankan Backup Now dan simpan filenya di penyimpanan milik klien.
+
+## 6. Backup & Disaster Recovery (DR)
+
+### Jadwal Backup
+- **Harian (otomatis):** aktifkan/pantau Supabase Automated Backups di dashboard Supabase (`Database → Backups`).
+- **Mingguan & sebelum perubahan besar (manual):** login sebagai ADMIN, buka **Pengaturan & Backup → Backup → Cadangkan data sekarang**, lalu simpan file `.json` di penyimpanan eksternal milik klien (mis. Google Drive / penyimpanan terenkripsi) dengan penamaan bertanggal.
+
+### Prosedur Restore dari Backup JSON
+1. Buka **Pengaturan & Backup → tab Backup**.
+2. Unggah file `.json` cadangan, centang kotak konfirmasi penggantian data, lalu klik **Pulihkan data sekarang** dan konfirmasi di dialog peringatan.
+3. Setelah selesai, verifikasi data di **Master Data**, **Rekapan Keuangan**, **Stok Gudang**, dan **Laba Rugi**.
+4. **Catatan penting `auth.users`:** cadangan JSON hanya mencadangkan tabel bisnis pada skema `public.*` dan **tidak** mencadangkan tabel autentikasi `auth.users`. Jika memulihkan ke proyek Supabase baru:
+   - Buat ulang akun ADMIN pertama di `Authentication → Users` (`<username>@staff.rahardjo.app`), lalu jalankan `select public.bootstrap_initial_admin('<username>@staff.rahardjo.app');`.
+   - Buat ulang akun staf lain melalui halaman **Pengguna** agar profil dan kredensial `auth.users` kembali sinkron.
+
+### Checklist Rollback Migrasi
+Supabase CLI tidak melakukan *auto-rollback* saat migrasi gagal atau menimbulkan regresi di produksi. Ikuti urutan ini:
+1. Selalu uji migrasi di Postgres lokal terlebih dahulu: `bash supabase/tests/run-local.sh`.
+2. Pastikan backup terbaru (Supabase Backup + JSON Backup Now) sudah tersimpan sebelum menjalankan `npx supabase@3.2.0 db push`.
+3. Jika migrasi perlu dibatalkan, tulis dan terapkan migrasi kompensasi (*forward-fix* / *down-migration* eksplisit) daripada mengedit file migrasi yang sudah diterapkan.
+4. Untuk insiden kritis pada data, lakukan Point-in-Time Recovery (PITR) / Restore Backup dari dashboard Supabase, lalu verifikasi ulang kebijakan RLS dan hasil perhitungan Laba Rugi.
 
 ## Catatan operasional
 

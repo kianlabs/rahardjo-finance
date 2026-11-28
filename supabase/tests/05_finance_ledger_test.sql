@@ -120,8 +120,9 @@ BEGIN
     IF (SELECT numeric_value FROM public.application_settings WHERE key = 'tax_rate') IS DISTINCT FROM 0.10 THEN
         RAISE EXCEPTION 'UJI SEED GAGAL: tax_rate bukan 0.10.';
     END IF;
-    IF (SELECT count(*) FROM public.expense_categories) <> 0 THEN
-        RAISE EXCEPTION 'UJI SEED GAGAL: expense_categories tidak boleh di-seed.';
+    -- 20261128000002 menyemai 7 kategori standar Rekapan Keuangan.
+    IF (SELECT count(*) FROM public.expense_categories) IS DISTINCT FROM 7 THEN
+        RAISE EXCEPTION 'UJI SEED GAGAL: expense_categories harus berisi 7 kategori standar Rekapan Keuangan.';
     END IF;
 
     -- BARISTA tidak melihat baris dan tidak boleh menulis.
@@ -161,18 +162,38 @@ BEGIN
     END IF;
     RESET ROLE;
 
-    -- ADMIN menulis kategori, pengeluaran, anggaran.
+    -- ADMIN menulis kategori & anggaran; expenses sendiri read-only bagi authenticated (sinkron dari Rekapan Keuangan).
     SET ROLE authenticated;
     PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
     INSERT INTO public.expense_categories (name) VALUES ('Uji operasional') RETURNING id INTO v_category;
-    INSERT INTO public.expenses (category_id, expense_date, amount, payment_reference, created_by)
-    VALUES (v_category, '2026-06-15', 40.00, 'REF-1', v_admin);
-    INSERT INTO public.expenses (category_id, expense_date, amount, created_by)
-    VALUES (v_category, '2026-07-01', 80.00, v_admin);
+
+    v_op_succeeded := false;
+    v_error_caught := false;
+    BEGIN
+        INSERT INTO public.expenses (category_id, expense_date, amount, payment_reference, created_by)
+        VALUES (v_category, '2026-06-15', 40.00, 'REF-1', v_admin);
+        v_op_succeeded := true;
+    EXCEPTION WHEN insufficient_privilege THEN
+        v_error_caught := true;
+    END;
+    IF v_op_succeeded OR NOT v_error_caught THEN
+        RAISE EXCEPTION 'UJI READONLY GAGAL: INSERT langsung ke expenses oleh authenticated harus ditolak.';
+    END IF;
+
     INSERT INTO public.budget_periods (period_month, name)
     VALUES ('2026-06-01', 'Juni 2026') RETURNING id INTO v_period;
     INSERT INTO public.budget_lines (period_id, category_id, planned_amount)
     VALUES (v_period, v_category, 100.00);
+    RESET ROLE;
+
+    -- Masukkan baris expenses uji sebagai postgres untuk menguji perbandingan anggaran vs aktual.
+    INSERT INTO public.expenses (category_id, expense_date, amount, payment_reference, created_by)
+    VALUES (v_category, '2026-06-15', 40.00, 'REF-1', v_admin);
+    INSERT INTO public.expenses (category_id, expense_date, amount, created_by)
+    VALUES (v_category, '2026-07-01', 80.00, v_admin);
+
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
 
     SELECT COALESCE(SUM(amount), 0) INTO v_actual
     FROM public.expenses

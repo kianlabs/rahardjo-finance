@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { escapeCsvField, generateCsv, tablesToCsv } from './csv'
 
 describe('CSV formula injection guard', () => {
-  it.each(['=1+1', '+SUM(A1)', '-2+3', '@cmd', '\tTabbed'])(
+  it.each(['=1+1', '+SUM(A1)', '-2+3', '@cmd', '\tTabbed', ' =1+1', '  +SUM(A1)', ' -2+3', ' @cmd'])(
     'should prefix a single quote when text starts with a formula trigger: %s',
     (value) => {
       expect(escapeCsvField(value)).toBe(`'${value}`)
     },
   )
 
-  it('should prefix and quote text that starts with CR', () => {
+  it('should prefix and quote text that starts with CR or LF', () => {
     expect(escapeCsvField('\rcmd')).toBe(`"'\rcmd"`)
+    expect(escapeCsvField('\ncmd')).toBe(`"'\ncmd"`)
   })
 
   it('should neutralise dangerous text that also needs RFC 4180 quoting', () => {
@@ -42,5 +43,13 @@ describe('tablesToCsv', () => {
       { name: 'Rincian', headers: ['y'], rows: [[2]] },
     ])
     expect(csv).toBe('x\r\n1\r\n\r\nRincian\r\ny\r\n2')
+  })
+
+  it('should escape formula-like table names', () => {
+    const csv = tablesToCsv([
+      { name: 'A', headers: ['x'], rows: [[1]] },
+      { name: '=SUM(A1:A2)', headers: ['y'], rows: [[2]] },
+    ])
+    expect(csv).toBe("x\r\n1\r\n\r\n'=SUM(A1:A2)\r\ny\r\n2")
   })
 })

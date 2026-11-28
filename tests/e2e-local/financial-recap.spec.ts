@@ -111,6 +111,7 @@ async function setupMockSupabase(
           expense_iuran: Number(body.expense_iuran ?? 0),
           expense_gaji: Number(body.expense_gaji ?? 0),
           expense_pajak: Number(body.expense_pajak ?? 0),
+          expense_sewa: Number(body.expense_sewa ?? 0),
           notes: body.notes ?? null,
           created_at: now,
           updated_at: now,

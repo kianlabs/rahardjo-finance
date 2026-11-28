@@ -68,17 +68,9 @@ export function calculateNettIncome(components: RevenueComponents): number {
   return Math.round(sum * 100) / 100
 }
 
-/** Mengembalikan YYYY-MM saat ini sesuai zona waktu Asia/Jakarta. */
-export function currentJakartaYearMonth(date: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-  }).formatToParts(date)
-  const year = parts.find((part) => part.type === 'year')?.value ?? ''
-  const month = parts.find((part) => part.type === 'month')?.value ?? ''
-  return `${year}-${month}`
-}
+import { currentJakartaYearMonth } from '../date/jakarta'
+
+export { currentJakartaYearMonth }
 
 /** Konversi nilai DATE DB ("2025-10-01") ke "2025-10". */
 export function periodDateToYearMonth(periodDate: string): string {

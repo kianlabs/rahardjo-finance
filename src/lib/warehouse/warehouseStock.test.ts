@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockOrder = vi.fn()
-const mockEq = vi.fn(() => ({ order: mockOrder }))
+const mockEq = vi.fn<(...args: unknown[]) => unknown>(() => ({ order: mockOrder }))
 const mockSelect = vi.fn(() => ({ eq: mockEq, order: mockOrder }))
 const mockInsert = vi.fn()
 const mockUpdateSelect = vi.fn()
@@ -97,6 +97,12 @@ describe('direct-to-bar routing (pengecualian Buah & Es Batu)', () => {
     expect(classifyItemStockRouting({ name: 'Susu Fresh Milk', categoryName: 'Dairy' })).toBe('warehouse')
     expect(classifyItemStockRouting({ name: 'Biji Espresso', categoryName: 'Biji Kopi' })).toBe('warehouse')
     expect(isDirectToBarItem({ name: 'Sirup Vanilla', categoryName: 'Sirup' })).toBe(false)
+    expect(classifyItemStockRouting({ name: 'Sirup Buah Naga', categoryName: 'Sirup' })).toBe('warehouse')
+    expect(classifyItemStockRouting({ name: 'Teh Buah Persik', categoryName: 'Teh' })).toBe('warehouse')
+    expect(classifyItemStockRouting({ name: 'Bubuk Buah Mangga', categoryName: 'Powder' })).toBe('warehouse')
+    expect(classifyItemStockRouting({ name: 'Selai Buah Berry', categoryName: 'Topping' })).toBe('warehouse')
+    expect(classifyItemStockRouting({ name: 'Saus Buah', categoryName: 'Sauce' })).toBe('warehouse')
+    expect(classifyItemStockRouting({ name: 'Puree Buah Mangga', categoryName: 'Bahan Baku' })).toBe('warehouse')
   })
 
   it('menyaring Buah dan Es Batu agar tidak masuk sebagai Barang Masuk Gudang', () => {
@@ -175,6 +181,12 @@ describe('applyDailySoldToWarehouseRows (integrasi Fase 4)', () => {
     expect(updated[0].endingStock).toBe(2)
     expect(updated[0].status).toBe('restock')
     expect(updated[0].totalValue).toBe(100000)
+
+    const reset = applyDailySoldToWarehouseRows(updated, new Map())
+    expect(reset[0].stockOut).toBe(0)
+    expect(reset[0].endingStock).toBe(10)
+    expect(reset[0].status).toBe('aman')
+    expect(reset[0].totalValue).toBe(500000)
   })
 })
 
@@ -221,16 +233,24 @@ describe('syncWarehouseStockOutFromDailySold (Fase 4 hook)', () => {
     vi.clearAllMocks()
   })
 
-  it('memperbarui stock_out pada warehouse_stocks untuk bulan dan item terkait', async () => {
+  it('memperbarui stock_out pada warehouse_stocks untuk bulan dan item terkait serta mereset item yang turun ke 0', async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: 'admin-1' } }, error: null })
+    mockEq.mockResolvedValueOnce({
+      data: [
+        { item_id: VALID_ITEM_ID, stock_out: 1 },
+        { item_id: '22222222-2222-4222-8222-222222222222', stock_out: 4 },
+      ],
+      error: null,
+    })
     mockUpdateSelect.mockResolvedValue({ data: [{ id: 'row-1' }], error: null })
 
     const res = await syncWarehouseStockOutFromDailySold('2026-11', [
       { itemId: VALID_ITEM_ID, soldQty: 3.5 },
     ])
 
-    expect(res).toEqual({ success: true, error: null, updatedCount: 1 })
+    expect(res).toEqual({ success: true, error: null, updatedCount: 2 })
     expect(mockFrom).toHaveBeenCalledWith('warehouse_stocks')
     expect(mockUpdate).toHaveBeenCalledWith({ stock_out: 3.5, updated_by: 'admin-1' })
+    expect(mockUpdate).toHaveBeenCalledWith({ stock_out: 0, updated_by: 'admin-1' })
   })
 })

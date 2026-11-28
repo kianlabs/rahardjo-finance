@@ -46,9 +46,10 @@ function statusCell(row: Locator): Locator {
 test.describe('Pengguna: akses BARISTA', () => {
   test.use({ storageState: BARISTA_STATE })
 
-  test('BARISTA yang membuka /pengguna dialihkan ke Beranda dan tidak melihat menu Pengguna', async ({ page }) => {
+  test('BARISTA yang membuka /pengguna melihat Akses dibatasi dan tidak melihat menu Pengguna', async ({ page }) => {
     await page.goto('/pengguna')
-    await expect(page.locator('h1')).toHaveText('Beranda')
+    await expect(page.getByRole('heading', { name: 'Akses dibatasi' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Kembali ke Beranda' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Pengguna' })).toHaveCount(0)
   })
 })

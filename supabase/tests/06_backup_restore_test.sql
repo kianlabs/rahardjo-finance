@@ -105,21 +105,53 @@ BEGIN
     INSERT INTO public.payments (purchase_id, paid_on, amount)
     VALUES (v_purchase, DATE '2026-01-16', 120000);
 
+    -- Seed 6 tabel bisnis baru (Fase 1-7 + shift_report_deletions + monthly_incentives).
+    INSERT INTO public.shift_report_deletions (
+        shift_report_id, report_date, shift_id, incharge_id,
+        previous_status, deleted_by, reason, report_snapshot
+    ) VALUES (
+        gen_random_uuid(), DATE '2026-01-14', v_shift, v_b1,
+        'DRAFT', v_admin, 'T6 hapus', '{}'::jsonb
+    );
+    INSERT INTO public.monthly_purchases (
+        period_month, item_id, planned_qty, unit_price, cost, actual_qty, created_by
+    ) VALUES (
+        DATE '2026-01-01', v_item, 10, 50000, 480000, 10, v_admin
+    );
+    INSERT INTO public.warehouse_stocks (
+        period_month, item_id, opening_stock, stock_out, unit_price, created_by
+    ) VALUES (
+        DATE '2026-01-01', v_item, 20, 5, 50000, v_admin
+    );
+    -- Insert ke daily_financial_recaps otomatis menyinkronkan monthly_revenues & expenses REKAP.
+    INSERT INTO public.daily_financial_recaps (
+        entry_date, omzet_moka, tax, gofood, shopee_food, saldo_cash,
+        expense_listrik_air, expense_sewa, created_by
+    ) VALUES (
+        DATE '2026-02-10', 1000000, 100000, 200000, 50000, 500000,
+        150000, 300000, v_admin
+    );
+    INSERT INTO public.monthly_incentives (
+        period_month, amount, notes, created_by
+    ) VALUES (
+        DATE '2026-02-01', 250000, 'T6 insentif', v_admin
+    );
+
     -- B1: BARISTA tidak boleh export backup.
     SET ROLE authenticated;
     PERFORM set_config('request.jwt.claim.sub', v_b1::text, true);
     PERFORM pg_temp.expect_error('SELECT public.export_backup_data()', '42501', 'B1 (BARISTA export ditolak)');
     RESET ROLE;
 
-    -- B2: ADMIN export mengembalikan SEMUA 27 tabel, termasuk kolom biaya.
+    -- B2: ADMIN export mengembalikan SEMUA 33 tabel, termasuk kolom biaya.
     SET ROLE authenticated;
     PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
     SELECT public.export_backup_data() INTO v_payload;
     RESET ROLE;
 
     SELECT count(*) INTO v_count FROM jsonb_object_keys(v_payload);
-    IF v_count <> 27 THEN
-        RAISE EXCEPTION 'B2 GAGAL: export hanya memuat % tabel (harus 27)', v_count;
+    IF v_count <> 33 THEN
+        RAISE EXCEPTION 'B2 GAGAL: export hanya memuat % tabel (harus 33)', v_count;
     END IF;
     IF jsonb_array_length(v_payload->'items') <> 1 THEN
         RAISE EXCEPTION 'B2 GAGAL: export items bukan 1 baris';
@@ -136,14 +168,23 @@ BEGIN
     IF jsonb_array_length(v_payload->'application_settings') <> 2 THEN
         RAISE EXCEPTION 'B2 GAGAL: export application_settings bukan 2 baris';
     END IF;
+    IF jsonb_array_length(v_payload->'daily_financial_recaps') <> 1
+       OR jsonb_array_length(v_payload->'monthly_revenues') <> 1
+       OR jsonb_array_length(v_payload->'monthly_purchases') <> 1
+       OR jsonb_array_length(v_payload->'warehouse_stocks') <> 1
+       OR jsonb_array_length(v_payload->'monthly_incentives') <> 1
+       OR jsonb_array_length(v_payload->'shift_report_deletions') <> 1 THEN
+        RAISE EXCEPTION 'B2 GAGAL: 6 tabel bisnis baru tidak lengkap dalam export';
+    END IF;
     SELECT count(*) INTO v_count FROM public.backup_logs WHERE action = 'backup' AND status = 'success';
     IF v_count <> 1 THEN
         RAISE EXCEPTION 'B2 GAGAL: backup_logs tidak mencatat export (baris: %)', v_count;
     END IF;
-    RAISE NOTICE 'B2 LULUS: ADMIN export 27 tabel lengkap + biaya + backup_logs tercatat';
+    RAISE NOTICE 'B2 LULUS: ADMIN export 33 tabel lengkap + biaya + backup_logs tercatat';
 
     -- B3: Restore round-trip — hapus 1 baris + tambah 1 baris sampah, lalu pulihkan.
     DELETE FROM public.expenses;
+    DELETE FROM public.monthly_incentives;
     INSERT INTO public.categories (name) VALUES ('T6 JUNK');
     SET ROLE authenticated;
     PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
@@ -154,9 +195,26 @@ BEGIN
     IF (v_summary->>'total_restored')::int <= 0 THEN
         RAISE EXCEPTION 'B3 GAGAL: ringkasan restore kosong';
     END IF;
+    -- 1 baris manual (2026-01-15) + 2 baris REKAP (Listrik/Air + Sewa 2026-02) = 3 baris
     SELECT count(*) INTO v_count FROM public.expenses;
+    IF v_count <> 3 THEN
+        RAISE EXCEPTION 'B3 GAGAL: expenses tidak kembali setelah restore (baris: %, harus 3)', v_count;
+    END IF;
+    SELECT count(*) INTO v_count FROM public.monthly_incentives WHERE amount = 250000;
     IF v_count <> 1 THEN
-        RAISE EXCEPTION 'B3 GAGAL: expenses tidak kembali setelah restore (baris: %)', v_count;
+        RAISE EXCEPTION 'B3 GAGAL: monthly_incentives tidak kembali setelah restore';
+    END IF;
+    SELECT nett_income INTO v_val FROM public.monthly_revenues WHERE period_month = DATE '2026-02-01';
+    IF v_val IS DISTINCT FROM 1150000 THEN
+        RAISE EXCEPTION 'B3 GAGAL: generated monthly_revenues.nett_income salah (%).', v_val;
+    END IF;
+    SELECT total_price INTO v_val FROM public.monthly_purchases WHERE period_month = DATE '2026-01-01';
+    IF v_val IS DISTINCT FROM 500000 THEN
+        RAISE EXCEPTION 'B3 GAGAL: generated monthly_purchases.total_price salah (%).', v_val;
+    END IF;
+    SELECT total_pengeluaran INTO v_val FROM public.daily_financial_recaps WHERE entry_date = DATE '2026-02-10';
+    IF v_val IS DISTINCT FROM 450000 THEN
+        RAISE EXCEPTION 'B3 GAGAL: generated daily_financial_recaps.total_pengeluaran salah (%).', v_val;
     END IF;
     SELECT count(*) INTO v_count FROM public.categories WHERE name = 'T6 JUNK';
     IF v_count <> 0 THEN
@@ -195,8 +253,8 @@ BEGIN
     PERFORM pg_temp.expect_error(format('SELECT public.restore_backup(%L::jsonb)', v_bad), '22023', 'B4 (versi salah ditolak)');
     RESET ROLE;
     SELECT count(*) INTO v_count FROM public.expenses;
-    IF v_count <> 1 THEN
-        RAISE EXCEPTION 'B4 GAGAL: data berubah padahal restore ditolak';
+    IF v_count <> 3 THEN
+        RAISE EXCEPTION 'B4 GAGAL: data berubah padahal restore ditolak (baris: %)', v_count;
     END IF;
     RAISE NOTICE 'B4 LULUS: versi salah ditolak, data utuh';
 
@@ -277,6 +335,26 @@ BEGIN
         '42501', 'B10b (kolom biaya tetap tersembunyi dari authenticated)');
     RESET ROLE;
     RAISE NOTICE 'B10 LULUS: query audit log (tanpa unit_cost_snapshot) jalan; kolom biaya tetap terkunci';
+
+    -- B11: Guard last-admin — restore yang menghapus semua ADMIN aktif ditolak (22023) & atomik rollback.
+    v_tables2 := jsonb_set(v_payload, '{profiles}',
+        (
+            SELECT COALESCE(jsonb_agg(p), '[]'::jsonb)
+            FROM jsonb_array_elements(v_payload->'profiles') p
+            WHERE p->>'role' <> 'ADMIN'
+        ));
+    v_bad := jsonb_build_object('metadata', jsonb_build_object('version', '1.0'), 'tables', v_tables2);
+    SET ROLE authenticated;
+    PERFORM set_config('request.jwt.claim.sub', v_admin::text, true);
+    PERFORM pg_temp.expect_error(
+        format('SELECT public.restore_backup(%L::jsonb)', v_bad),
+        '22023', 'B11 (restore tanpa ADMIN aktif ditolak)');
+    RESET ROLE;
+    SELECT count(*) INTO v_count FROM public.profiles WHERE role = 'ADMIN' AND is_active = true;
+    IF v_count < 1 THEN
+        RAISE EXCEPTION 'B11 GAGAL: ADMIN aktif hilang padahal restore ditolak';
+    END IF;
+    RAISE NOTICE 'B11 LULUS: guard minimal 1 ADMIN aktif menjaga database tetap utuh';
 
     RAISE NOTICE 'HASIL AKHIR 06: SEMUA UJI BACKUP & RESTORE LULUS';
 END $$;

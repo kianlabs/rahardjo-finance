@@ -24,6 +24,7 @@ import {
   preloadPagesWhenIdle,
 } from '@/app/pageChunks'
 import { AppLoading } from '@/components/common/AppLoading'
+import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AccessDeniedState, OfflineNotice } from '@/components/ui/states'
@@ -60,7 +61,7 @@ function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: b
     case 'master':
       return <MasterDataPanel isAdmin={isAdmin} />
     case 'warehouse':
-      return <WarehousePage showCosts={isAdmin} onNavigate={onNavigate} />
+      return <WarehousePage showCosts={isAdmin} />
     case 'daily':
       return <DailyReportPage showRevenue={isAdmin} />
     case 'shift':
@@ -127,9 +128,11 @@ function MainLayout({ profile }: { profile: UserProfile }) {
       {!hasAccess ? (
         <AccessDeniedState onBackToHome={() => navigate(PAGE_PATHS[defaultPage], { replace: true })} />
       ) : (
-        <Suspense fallback={<Skeleton className="h-96 rounded-xl" aria-label="Memuat halaman" />}>
-          {renderPage(requestedPage, handleNavigate, profile.role === 'ADMIN')}
-        </Suspense>
+        <ErrorBoundary key={requestedPage}>
+          <Suspense fallback={<Skeleton className="h-96 rounded-xl" aria-label="Memuat halaman" />}>
+            {renderPage(requestedPage, handleNavigate, profile.role === 'ADMIN')}
+          </Suspense>
+        </ErrorBoundary>
       )}
     </AppLayout>
   )

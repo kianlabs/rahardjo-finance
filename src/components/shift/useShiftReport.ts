@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { warehouseKeys } from '@/components/warehouse/useWarehouseStock'
 import {
   createShiftReportDraft,
   deleteShiftReport,
@@ -21,6 +23,8 @@ import {
   type ShiftRow,
 } from '@/lib/shift/calc'
 import { canEditShiftOpening, getOpeningLockHint } from '@/lib/shift/openingRules'
+import { dashboardKeys } from '@/queries/dashboard'
+import { financeKeys } from '@/queries/finance'
 import { useShiftMeta } from './useShiftMeta'
 
 interface UseShiftReportOptions {
@@ -28,7 +32,13 @@ interface UseShiftReportOptions {
 }
 
 export function useShiftReport(userId: string, options: UseShiftReportOptions = {}) {
+  const queryClient = useQueryClient()
   const includeRevenue = options.includeRevenue ?? true
+  const invalidateRelatedQueries = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: dashboardKeys.summary })
+    void queryClient.invalidateQueries({ queryKey: financeKeys.all })
+    void queryClient.invalidateQueries({ queryKey: warehouseKeys.all })
+  }, [queryClient])
   const [selectedDate, setSelectedDate] = useState<string>(getTodayLocalDateString())
   const [selectedShiftId, setSelectedShiftId] = useState<string>('')
   const [shifts, setShifts] = useState<ShiftRow[]>([])
@@ -138,6 +148,7 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
     const msg = 'Draf laporan shift berhasil dibuat.'
     setSuccessMsg(msg)
     toast.success(msg)
+    invalidateRelatedQueries()
   }
 
   const handleSaveDraft = async () => {
@@ -166,6 +177,7 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
     const msg = 'Draf laporan berhasil disimpan.'
     setSuccessMsg(msg)
     toast.success(msg)
+    invalidateRelatedQueries()
   }
 
   const handleSubmitReport = async () => {
@@ -199,6 +211,7 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
     const msg = 'Laporan shift berhasil disubmit!'
     setSuccessMsg(msg)
     toast.success(msg)
+    invalidateRelatedQueries()
     setRefreshIndex((prev) => prev + 1)
   }
 
@@ -225,11 +238,15 @@ export function useShiftReport(userId: string, options: UseShiftReportOptions = 
       : 'Draf laporan shift berhasil dihapus.'
     setSuccessMsg(msg)
     toast.success(msg)
+    invalidateRelatedQueries()
     setRefreshIndex((prev) => prev + 1)
     return true
   }
 
-  const reload = () => setRefreshIndex((prev) => prev + 1)
+  const reload = () => {
+    invalidateRelatedQueries()
+    setRefreshIndex((prev) => prev + 1)
+  }
 
   return {
     selectedDate, setSelectedDate, selectedShiftId, setSelectedShiftId,

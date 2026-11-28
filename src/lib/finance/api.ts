@@ -169,32 +169,44 @@ export async function setExpenseCategoryActive(id: string, isActive: boolean): P
   return { success: true, error: null }
 }
 
+const EXPENSES_PAGE_SIZE = 1000
+
 export async function listExpenses(): Promise<{ data: ExpenseRow[] | null; error: string | null }> {
-  const { data, error } = await supabase
-    .from('expenses')
-    .select('id, category_id, expense_date, amount, payment_reference, notes, expense_categories(name)')
-    .order('expense_date', { ascending: false })
-
-  if (error) return { data: null, error: formatDbError(error, 'Gagal memuat pengeluaran.') }
-
   const rows: ExpenseRow[] = []
-  for (const row of data ?? []) {
-    const amount = requireNumber(row.amount)
-    if (amount === null) {
-      return { data: null, error: 'Jumlah pengeluaran dari database tidak bisa dibaca.' }
+  let from = 0
+
+  while (true) {
+    const { data, error } = await supabase
+      .from('expenses')
+      .select('id, category_id, expense_date, amount, payment_reference, notes, expense_categories(name)')
+      .order('expense_date', { ascending: false })
+      .range(from, from + EXPENSES_PAGE_SIZE - 1)
+
+    if (error) return { data: null, error: formatDbError(error, 'Gagal memuat pengeluaran.') }
+
+    const batch = data ?? []
+    for (const row of batch) {
+      const amount = requireNumber(row.amount)
+      if (amount === null) {
+        return { data: null, error: 'Jumlah pengeluaran dari database tidak bisa dibaca.' }
+      }
+      const category = row.expense_categories as { name: string } | { name: string }[] | null
+      const categoryName = Array.isArray(category) ? category[0]?.name : category?.name
+      rows.push({
+        id: String(row.id),
+        categoryId: String(row.category_id),
+        categoryName: categoryName || 'Kategori',
+        expenseDate: String(row.expense_date),
+        amount,
+        paymentReference: row.payment_reference ? String(row.payment_reference) : null,
+        notes: row.notes ? String(row.notes) : null,
+      })
     }
-    const category = row.expense_categories as { name: string } | { name: string }[] | null
-    const categoryName = Array.isArray(category) ? category[0]?.name : category?.name
-    rows.push({
-      id: String(row.id),
-      categoryId: String(row.category_id),
-      categoryName: categoryName || 'Kategori',
-      expenseDate: String(row.expense_date),
-      amount,
-      paymentReference: row.payment_reference ? String(row.payment_reference) : null,
-      notes: row.notes ? String(row.notes) : null,
-    })
+
+    if (batch.length < EXPENSES_PAGE_SIZE) break
+    from += EXPENSES_PAGE_SIZE
   }
+
   return { data: rows, error: null }
 }
 
@@ -578,15 +590,24 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
       .lte('period_month', range.startDate)
       .gt('actual_qty', 0)
 
-    if (!purchaseError && purchaseRows && purchaseRows.length > 0) {
+    if (purchaseError) {
+      return { data: null, error: formatDbError(purchaseError, 'Gagal memuat biaya dari Belanja Bulanan.') }
+    }
+
+    if (purchaseRows && purchaseRows.length > 0) {
       const entries: PurchaseCostEntry[] = []
       for (const p of purchaseRows) {
         const qty = requireNumber(p.actual_qty)
         const cost = requireNumber(p.cost)
         const unitPrice = p.unit_price === null ? null : requireNumber(p.unit_price)
         if (qty === null || qty <= 0) continue
-        const totalCost = cost !== null && cost > 0 ? cost : unitPrice !== null ? qty * unitPrice : null
-        if (totalCost === null) continue
+        const totalCost =
+          cost !== null && cost > 0
+            ? cost
+            : unitPrice !== null && unitPrice > 0
+              ? qty * unitPrice
+              : null
+        if (totalCost === null || totalCost <= 0) continue
         entries.push({
           itemId: String(p.item_id),
           periodMonth: periodDateToYearMonth(String(p.period_month)),
@@ -656,30 +677,15 @@ export async function upsertMonthlyIncentive(periodMonth: string, amount: unknow
   const user = await currentUserId()
   if ('error' in user) return { success: false, error: user.error }
 
-  const { data: existing, error: existingError } = await supabase
-    .from('monthly_incentives')
-    .select('id')
-    .eq('period_month', range.startDate)
-    .maybeSingle()
-  if (existingError) {
-    return { success: false, error: formatDbError(existingError, 'Gagal memuat insentif bulan ini.') }
-  }
-
-  if (existing?.id) {
-    const { error } = await supabase
-      .from('monthly_incentives')
-      .update({ amount: parsed.data.amount, updated_by: user.id })
-      .eq('id', existing.id)
-    if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan insentif.') }
-    return { success: true, error: null }
-  }
-
-  const { error } = await supabase.from('monthly_incentives').insert({
-    period_month: range.startDate,
-    amount: parsed.data.amount,
-    created_by: user.id,
-    updated_by: user.id,
-  })
+  const { error } = await supabase.from('monthly_incentives').upsert(
+    {
+      period_month: range.startDate,
+      amount: parsed.data.amount,
+      created_by: user.id,
+      updated_by: user.id,
+    },
+    { onConflict: 'period_month' },
+  )
   if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan insentif.') }
   return { success: true, error: null }
 }

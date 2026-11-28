@@ -10,10 +10,42 @@ declare const Deno: {
   env: { get(name: string): string | undefined }
 }
 
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+// Configure ALLOWED_ORIGINS in Supabase Edge Function secrets (comma-separated,
+// e.g. "https://app.rahardjocoffee.com,https://rahardjo-finance.pages.dev") to lock
+// down CORS in production. When unset, localhost and *.pages.dev origins are echoed
+// and other requests fall back to '*' so existing deployments keep working.
+const LOCAL_OR_PAGES_ORIGIN_RE =
+  /^(https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?|https:\/\/[a-z0-9-]+\.pages\.dev)$/i
+
+function resolveAllowedOrigin(request: Request): string | null {
+  const origin = request.headers.get('Origin')?.trim() ?? ''
+  const configured = Deno.env.get('ALLOWED_ORIGINS')?.trim()
+  if (configured) {
+    const allowlist = configured
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+    return origin && allowlist.includes(origin) ? origin : null
+  }
+  if (origin && LOCAL_OR_PAGES_ORIGIN_RE.test(origin)) {
+    return origin
+  }
+  return '*'
+}
+
+function corsHeaders(request: Request): Record<string, string> {
+  const allowedOrigin = resolveAllowedOrigin(request)
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  }
+  if (allowedOrigin) {
+    headers['Access-Control-Allow-Origin'] = allowedOrigin
+    if (allowedOrigin !== '*') {
+      headers['Vary'] = 'Origin'
+    }
+  }
+  return headers
 }
 
 const UNAUTHENTICATED: RuleError = {
@@ -32,15 +64,29 @@ const METHOD_NOT_ALLOWED: RuleError = {
   message: 'Metode tidak diizinkan.',
 }
 
-function json(status: number, body: unknown, extraHeaders: Record<string, string> = {}): Response {
+function json(
+  request: Request,
+  status: number,
+  body: unknown,
+  extraHeaders: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json', ...extraHeaders },
+    headers: { ...corsHeaders(request), 'Content-Type': 'application/json', ...extraHeaders },
   })
 }
 
-function errorResponse(error: RuleError, extraHeaders?: Record<string, string>): Response {
-  return json(error.status, { error: { code: error.code, message: error.message } }, extraHeaders)
+function errorResponse(
+  request: Request,
+  error: RuleError,
+  extraHeaders?: Record<string, string>,
+): Response {
+  return json(
+    request,
+    error.status,
+    { error: { code: error.code, message: error.message } },
+    extraHeaders,
+  )
 }
 
 function readEnv() {
@@ -66,45 +112,45 @@ async function isActiveAdmin(caller: SupabaseClient, userId: string): Promise<bo
 }
 
 async function handle(request: Request): Promise<Response> {
-  if (request.method === 'OPTIONS') return new Response('ok', { headers: CORS_HEADERS })
-  if (request.method !== 'POST') return errorResponse(METHOD_NOT_ALLOWED, { Allow: 'POST, OPTIONS' })
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(request) })
+  if (request.method !== 'POST') return errorResponse(request, METHOD_NOT_ALLOWED, { Allow: 'POST, OPTIONS' })
 
   const env = readEnv()
-  if (!env) return errorResponse(INTERNAL)
+  if (!env) return errorResponse(request, INTERNAL)
   const token = bearerToken(request)
-  if (!token) return errorResponse(UNAUTHENTICATED)
+  if (!token) return errorResponse(request, UNAUTHENTICATED)
 
   const caller = createClient(env.url, env.anonKey, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   })
   const { data: userData, error: userError } = await caller.auth.getUser(token)
-  if (userError || !userData.user) return errorResponse(UNAUTHENTICATED)
-  if (!(await isActiveAdmin(caller, userData.user.id))) return errorResponse(FORBIDDEN)
+  if (userError || !userData.user) return errorResponse(request, UNAUTHENTICATED)
+  if (!(await isActiveAdmin(caller, userData.user.id))) return errorResponse(request, FORBIDDEN)
 
   let body: unknown
   try {
     body = await request.json()
   } catch {
-    return errorResponse(INVALID_REQUEST)
+    return errorResponse(request, INVALID_REQUEST)
   }
   const parsed = parseRequest(body)
-  if (!parsed.ok) return errorResponse(parsed.error)
+  if (!parsed.ok) return errorResponse(request, parsed.error)
 
   const admin = createClient(env.url, env.serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   })
   const data = await runAction(parsed.request, { admin, caller, callerId: userData.user.id })
-  return json(200, { data })
+  return json(request, 200, { data })
 }
 
 Deno.serve(async (request) => {
   try {
     return await handle(request)
   } catch (error) {
-    if (error instanceof ActionError) return errorResponse(error.ruleError)
+    if (error instanceof ActionError) return errorResponse(request, error.ruleError)
     // Only the error class name is logged: never bodies, PINs, tokens or upstream messages.
     console.error('admin-accounts: unexpected error', error instanceof Error ? error.name : 'unknown')
-    return errorResponse(INTERNAL)
+    return errorResponse(request, INTERNAL)
   }
 })

@@ -23,7 +23,7 @@ export function HppStatusAlert({ pnl, onNavigate }: HppStatusAlertProps) {
         <p className="font-medium">HPP aktual belum bisa dihitung</p>
         <p className="opacity-90">
           {isMissingCost
-            ? `Ada ${pnl.missingItemIds.length} bahan terpakai tanpa biaya perolehan dari penerimaan barang berstatus POSTED. Laba kotor dan laba bersih disembunyikan sampai biaya perolehan tercatat.`
+            ? `Ada ${pnl.missingItemIds.length} bahan terpakai tanpa biaya perolehan dari Penerimaan Barang berstatus POSTED maupun Belanja Bulanan. Laba kotor dan laba bersih disembunyikan sampai biaya perolehan tercatat.`
             : 'Belum ada konsumsi bahan tercatat bulan ini. Laba kotor dan laba bersih belum bisa dihitung.'}
         </p>
       </div>

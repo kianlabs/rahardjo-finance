@@ -91,7 +91,7 @@ async function setupMockSupabase(
             tax: 2500000,
             gofood: 3500000,
             shopee_food: 1500000,
-            nett_income: 32500000,
+            nett_income: 27500000,
             notes: 'Rekap November',
             created_at: '2026-11-28T00:00:00Z',
             updated_at: '2026-11-28T00:00:00Z',
@@ -221,7 +221,7 @@ test('ADMIN dapat export Revenue (.xlsx) dan import 1 baris Belanja Bulanan dari
   const revSheet = revSheets.find((s) => s.sheet === 'Rekapan Bulanan')
   expect(revSheet).toBeDefined()
   expect(
-    revSheet!.data.some((r) => r.includes('TOTAL') && r.includes(32500000)),
+    revSheet!.data.some((r) => r.includes('TOTAL') && r.includes(27500000)),
   ).toBe(true)
 
   // 2) Download Template Belanja Bulanan & Import 1 baris valid

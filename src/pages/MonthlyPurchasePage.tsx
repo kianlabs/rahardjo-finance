@@ -223,7 +223,7 @@ export function MonthlyPurchasePage() {
           open={importOpen}
           onOpenChange={setImportOpen}
           title={`Impor Belanja Bulanan — ${monthLabel}`}
-          description={`Unggah file Excel sesuai template Budget 2026 untuk periode ${monthLabel} (${yearMonth}). Harga Total & Budget dihitung otomatis.`}
+          description={`Unggah file Excel sesuai template Belanja Bulanan untuk periode ${monthLabel} (${yearMonth}). Harga Total & Budget dihitung otomatis.`}
           previewColumns={[
             'Item',
             'Rencana Pembelian',

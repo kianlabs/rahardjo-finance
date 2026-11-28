@@ -44,6 +44,7 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
   const [revenue, setRevenue] = useState<DailyRevenueSummary | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState<number>(0)
 
   useEffect(() => {
     let isCancelled = false
@@ -66,7 +67,7 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
     return () => {
       isCancelled = true
     }
-  }, [selectedDate, showRevenue])
+  }, [selectedDate, showRevenue, reloadKey])
 
   const totals = useMemo(() => computeDailyTotals(reportData?.items ?? []), [reportData])
   const visibleRevenue = showRevenue ? revenue : null
@@ -92,7 +93,13 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
         </div>
       </div>
 
-      {errorMessage && <ErrorState title="Rekap harian gagal dimuat" message={errorMessage} />}
+      {errorMessage && (
+        <ErrorState
+          title="Rekap harian gagal dimuat"
+          message={errorMessage}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      )}
 
       {isLoading && <DailyReportSkeleton />}
 

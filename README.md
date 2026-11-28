@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Rahardjo Finance
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplikasi manajemen operasional, stok gudang, HPP, dan keuangan untuk **Rahardjo Coffee**. Mendukung pemisahan peran **Owner/Finance (`ADMIN`)** dan **Barista (`BARISTA`)** yang ditegakkan hingga level database melalui Row Level Security (RLS).
 
-Currently, two official plugins are available:
+## Fitur Utama
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Operasional:** Beranda, Laporan Shift (barista/tablet), Laporan Harian, Stok Gudang (ledger bulanan, penerimaan barang, stock opname), Rekap Bulanan, dan Master Data.
+- **Keuangan (ADMIN):** Rekapan Keuangan (sumber tunggal input harian Pendapatan & Pengeluaran), Pendapatan Bulanan (otomatis/read-only), Pengeluaran (otomatis/read-only + manajemen kategori), HPP & Pemakaian, Laba Rugi (HPP aktual & skenario 40%, insentif manual bulanan, pajak dari Rekapan), Belanja Bulanan, Pembelian, dan Budget.
+- **Sistem (ADMIN):** Pengaturan & Backup (audit log, backup/restore JSON), Laporan (ekspor `.xlsx`/`.csv`), dan Pengguna & Akses (manajemen akun staf & PIN via Edge Function `admin-accounts`).
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Radix UI, TanStack Query & Table, Recharts, Zod.
+- **Backend:** Supabase (PostgreSQL, Auth, RLS, RPC, Edge Function `admin-accounts`).
+- **Hosting:** Cloudflare Pages (`public/_redirects`, `public/_headers`).
+- **Testing:** Vitest (unit), Playwright (E2E & prod), SQL test suite di Docker Postgres.
 
-## Expanding the ESLint configuration
+## Setup Lokal
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Pastikan Node.js 22+ dan npm terpasang.
+2. Instal dependensi:
+   ```bash
+   npm ci
+   ```
+3. Salin/buat file `.env.local` di root repo dengan kredensial proyek Supabase Anda:
+   ```env
+   VITE_SUPABASE_URL=https://<PROJECT_REF>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<anon-key>
+   ```
+4. Jalankan server pengembangan:
+   ```bash
+   npm run dev
+   ```
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Perintah Pengujian & Kualitas
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run lint                                    # ESLint
+npx tsc -b                                      # Typecheck aplikasi
+npx tsc -p tests/prod/tsconfig.json --noEmit    # Typecheck suite tes produksi
+npm test                                        # Unit test (Vitest)
+npm run build                                   # Build produksi (dist/)
+bash supabase/tests/run-local.sh                # Uji migrasi & RLS di Docker Postgres lokal
+npm run test:e2e                                # E2E Playwright (butuh Supabase lokal)
+npm run test:prod                               # Tes smoke/regresi produksi (Playwright)
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Migrasi, Deploy & Panduan
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+- **Deploy, Migrasi, Secret & Disaster Recovery:** lihat [docs/DEPLOY.md](docs/DEPLOY.md)
+- **Panduan Setup & Operasional Klien:** lihat [docs/PANDUAN-SETUP-CLIENT.md](docs/PANDUAN-SETUP-CLIENT.md)

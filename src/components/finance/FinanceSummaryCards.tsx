@@ -14,7 +14,8 @@ interface FinanceSummaryCardsProps {
 const HPP_HINT: Record<PnlView['hppStatus'], string> = {
   ready: 'Konsumsi × biaya perolehan rata-rata tertimbang.',
   empty: 'Belum ada konsumsi posted untuk penjualan, kalibrasi, waste, atau kedaluwarsa pada bulan ini.',
-  missing_cost: 'Ada konsumsi tanpa biaya perolehan dari penerimaan barang berstatus POSTED. Harga default item tidak dipakai.',
+  missing_cost:
+    'Ada konsumsi tanpa biaya perolehan dari Penerimaan Barang berstatus POSTED maupun Belanja Bulanan. Harga default item tidak dipakai.',
 }
 
 function ProfitCards({ pnl }: { pnl: PnlView }) {

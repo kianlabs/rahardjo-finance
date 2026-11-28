@@ -33,8 +33,8 @@ function makeValidPayload(): BackupPayload {
 
 describe('backupNow', () => {
   describe('BACKUP_TABLES', () => {
-    it('mencakup semua 27 tabel bisnis (bukan cuma 7 tabel lama)', () => {
-      expect(BACKUP_TABLES).toHaveLength(27)
+    it('mencakup semua 33 tabel bisnis termasuk tabel keuangan & gudang terbaru', () => {
+      expect(BACKUP_TABLES).toHaveLength(33)
       for (const table of [
         'vendors',
         'item_unit_conversions',
@@ -53,6 +53,12 @@ describe('backupNow', () => {
         'profiles',
         'shifts',
         'shift_transfer_allocations',
+        'shift_report_deletions',
+        'monthly_revenues',
+        'monthly_purchases',
+        'warehouse_stocks',
+        'daily_financial_recaps',
+        'monthly_incentives',
       ]) {
         expect(BACKUP_TABLES).toContain(table)
       }

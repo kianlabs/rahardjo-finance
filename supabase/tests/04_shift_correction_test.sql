@@ -213,7 +213,7 @@ BEGIN
     );
     PERFORM pg_temp.expect_error(
         format('UPDATE public.shift_report_lines SET sold_qty = 1, closing_qty = 969 WHERE shift_report_id = %L', v_report),
-        '42501',
+        'P0001',
         'C5b update baris tanpa RPC'
     );
 

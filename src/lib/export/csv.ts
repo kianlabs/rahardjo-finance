@@ -11,8 +11,8 @@ import {
   type ExportTable,
 } from './tables'
 
-// Characters that make a spreadsheet treat a text cell as a formula.
-const FORMULA_TRIGGER = /^[=+\-@\t\r]/
+// Characters that make a spreadsheet treat a text cell as a formula (including leading whitespace).
+const FORMULA_TRIGGER = /^(?:\s*[=+\-@]|[\t\r\n])/
 
 /**
  * Escapes a single CSV field according to RFC 4180:
@@ -64,7 +64,7 @@ export function tablesToCsv(tables: ExportTable[]): string {
   return tables
     .map((table, index) => {
       const csv = generateCsv(table.headers, table.rows)
-      return index === 0 ? csv : `\r\n\r\n${table.name}\r\n${csv}`
+      return index === 0 ? csv : `\r\n\r\n${escapeCsvField(table.name)}\r\n${csv}`
     })
     .join('')
 }

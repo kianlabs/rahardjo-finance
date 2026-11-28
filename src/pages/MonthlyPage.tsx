@@ -57,7 +57,7 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
 
   async function handleExportExcel() {
     if (isAdmin) {
-      downloadWorkbook(
+      await downloadWorkbook(
         `rekap-bulanan-${selectedMonth}`,
         buildDailyMonthlyExportSheets(dailyMatrix, { items }),
       )
@@ -75,7 +75,7 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
       return
     }
     const ownMatrix = aggregateMonthlyDailyMatrix(itemsRes.data, linesRes.data, selectedMonth)
-    downloadWorkbook(
+    await downloadWorkbook(
       `daily-report-${selectedMonth}`,
       buildDailyMonthlyExportSheets(ownMatrix, { ownerName: profile?.fullName || 'Barista' }),
     )

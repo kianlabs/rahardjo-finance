@@ -94,12 +94,14 @@ export function buildRevenueExportSheets(
   ]
 }
 
-/** 2) Belanja Bulanan -> Sheet "Budget 2026" */
+/** 2) Belanja Bulanan -> Sheet "Budget <tahun>" */
 export function buildMonthlyPurchaseExportSheets(
   rows: MonthlyPurchaseRow[],
   yearMonth: string,
 ): ExcelSheetSpec[] {
   const monthLabel = formatMonthIndonesian(yearMonth)
+  const year = yearMonth.slice(0, 4)
+  const sheetName = /^\d{4}$/.test(year) ? `Budget ${year}` : 'Budget'
   const totals = summarizeMonthlyPurchases(rows)
   let totalPlannedQty = 0
   let totalPriceSum = 0
@@ -128,7 +130,7 @@ export function buildMonthlyPurchaseExportSheets(
 
   return [
     {
-      name: 'Budget 2026',
+      name: sheetName,
       title: 'Belanja Bulanan — Rencana vs Realisasi',
       period: `Periode: ${monthLabel} (${yearMonth})`,
       headers: [

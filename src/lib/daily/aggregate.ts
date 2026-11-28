@@ -1,4 +1,4 @@
-import { getTodayJakartaDateString } from '../shift/openingRules';
+import { currentJakartaDate } from '../date/jakarta';
 
 export type ShiftCode = 'SHIFT_1' | 'SHIFT_2';
 export type ShiftStatus = 'NOT_CREATED' | 'DRAFT' | 'SUBMITTED' | 'LOCKED';
@@ -70,7 +70,7 @@ export interface DailyReportAggregate {
 }
 
 export function getTodayDateString(now = new Date()): string {
-  return getTodayJakartaDateString(now);
+  return currentJakartaDate(now);
 }
 
 export function roundTo3Decimals(value: number): number {

@@ -137,7 +137,8 @@ export function computeNetMonthlyConsumption(
       sign = 1
     } else if (
       movement.movementType === 'STOCKTAKE_ADJUSTMENT' &&
-      (movement.notes ?? '').startsWith('KOREKSI: offset ')
+      ((movement.notes ?? '').startsWith('KOREKSI: offset ') ||
+        (movement.notes ?? '').startsWith('HAPUS: offset '))
     ) {
       sign = -1
     } else {

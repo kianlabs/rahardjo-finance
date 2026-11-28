@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { parseEndOfCentralDirectory, sumUncompressedBytes, zipLimitProblem, ZIP_TOO_LARGE, ZIP_TOO_MANY_ENTRIES } from './importZip'
+import {
+  checkXlsxZip,
+  parseEndOfCentralDirectory,
+  sumUncompressedBytes,
+  zipLimitProblem,
+  ZIP_INVALID,
+  ZIP_TOO_LARGE,
+  ZIP_TOO_MANY_ENTRIES,
+} from './importZip'
 
 function centralEntry(size: number, name = 'a.xml'): number[] {
   const bytes = new Uint8Array(46 + name.length)
@@ -35,9 +43,17 @@ describe('zip directory checks', () => {
   it('should reject more than 200 entries', () => {
     expect(zipLimitProblem({ entries: 201, centralSize: 0, centralOffset: 0 }, null)).toBe(ZIP_TOO_MANY_ENTRIES)
   })
-  it('should fall back to no problem on malformed data', () => {
+  it('should fail closed on malformed data and ZIP64 sentinels', async () => {
     expect(parseEndOfCentralDirectory(new Uint8Array(10))).toBeNull()
     expect(sumUncompressedBytes(new Uint8Array(10), 1)).toBeNull()
-    expect(zipLimitProblem({ entries: 1, centralSize: 10, centralOffset: 0 }, new Uint8Array(10))).toBeNull()
+    expect(zipLimitProblem({ entries: 1, centralSize: 10, centralOffset: 0 }, new Uint8Array(10))).toBe(ZIP_INVALID)
+    expect(zipLimitProblem({ entries: 1, centralSize: 10, centralOffset: 0 }, null)).toBe(ZIP_INVALID)
+
+    const zip64Central = new Uint8Array([...centralEntry(0xffffffff)])
+    expect(sumUncompressedBytes(zip64Central, 1)).toBeNull()
+    expect(zipLimitProblem({ entries: 1, centralSize: zip64Central.length, centralOffset: 0 }, zip64Central)).toBe(ZIP_INVALID)
+    expect(zipLimitProblem({ entries: 0xffff, centralSize: 0, centralOffset: 0 }, zip64Central)).toBe(ZIP_INVALID)
+
+    await expect(checkXlsxZip(new Blob([new Uint8Array([0x50, 0x4b, 0x03, 0x04])]))).resolves.toBe(ZIP_INVALID)
   })
 })

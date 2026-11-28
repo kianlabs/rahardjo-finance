@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 
 import { DataTable } from '@/components/data-table/DataTable'
@@ -11,10 +11,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ErrorState, Skeleton } from '@/components/ui/states'
-import { listExpenseCategories, listExpenses, type ExpenseCategoryRow, type ExpenseRow } from '@/lib/finance/api'
 import { financeListEmpty } from '@/lib/finance/gaps'
 import { currentYearMonth } from '@/lib/finance/presentation'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
+import { useExpenseCategoriesQuery, useExpensesQuery } from '@/queries/finance'
+import { errorMessage } from '@/queries/unwrap'
 import type { PageId } from '@/types/navigation'
 
 interface ExpensePageProps {
@@ -22,32 +23,17 @@ interface ExpensePageProps {
 }
 
 export function ExpensePage({ onNavigate }: ExpensePageProps) {
-  const [categories, setCategories] = useState<ExpenseCategoryRow[]>([])
-  const [expenses, setExpenses] = useState<ExpenseRow[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [reloadKey, setReloadKey] = useState(0)
   const [yearMonth, setYearMonth] = useState(currentYearMonth)
+  const categoriesQuery = useExpenseCategoriesQuery()
+  const expensesQuery = useExpensesQuery()
   const invalidateFinance = useInvalidateFinance()
 
   const monthLabel = formatMonthIndonesian(yearMonth)
-
-  useEffect(() => {
-    let cancelled = false
-    async function load() {
-      setIsLoading(true)
-      const [categoryResult, expenseResult] = await Promise.all([listExpenseCategories(), listExpenses()])
-      if (cancelled) return
-      setCategories(categoryResult.data ?? [])
-      setExpenses(expenseResult.data ?? [])
-      setError(categoryResult.error || expenseResult.error)
-      setIsLoading(false)
-    }
-    void load()
-    return () => {
-      cancelled = true
-    }
-  }, [reloadKey])
+  const categories = categoriesQuery.data ?? []
+  const expenses = useMemo(() => expensesQuery.data ?? [], [expensesQuery.data])
+  const isLoading = categoriesQuery.isPending || expensesQuery.isPending
+  const failure = categoriesQuery.error ?? expensesQuery.error
+  const error = failure ? errorMessage(failure) : null
 
   const monthExpenses = useMemo(
     () => expenses.filter((expense) => expense.expenseDate.startsWith(yearMonth)),
@@ -55,11 +41,11 @@ export function ExpensePage({ onNavigate }: ExpensePageProps) {
   )
 
   function reload() {
-    setReloadKey((value) => value + 1)
+    void categoriesQuery.refetch()
+    void expensesQuery.refetch()
   }
 
   function handleChanged() {
-    reload()
     invalidateFinance()
   }
 

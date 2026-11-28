@@ -37,10 +37,10 @@ test.describe('Hasil shift terlihat oleh ADMIN', () => {
     await expect(rowWith(page, names.itemCoffee)).toContainText(/Melewati|Melebihi/i)
   })
 
-  test('stok: gudang kopi 4.000 gr dan bar 770 gr setelah shift terkirim', async ({ page }) => {
+  test('stok gudang: halaman Stok Gudang menampilkan stok akhir kopi 4.000 gr', async ({ page }) => {
     await openPage(page, '/gudang')
+    await expect(page.locator('h1')).toHaveText('Stok Gudang')
     const row = rowWith(page, names.itemCoffee)
     await expect(row).toContainText('4.000')
-    await expect(row).toContainText('770')
   })
 })

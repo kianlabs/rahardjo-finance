@@ -13,7 +13,8 @@ interface HppComparisonCardProps {
 
 const HPP_EMPTY_REASON: Record<PnlView['hppStatus'], string> = {
   empty: 'Belum ada konsumsi posted bulan ini.',
-  missing_cost: 'Ada konsumsi tanpa biaya perolehan dari penerimaan berstatus POSTED.',
+  missing_cost:
+    'Ada konsumsi tanpa biaya perolehan dari Penerimaan Barang berstatus POSTED maupun Belanja Bulanan.',
   ready: '',
 }
 

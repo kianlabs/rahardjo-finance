@@ -64,12 +64,12 @@ export function ShiftPage({ userId }: ShiftPageProps) {
     const sheets = buildDailyMonthlyExportSheets(matrix, {
       ownerName: isAdmin ? undefined : profile?.fullName || 'Barista',
     })
-    downloadWorkbook(`daily-report-${selectedYearMonth}`, sheets)
+    await downloadWorkbook(`daily-report-${selectedYearMonth}`, sheets)
   }
 
   function handleDownloadTemplate() {
     if (!isAdmin) return
-    downloadWorkbook(
+    return downloadWorkbook(
       `template-daily-report-${selectedYearMonth}`,
       buildDailyShiftTemplateSheets(selectedYearMonth),
     )

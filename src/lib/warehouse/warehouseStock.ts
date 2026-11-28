@@ -19,7 +19,10 @@ const MAX_AMOUNT = 999999999999.99
 const MAX_QTY = 99999999999.999
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/
 
-const DIRECT_TO_BAR_PATTERNS = [/\bbuah\b/i, /\bfruit\b/i, /\bes\s*batu\b/i, /\bice\s*cube/i]
+const ICE_PATTERNS = [/\bes\s*batu\b/i, /\bice\s*cube/i]
+const FRUIT_PATTERNS = [/\bbuah\b/i, /\bfruit\b/i]
+const PROCESSED_FRUIT_EXCLUSION =
+  /\b(sirup|syrup|teh|tea|powder|bubuk|jam|selai|sauce|saus|puree|purée)\b/i
 
 function decimalPlaces(value: number): number {
   if (!Number.isFinite(value)) return 99
@@ -137,16 +140,38 @@ export interface DailySoldOutEntry {
 
 /**
  * Menentukan apakah item masuk melalui Gudang atau langsung ke Bar.
- * Pengecualian bisnis: Buah dan Es Batu langsung ke Bar, tidak masuk Gudang.
+ * Pengecualian bisnis: Buah segar dan Es Batu langsung ke Bar, tidak masuk Gudang.
+ * Produk olahan (sirup, teh, bubuk, selai, saus, puree) tetap masuk Gudang kecuali
+ * kategorinya sendiri adalah buah segar.
  */
 export function classifyItemStockRouting(item: {
   name?: string | null
   categoryName?: string | null
 }): StockRouting {
-  const haystack = `${item.categoryName ?? ''} ${item.name ?? ''}`.trim()
-  if (haystack && DIRECT_TO_BAR_PATTERNS.some((pattern) => pattern.test(haystack))) {
+  const name = (item.name ?? '').trim()
+  const categoryName = (item.categoryName ?? '').trim()
+  const combined = `${categoryName} ${name}`.trim()
+  if (!combined) return 'warehouse'
+
+  if (ICE_PATTERNS.some((pattern) => pattern.test(combined))) {
     return 'bar_direct'
   }
+
+  const categoryIsFreshFruit =
+    FRUIT_PATTERNS.some((pattern) => pattern.test(categoryName)) &&
+    !PROCESSED_FRUIT_EXCLUSION.test(categoryName)
+  if (categoryIsFreshFruit) {
+    return 'bar_direct'
+  }
+
+  if (
+    FRUIT_PATTERNS.some((pattern) => pattern.test(name)) &&
+    !PROCESSED_FRUIT_EXCLUSION.test(name) &&
+    !PROCESSED_FRUIT_EXCLUSION.test(categoryName)
+  ) {
+    return 'bar_direct'
+  }
+
   return 'warehouse'
 }
 
@@ -258,8 +283,8 @@ export function applyDailySoldToWarehouseRows(
   soldByItem: ReadonlyMap<string, number>,
 ): WarehouseStockRow[] {
   return rows.map((row) => {
-    const sold = soldByItem.get(row.itemId)
-    if (sold === undefined || !Number.isFinite(sold) || sold < 0) {
+    const sold = soldByItem.get(row.itemId) ?? 0
+    if (!Number.isFinite(sold) || sold < 0) {
       return row
     }
     const stockOut = Math.round(sold * 1000) / 1000
@@ -566,26 +591,52 @@ export async function syncWarehouseStockOutFromDailySold(
     return { success: false, error: 'Periode bulan tidak valid (format YYYY-MM).', updatedCount: 0 }
   }
 
-  const user = await currentUserId()
-  if ('error' in user) return { success: false, error: user.error, updatedCount: 0 }
-
-  const range = getMonthDateRange(yearMonth)
-  let updatedCount = 0
-
+  const soldByItem = new Map<string, number>()
   for (const entry of entries) {
     if (!entry.itemId || !Number.isFinite(entry.soldQty) || entry.soldQty < 0) {
       return {
         success: false,
         error: 'Data Barang Keluar dari Daily Report tidak valid.',
-        updatedCount,
+        updatedCount: 0,
       }
     }
-    const stockOut = Math.round(entry.soldQty * 1000) / 1000
+    soldByItem.set(entry.itemId, Math.round(entry.soldQty * 1000) / 1000)
+  }
+
+  const user = await currentUserId()
+  if ('error' in user) return { success: false, error: user.error, updatedCount: 0 }
+
+  const range = getMonthDateRange(yearMonth)
+  const { data: existingRows, error: existingError } = await supabase
+    .from('warehouse_stocks')
+    .select('item_id, stock_out')
+    .eq('period_month', range.startDate)
+
+  if (existingError) {
+    return {
+      success: false,
+      error: formatWarehouseDbError(existingError, 'Gagal memuat daftar stok gudang bulan ini.'),
+      updatedCount: 0,
+    }
+  }
+
+  const itemIdsToSync = new Set<string>(soldByItem.keys())
+  for (const row of existingRows ?? []) {
+    const itemId = String(row.item_id)
+    const currentOut = requireNumber(row.stock_out) ?? 0
+    if (!soldByItem.has(itemId) && currentOut !== 0) {
+      itemIdsToSync.add(itemId)
+    }
+  }
+
+  let updatedCount = 0
+  for (const itemId of itemIdsToSync) {
+    const stockOut = soldByItem.get(itemId) ?? 0
     const { data, error } = await supabase
       .from('warehouse_stocks')
       .update({ stock_out: stockOut, updated_by: user.id })
       .eq('period_month', range.startDate)
-      .eq('item_id', entry.itemId)
+      .eq('item_id', itemId)
       .select('id')
 
     if (error) {

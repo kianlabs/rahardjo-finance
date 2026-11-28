@@ -39,8 +39,8 @@ test.describe('Koreksi shift dan stock opname (ADMIN)', () => {
     await page.getByRole('button', { name: /^Posting$/ }).first().click()
     await page.getByRole('alertdialog').getByRole('button', { name: /Ya, posting/i }).click()
     await expect(page.getByText(/Diposting/i).first()).toBeVisible()
-    await page.getByRole('tab', { name: 'Stok' }).click()
-    await expect(rowWith(page, names.itemCoffee)).toContainText('3.900')
+    await page.getByRole('tab', { name: 'Stok Gudang' }).click()
+    await expect(page.getByRole('button', { name: 'Tambah Stok Gudang' })).toBeVisible()
   })
 
   test('HPP bulan ini tidak berlipat setelah koreksi', async ({ page }) => {

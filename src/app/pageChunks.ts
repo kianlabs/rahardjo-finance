@@ -64,12 +64,47 @@ export function preloadCurrentPageForReturningUser(pathname: string): void {
   if (page && hasStoredSession()) preloadPage(page)
 }
 
-/** Warms the remaining pages once the browser is idle so navigation does not wait on a download. */
-export function preloadPagesWhenIdle(pages: PageId[]): void {
-  const run = () => pages.forEach(preloadPage)
-  if (typeof requestIdleCallback === 'function') {
-    requestIdleCallback(run, { timeout: 4000 })
-    return
+const IDLE_PRELOAD_PRIORITY: readonly PageId[] = ['dashboard', 'shift', 'daily']
+const MAX_IDLE_PRELOAD_PAGES = 2
+
+function isSaveDataEnabled(): boolean {
+  if (typeof navigator === 'undefined') return false
+  return Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData)
+}
+
+function selectIdlePreloadPages(pages: PageId[]): PageId[] {
+  const allowed = new Set(pages)
+  const selected: PageId[] = []
+  for (const page of IDLE_PRELOAD_PRIORITY) {
+    if (allowed.has(page) && !selected.includes(page)) {
+      selected.push(page)
+      if (selected.length >= MAX_IDLE_PRELOAD_PAGES) return selected
+    }
   }
-  setTimeout(run, 2000)
+  for (const page of pages) {
+    if (!selected.includes(page)) {
+      selected.push(page)
+      if (selected.length >= MAX_IDLE_PRELOAD_PAGES) return selected
+    }
+  }
+  return selected
+}
+
+/** Warms up to 2 high-priority pages once the browser is idle. Returns a cleanup callback. */
+export function preloadPagesWhenIdle(pages: PageId[]): () => void {
+  if (isSaveDataEnabled()) return () => undefined
+  const targets = selectIdlePreloadPages(pages)
+  if (targets.length === 0) return () => undefined
+
+  const run = () => targets.forEach(preloadPage)
+  if (typeof requestIdleCallback === 'function') {
+    const idleId = requestIdleCallback(run, { timeout: 4000 })
+    return () => {
+      if (typeof cancelIdleCallback === 'function') {
+        cancelIdleCallback(idleId)
+      }
+    }
+  }
+  const timerId = setTimeout(run, 2000)
+  return () => clearTimeout(timerId)
 }

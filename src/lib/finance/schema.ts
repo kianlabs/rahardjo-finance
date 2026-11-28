@@ -39,7 +39,7 @@ export const DEFAULT_INDIRECT_EXPENSE_CATEGORIES = [
 
 const AUTO_COMPUTED_CATEGORY = /insentif|pajak/i
 export const AUTO_COMPUTED_CATEGORY_MESSAGE =
-  'Insentif dan pajak dihitung otomatis dari tarif di Laba Rugi; jangan dicatat sebagai pengeluaran.'
+  'Insentif diatur manual di halaman Laba Rugi dan Pajak disinkronkan dari Rekapan Keuangan; jangan dibuat sebagai kategori pengeluaran terpisah.'
 export const expenseCategoryInputSchema = z.object({
   name: z
     .string()

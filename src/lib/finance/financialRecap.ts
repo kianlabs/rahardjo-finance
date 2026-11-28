@@ -1,9 +1,12 @@
 import { z } from 'zod'
 
+import { currentJakartaDate } from '../date/jakarta'
 import { supabase } from '../supabase'
 import type { MutationResult } from './api'
 import { readNumeric } from './money'
 import { blankToNull } from './schema'
+
+export { currentJakartaDate }
 
 const MAX_AMOUNT = 999999999999.99
 
@@ -373,20 +376,6 @@ export function formatProfitPercent(ratio: number | null): string {
   }).format(pct)}%`
 }
 
-/** Mengembalikan YYYY-MM-DD saat ini sesuai zona waktu Asia/Jakarta. */
-export function currentJakartaDate(date: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(date)
-  const year = parts.find((p) => p.type === 'year')?.value ?? ''
-  const month = parts.find((p) => p.type === 'month')?.value ?? ''
-  const day = parts.find((p) => p.type === 'day')?.value ?? ''
-  return `${year}-${month}-${day}`
-}
-
 /** Mengubah input teks angka (kosong dianggap 0) menjadi number, atau NaN bila tidak valid. */
 export function parseRecapFieldInput(raw: string): number {
   const trimmed = raw.trim()
@@ -519,30 +508,40 @@ async function currentUserId(): Promise<{ id: string } | { error: string }> {
 
 const RECAP_SELECT_COLUMNS =
   'id, entry_date, omzet_moka, tax, gofood, shopee_food, saldo_cash, expense_listrik_air, expense_wifi, expense_operasional, expense_iuran, expense_gaji, expense_pajak, expense_sewa, notes, created_at, updated_at'
+const RECAP_PAGE_SIZE = 1000
 
 export async function listDailyFinancialRecaps(): Promise<{
   data: DailyFinancialRecapRow[] | null
   error: string | null
 }> {
-  const { data, error } = await supabase
-    .from('daily_financial_recaps')
-    .select(RECAP_SELECT_COLUMNS)
-    .order('entry_date', { ascending: false })
-
-  if (error) {
-    return {
-      data: null,
-      error: formatRecapDbError(error, 'Gagal memuat data Rekapan Keuangan.'),
-    }
-  }
-
   const rows: DailyFinancialRecapRow[] = []
-  for (const raw of (data ?? []) as RawDailyFinancialRecapRow[]) {
-    const mapped = mapDailyFinancialRecapRow(raw)
-    if (!mapped) {
-      return { data: null, error: 'Data Rekapan Keuangan dari database tidak bisa dibaca.' }
+  let from = 0
+
+  while (true) {
+    const { data, error } = await supabase
+      .from('daily_financial_recaps')
+      .select(RECAP_SELECT_COLUMNS)
+      .order('entry_date', { ascending: false })
+      .range(from, from + RECAP_PAGE_SIZE - 1)
+
+    if (error) {
+      return {
+        data: null,
+        error: formatRecapDbError(error, 'Gagal memuat data Rekapan Keuangan.'),
+      }
     }
-    rows.push(mapped)
+
+    const batch = (data ?? []) as RawDailyFinancialRecapRow[]
+    for (const raw of batch) {
+      const mapped = mapDailyFinancialRecapRow(raw)
+      if (!mapped) {
+        return { data: null, error: 'Data Rekapan Keuangan dari database tidak bisa dibaca.' }
+      }
+      rows.push(mapped)
+    }
+
+    if (batch.length < RECAP_PAGE_SIZE) break
+    from += RECAP_PAGE_SIZE
   }
 
   return { data: rows, error: null }

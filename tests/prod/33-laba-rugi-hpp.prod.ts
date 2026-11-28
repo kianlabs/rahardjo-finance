@@ -15,18 +15,19 @@ const GROSS = REVENUE - HPP
 
 const fmt = (value: number): string => Math.round(value).toLocaleString('id-ID')
 
-/** Reads "Saat ini: 5%" from the rate dialog as a plain percentage (Indonesian decimal comma). */
-async function currentRatePercent(page: Page, key: 'incentive_rate' | 'tax_rate'): Promise<number> {
-  const hint = await page.locator(`#rate-${key}`).locator('xpath=ancestor::form').innerText()
-  const match = /Saat ini:\s*([\d.,]+)%/.exec(hint)
-  if (!match) throw new Error(`Tarif ${key} belum diatur di produksi; tes tarif tidak bisa membandingkan.`)
-  return Number(match[1].replace(/\./g, '').replace(',', '.'))
+/** Reads "Saat ini: Rp 500.000" from the monthly incentive dialog as a plain number. */
+async function currentIncentiveAmount(page: Page): Promise<number> {
+  const hint = await page.locator('#monthly-incentive-amount').locator('xpath=ancestor::form').innerText()
+  const match = /Saat ini:\s*Rp\s*([\d.]+)/.exec(hint)
+  if (!match) return 0
+  return Number(match[1].replace(/\./g, ''))
 }
 
-async function saveRate(page: Page, key: 'incentive_rate' | 'tax_rate', percent: number): Promise<void> {
-  await page.fill(`#rate-${key}`, String(percent))
-  await page.locator(`#rate-${key}`).locator('xpath=ancestor::form').getByRole('button', { name: 'Simpan' }).click()
-  await expect(page.getByText(/disimpan/).first()).toBeVisible()
+async function saveIncentive(page: Page, amount: number): Promise<void> {
+  const dialog = page.getByRole('dialog')
+  await dialog.locator('#monthly-incentive-amount').fill(String(amount))
+  await dialog.getByRole('button', { name: 'Simpan' }).click()
+  await expect(dialog).toBeHidden()
 }
 
 test.describe('Laba rugi dan HPP (ADMIN)', () => {
@@ -47,17 +48,22 @@ test.describe('Laba rugi dan HPP (ADMIN)', () => {
     await expect(main).toContainText(fmt(HPP))
     await expect(main).toContainText(fmt(GROSS))
     await expect(main).toContainText(fmt(EXPENSES))
-    await expect(main).toContainText(names.expenseCategory)
+    await expect(main).toContainText('Listrik/Air')
   })
 
-  test('laba bersih = laba kotor - insentif - pajak - biaya operasional (sesuai tarif tersimpan)', async ({ page }) => {
+  test('laba bersih = laba kotor - insentif manual - pajak Rekapan - biaya operasional', async ({ page }) => {
     await openPage(page, '/laba-rugi')
-    await page.getByRole('button', { name: 'Atur tarif' }).click()
-    const incentive = (await currentRatePercent(page, 'incentive_rate')) / 100
-    const tax = (await currentRatePercent(page, 'tax_rate')) / 100
+    await expect(page.getByRole('row', { name: /Insentif \(manual\)/ })).toBeVisible()
+    const taxRowText = await page.getByRole('row', { name: /Pajak \(dari Rekapan Keuangan\)/ }).innerText()
+    const taxMatch = /Rp\s*([\d.]+)/.exec(taxRowText)
+    const tax = taxMatch ? Number(taxMatch[1].replace(/\./g, '')) : 0
+
+    await page.getByRole('button', { name: 'Atur insentif' }).click()
+    const incentive = await currentIncentiveAmount(page)
     await page.keyboard.press('Escape')
-    const net = GROSS - GROSS * incentive - GROSS * tax - EXPENSES
-    await expect(page.locator('main')).toContainText(fmt(net))
+
+    const net = GROSS - incentive - tax - EXPENSES
+    await expect(page.getByRole('row', { name: /Laba bersih/ })).toContainText(fmt(net))
   })
 
   test('skenario 40%: HPP 600.000 dan laba kotor 900.000', async ({ page }) => {
@@ -67,25 +73,28 @@ test.describe('Laba rugi dan HPP (ADMIN)', () => {
     await expect(page.locator('main')).toContainText('900.000')
   })
 
-  test('atur tarif insentif: berubah lalu dikembalikan ke nilai semula', async ({ page }) => {
+  test('atur insentif manual: berubah lalu dikembalikan ke nilai semula', async ({ page }) => {
     await openPage(page, '/laba-rugi')
-    await page.getByRole('button', { name: 'Atur tarif' }).click()
-    const original = await currentRatePercent(page, 'incentive_rate')
+    await page.getByRole('button', { name: 'Atur insentif' }).click()
+    const original = await currentIncentiveAmount(page)
+    const updated = original + 50_000
     try {
-      await saveRate(page, 'incentive_rate', original + 1)
-      await expect(page.getByText(`Saat ini: ${(original + 1).toLocaleString('id-ID')}%`)).toBeVisible()
+      await saveIncentive(page, updated)
+      await expect(page.getByRole('row', { name: /Insentif \(manual\)/ })).toContainText(fmt(updated))
     } finally {
-      await saveRate(page, 'incentive_rate', original)
+      await page.getByRole('button', { name: 'Atur insentif' }).click()
+      await saveIncentive(page, original)
     }
-    await expect(page.getByText(`Saat ini: ${original.toLocaleString('id-ID')}%`)).toBeVisible()
+    await expect(page.getByRole('row', { name: /Insentif \(manual\)/ })).toContainText(fmt(original))
   })
 
-  test('tarif negatif atau lebih dari 100 ditolak', async ({ page }) => {
+  test('insentif negatif ditolak', async ({ page }) => {
     await openPage(page, '/laba-rugi')
-    await page.getByRole('button', { name: 'Atur tarif' }).click()
-    await page.fill('#rate-tax_rate', '150')
-    await page.locator('#rate-tax_rate').locator('xpath=ancestor::form').getByRole('button', { name: 'Simpan' }).click()
-    await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible()
+    await page.getByRole('button', { name: 'Atur insentif' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.locator('#monthly-incentive-amount').fill('-50000')
+    await dialog.getByRole('button', { name: 'Simpan' }).click()
+    await expect(dialog.getByRole('alert')).toBeVisible()
   })
 
   test('laporan keuangan memuat ringkasan bulan ini', async ({ page }) => {

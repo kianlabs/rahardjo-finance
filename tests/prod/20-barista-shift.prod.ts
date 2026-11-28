@@ -86,14 +86,31 @@ test.describe('Barista di tablet: stok awal shift 2', () => {
   })
 })
 test.describe('Barista: pembatasan akses keuangan', () => {
-  test('URL keuangan dialihkan ke Beranda tanpa angka Rupiah', async ({ page }) => {
-    const paths = ['/laba-rugi', '/budget', '/pengaturan', '/pembelian', '/pengeluaran', '/hpp', '/laporan', '/pengguna', '/tidak-ada']
-    for (const path of paths) {
+  test('URL keuangan menampilkan Akses dibatasi tanpa angka Rupiah dan URL tidak dikenal ke Beranda', async ({ page }) => {
+    const restrictedPaths = [
+      '/laba-rugi',
+      '/budget',
+      '/pengaturan',
+      '/pembelian',
+      '/pengeluaran',
+      '/hpp',
+      '/laporan',
+      '/pengguna',
+      '/rekapan-keuangan',
+      '/pendapatan',
+      '/belanja-bulanan',
+    ]
+    for (const path of restrictedPaths) {
       await page.goto(path)
-      await expect(page.getByText('Shift hari ini').first()).toBeVisible()
-      await expect(page.locator('h1')).toHaveText('Beranda')
+      await expect(page.getByRole('heading', { name: 'Akses dibatasi' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Kembali ke Beranda' })).toBeVisible()
       expect(await mainText(page), `${path}: Rupiah terlihat oleh barista`).not.toMatch(/Rp/)
     }
+
+    await page.goto('/tidak-ada')
+    await expect(page.getByText('Shift hari ini').first()).toBeVisible()
+    await expect(page.locator('h1')).toHaveText('Beranda')
+    expect(await mainText(page), '/tidak-ada: Rupiah terlihat oleh barista').not.toMatch(/Rp/)
   })
 
   test('menu samping tidak memuat halaman keuangan', async ({ page }) => {

@@ -6,8 +6,9 @@ import { fieldInputClass } from '@/components/finance/formParts'
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ErrorState, Skeleton } from '@/components/ui/states'
+import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { buildFinanceTables } from '@/lib/export/tables'
+import { EMPTY_HPP_ERROR } from '@/lib/finance/api'
 import { currentJakartaYearMonth } from '@/lib/finance/revenue'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
 import { useMonthCloseQuery } from '@/queries/finance'
@@ -19,6 +20,7 @@ export function ReportsPage() {
   const monthClose = useMonthCloseQuery(yearMonth)
   const pnl = monthClose.data?.pnl
   const isLoading = monthClose.isPending
+  const errorText = monthClose.error ? errorMessage(monthClose.error) : null
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
@@ -50,10 +52,17 @@ export function ReportsPage() {
         </CardHeader>
       </Card>
 
-      {monthClose.error && (
+      {!isLoading && !pnl && errorText === EMPTY_HPP_ERROR && (
+        <EmptyState
+          title="Belum ada data keuangan bulan ini"
+          description={`Belum ada konsumsi bahan atau omzet tercatat untuk ${monthLabel || 'bulan ini'}.`}
+        />
+      )}
+
+      {!isLoading && !pnl && errorText && errorText !== EMPTY_HPP_ERROR && (
         <ErrorState
           title="Ringkasan gagal dimuat"
-          message={errorMessage(monthClose.error)}
+          message={errorText}
           onRetry={() => void monthClose.refetch()}
         />
       )}

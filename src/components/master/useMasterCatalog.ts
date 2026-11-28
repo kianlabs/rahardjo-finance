@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { fetchMasterCatalog, type MasterCatalog, type MasterMutation } from '@/lib/master/data'
+import { financeKeys } from '@/queries/finance'
 
 export type MasterAction = () => Promise<MasterMutation>
 
@@ -9,6 +11,7 @@ export type MasterAction = () => Promise<MasterMutation>
 export type RunMasterAction = (action: MasterAction, success: string) => Promise<string | null>
 
 export function useMasterCatalog(includeCosts: boolean) {
+  const queryClient = useQueryClient()
   const [catalog, setCatalog] = useState<MasterCatalog | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -45,11 +48,12 @@ export function useMasterCatalog(includeCosts: boolean) {
         return result.error ?? 'Gagal menyimpan perubahan.'
       }
       toast.success(success)
+      void queryClient.invalidateQueries({ queryKey: financeKeys.monthlyPurchaseItems() })
       await reload()
       setBusy(false)
       return null
     },
-    [reload],
+    [queryClient, reload],
   )
 
   return { catalog, loading, error, setError, busy, run, reload }

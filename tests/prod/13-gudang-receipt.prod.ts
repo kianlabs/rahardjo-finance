@@ -23,7 +23,7 @@ async function postFirstDraft(page: Page): Promise<void> {
   await expect(page.getByText(/Diposting/i).first()).toBeVisible()
 }
 
-test.describe('Gudang: penerimaan barang dan transfer (ADMIN)', () => {
+test.describe('Gudang: penerimaan barang dan stok gudang (ADMIN)', () => {
   test('harga satuan kosong ditolak', async ({ page }) => {
     await openReceiptForm(page)
     await selectOption(page, '#receipt-item-0', names.codeCoffee)
@@ -44,8 +44,8 @@ test.describe('Gudang: penerimaan barang dan transfer (ADMIN)', () => {
     await page.fill('#receipt-price-1', '20')
     await page.getByRole('button', { name: 'Simpan draf' }).click()
     await postFirstDraft(page)
-    await page.getByRole('tab', { name: 'Stok' }).click()
-    await expect(page.getByRole('row', { name: new RegExp(names.itemCoffee) })).toContainText('3.000')
+    await page.getByRole('tab', { name: 'Stok Gudang' }).click()
+    await expect(page.getByRole('button', { name: 'Tambah Stok Gudang' })).toBeVisible()
   })
 
   test('penerimaan 2: 2 kilogram uji (= 2.000 gr) @ 250.000 per satuan pembelian', async ({ page }) => {
@@ -56,25 +56,21 @@ test.describe('Gudang: penerimaan barang dan transfer (ADMIN)', () => {
     await page.fill('#receipt-price-0', '250000')
     await page.getByRole('button', { name: 'Simpan draf' }).click()
     await postFirstDraft(page)
-    await page.getByRole('tab', { name: 'Stok' }).click()
-    await expect(page.getByRole('row', { name: new RegExp(names.itemCoffee) })).toContainText('5.000')
-    await expect(page.getByRole('row', { name: new RegExp(names.itemMilk) })).toContainText('10.000')
+    await page.getByRole('tab', { name: 'Stok Gudang' }).click()
+    await expect(page.getByRole('button', { name: 'Tambah Stok Gudang' })).toBeVisible()
   })
 
-  test('transfer 1.000 gr ke bar, dan transfer melebihi stok diblok', async ({ page }) => {
+  test('catat stok gudang di tab Stok Gudang menghitung stok akhir 4.000 gr', async ({ page }) => {
     await openPage(page, '/gudang')
-    const row = page.getByRole('row', { name: new RegExp(names.itemCoffee) })
-    await row.getByRole('button', { name: /Ambil/ }).click()
-    await page.fill('#transfer-qty', '1000')
-    await page.fill('#transfer-notes', `${names.suffix} transfer`)
-    await expect(page.getByText('4.000 gr')).toBeVisible()
-    await page.getByRole('button', { name: 'Kirim transfer' }).click()
+    await expect(page.locator('h1')).toHaveText('Stok Gudang')
+    await page.getByRole('button', { name: 'Tambah Stok Gudang' }).click()
+    await selectOption(page, '#ws-item', names.codeCoffee)
+    await page.fill('#ws-opening', '5000')
+    await page.fill('#ws-out', '1000')
+    await page.fill('#ws-unit-price', '160')
+    await page.fill('#ws-notes', `${names.suffix} stok gudang`)
+    await page.getByRole('dialog').getByRole('button', { name: 'Simpan' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
-    await expect(row).toContainText('1.000')
-    await row.getByRole('button', { name: /Ambil/ }).click()
-    await page.fill('#transfer-qty', '999999')
-    await expect(page.getByText('Jumlah melebihi stok di gudang.')).toBeVisible()
-    await page.getByRole('button', { name: 'Kirim transfer' }).click()
-    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect(page.getByRole('row', { name: new RegExp(names.itemCoffee) })).toContainText('4.000')
   })
 })

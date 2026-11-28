@@ -11,7 +11,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 CONTAINER="rahardjo-pg-test"
-IMAGE="${PG_IMAGE:-postgres:15}"
+IMAGE="${PG_IMAGE:-postgres:17}"
 
 if ! command -v docker >/dev/null 2>&1; then
   echo "ERROR: docker tidak ditemukan di mesin ini." >&2
@@ -63,17 +63,22 @@ for migration in "$REPO_DIR"/supabase/migrations/*.sql; do
 done
 
 if [ "$#" -eq 0 ]; then
-  TESTS="01 02 03 04 05 06 07 08"
+  for file in "$REPO_DIR"/supabase/tests/[0-9][0-9]_*.sql; do
+    base="$(basename "$file")"
+    case "$base" in
+      00_*) continue ;;
+    esac
+    psql_file "/supabase/tests/$base"
+  done
 else
-  TESTS="$*"
+  for n in "$@"; do
+    file="$(ls "$REPO_DIR"/supabase/tests/"$n"_*.sql 2>/dev/null | head -n 1)"
+    if [ -z "$file" ]; then
+      echo "ERROR: tidak ada file tes bernomor $n" >&2
+      exit 1
+    fi
+    psql_file "/supabase/tests/$(basename "$file")"
+  done
 fi
-for n in $TESTS; do
-  file="$(ls "$REPO_DIR"/supabase/tests/"$n"_*.sql 2>/dev/null | head -n 1)"
-  if [ -z "$file" ]; then
-    echo "ERROR: tidak ada file tes bernomor $n" >&2
-    exit 1
-  fi
-  psql_file "/supabase/tests/$(basename "$file")"
-done
 
 echo "SEMUA TES SQL LULUS"

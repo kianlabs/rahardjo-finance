@@ -52,6 +52,12 @@ export const BACKUP_TABLES = [
   'purchase_lines',
   'payments',
   'application_settings',
+  'shift_report_deletions',
+  'monthly_revenues',
+  'monthly_purchases',
+  'warehouse_stocks',
+  'daily_financial_recaps',
+  'monthly_incentives',
 ] as const
 
 export type BackupTable = (typeof BACKUP_TABLES)[number]
@@ -110,7 +116,7 @@ export interface ExecuteBackupOptions {
 
 /** Pesan saat RPC backup/restore belum ada di database remote. */
 export const RPC_NOT_APPLIED_MESSAGE =
-  'Fungsi backup belum diterapkan di database. Minta Kyan menjalankan migrasi 20261118000001_backup_restore.sql di Supabase Dashboard > SQL Editor.'
+  'Fungsi backup belum diterapkan di database. Hubungi administrator sistem untuk menjalankan migrasi backup di Supabase.'
 
 function isRpcMissingError(error: { message: string; code?: string } | null | undefined): boolean {
   if (!error) return false

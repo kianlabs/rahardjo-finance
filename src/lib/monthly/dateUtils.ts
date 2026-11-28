@@ -1,3 +1,4 @@
+import { currentJakartaYearMonth } from '../date/jakarta'
 import type { MonthRange } from './types'
 
 const MONTH_NAMES_ID = [
@@ -16,9 +17,7 @@ const MONTH_NAMES_ID = [
 ]
 
 export function getCurrentYearMonth(date: Date = new Date()): string {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  return `${year}-${month}`
+  return currentJakartaYearMonth(date)
 }
 
 export function getMonthDateRange(yearMonth: string): MonthRange {

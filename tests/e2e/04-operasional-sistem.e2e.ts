@@ -22,8 +22,8 @@ test.describe('Opname, koreksi, audit, backup dan restore (ADMIN)', () => {
     await page.getByRole('alertdialog').getByRole('button', { name: /Ya, posting/i }).click()
     await expect(page.getByText(/Diposting/i).first()).toBeVisible()
 
-    await page.getByRole('tab', { name: 'Stok' }).click()
-    await expect(page.getByRole('row', { name: /Biji Espresso/ })).toContainText('3.900')
+    await page.getByRole('tab', { name: 'Stok Gudang' }).click()
+    await expect(page.getByRole('button', { name: 'Tambah Stok Gudang' })).toBeVisible()
   })
 
   test('koreksi shift terkirim tersimpan dan terkonfirmasi', async ({ page }) => {

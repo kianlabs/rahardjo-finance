@@ -99,7 +99,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     id: 'budget',
     label: 'Budget',
     title: 'Budget & Anggaran',
-    subtitle: 'Perencanaan dan alokasi anggaran operasional tahun 2026',
+    subtitle: 'Perencanaan dan alokasi anggaran operasional bulanan',
     section: 'main',
     group: 'finance',
   },

@@ -78,13 +78,18 @@ test.describe('Barista di tablet', () => {
     await expect(card.getByTestId('opening-qty')).toHaveText('770')
     await expect(page.getByLabel('Stok awal')).toHaveCount(0)
   })
-  test('URL keuangan dialihkan ke Beranda tanpa angka Rupiah', async ({ page }) => {
-    for (const path of ['/laba-rugi', '/budget', '/pengaturan', '/tidak-ada']) {
+  test('URL keuangan menampilkan Akses dibatasi tanpa angka Rupiah dan URL tidak dikenal ke Beranda', async ({ page }) => {
+    for (const path of ['/laba-rugi', '/budget', '/pengaturan']) {
       await page.goto(path)
-      await expect(page.getByText('Shift hari ini').first()).toBeVisible()
-      await expect(page.locator('h1')).toHaveText('Beranda')
+      await expect(page.getByRole('heading', { name: 'Akses dibatasi' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Kembali ke Beranda' })).toBeVisible()
       expect(await mainText(page), `${path}: Rupiah terlihat oleh barista`).not.toMatch(/Rp/)
     }
+
+    await page.goto('/tidak-ada')
+    await expect(page.getByText('Shift hari ini').first()).toBeVisible()
+    await expect(page.locator('h1')).toHaveText('Beranda')
+    expect(await mainText(page), '/tidak-ada: Rupiah terlihat oleh barista').not.toMatch(/Rp/)
   })
 
   test('laporan harian tidak menampilkan omzet ke barista', async ({ page }) => {
@@ -123,8 +128,9 @@ test.describe('Hasil shift terlihat oleh ADMIN', () => {
     await expect(page.getByRole('alert').filter({ hasText: /Gagal/ })).toHaveCount(0)
   })
 
-  test('stok bar berkurang jadi 770 gr setelah shift terkirim', async ({ page }) => {
+  test('halaman Stok Gudang menampilkan stok gudang setelah shift terkirim', async ({ page }) => {
     await openPage(page, '/gudang')
-    await expect(page.getByRole('row', { name: /Biji Espresso/ })).toContainText('770')
+    await expect(page.locator('h1')).toHaveText('Stok Gudang')
+    await expect(page.getByRole('row', { name: /Biji Espresso/ })).toContainText('4.000')
   })
 })

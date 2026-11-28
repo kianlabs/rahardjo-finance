@@ -3,6 +3,7 @@ import type { Cell, Sheet, SheetData } from 'write-excel-file/universal'
 import { downloadBlob } from '../export/download'
 import { sanitizeSheetName, toSheetNames } from '../export/xlsx'
 import { checkXlsxZip } from '../master/importZip'
+import { EXCEL_IMPORT_LIMITS } from './parseUtils'
 
 export type ExcelCellValue = string | number | null | undefined
 export type ExcelColumnFormat = 'text' | 'currency' | 'number' | 'percent' | 'date'
@@ -179,7 +180,7 @@ export async function readWorkbookFromBuffer(buffer: ArrayBuffer): Promise<Excel
   const { default: readXlsxFile } = await import('read-excel-file/universal')
   const parsedSheets = await readXlsxFile(buffer)
   const sheetNames: string[] = []
-  const sheets: Record<string, unknown[][]> = {}
+  const sheets = Object.create(null) as Record<string, unknown[][]>
   for (const entry of parsedSheets) {
     sheetNames.push(entry.sheet)
     sheets[entry.sheet] = entry.data
@@ -188,12 +189,17 @@ export async function readWorkbookFromBuffer(buffer: ArrayBuffer): Promise<Excel
 }
 
 export async function readWorkbookFromFile(file: File): Promise<ExcelWorkbook> {
+  if (file.size > EXCEL_IMPORT_LIMITS.maxFileBytes) {
+    throw new ExcelReadError(
+      `Ukuran file melebihi batas maksimal ${EXCEL_IMPORT_LIMITS.maxFileBytes / (1024 * 1024)} MB.`,
+    )
+  }
   await assertSafeXlsxBlob(file)
   const buffer = await file.arrayBuffer()
   const { default: readXlsxFile } = await import('read-excel-file/universal')
   const parsedSheets = await readXlsxFile(buffer)
   const sheetNames: string[] = []
-  const sheets: Record<string, unknown[][]> = {}
+  const sheets = Object.create(null) as Record<string, unknown[][]>
   for (const entry of parsedSheets) {
     sheetNames.push(entry.sheet)
     sheets[entry.sheet] = entry.data

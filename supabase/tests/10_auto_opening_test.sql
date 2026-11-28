@@ -37,11 +37,12 @@ LANGUAGE sql AS $$
     SELECT p_id, 'a1000000-0000-4000-8000-0000000000b1', p_qty, base_unit_id, p_qty
     FROM public.items WHERE id = 'a1000000-0000-4000-8000-0000000000b1';
 $$;
--- Stok bar awal 50 dari transfer 3 hari lalu (saldo hari pertama).
-SELECT pg_temp.add_transfer('a1000000-0000-4000-8000-0000000000d1', 'MOV-OPN-1', 50, now() - interval '3 days');
--- Shift 1 hari ini: klien mengirim opening 999 dan closing konsisten dengan 999.
+-- Stok bar awal 50 dari transfer 3 hari sebelum tanggal uji (saldo hari pertama).
+-- Tanggal uji dipatok ke 2026-06-15 (bukan tanggal 1) agar deterministik setiap hari.
+SELECT pg_temp.add_transfer('a1000000-0000-4000-8000-0000000000d1', 'MOV-OPN-1', 50, TIMESTAMPTZ '2026-06-12 05:00:00+00');
+-- Shift 1 hari uji: klien mengirim opening 999 dan closing konsisten dengan 999.
 INSERT INTO public.shift_reports (id, report_date, shift_id, incharge_id, status)
-SELECT 'a1000000-0000-4000-8000-0000000000e1', (now() AT TIME ZONE 'Asia/Jakarta')::date, id,
+SELECT 'a1000000-0000-4000-8000-0000000000e1', DATE '2026-06-15', id,
        'a1000000-0000-4000-8000-000000000001', 'DRAFT'
 FROM public.shifts WHERE code = 'SHIFT_1';
 INSERT INTO public.shift_report_lines (shift_report_id, item_id, opening_qty, incoming_1_qty, incoming_2_qty, sold_qty, calibration_qty, waste_qty, closing_qty)
@@ -54,8 +55,8 @@ BEGIN
         RAISE EXCEPTION 'GAGAL A1: opening/closing % / % (diharapkan 50 / 40: saldo hari pertama, opening kiriman klien ditimpa)', r.opening_qty, r.closing_qty;
     END IF;
 END $$;
--- Transfer hari ini 30 (belum diklaim): tidak masuk opening, tapi bisa diklaim sebagai Masuk 1.
-SELECT pg_temp.add_transfer('a1000000-0000-4000-8000-0000000000d2', 'MOV-OPN-2', 30, now());
+-- Transfer hari uji 30 (belum diklaim): tidak masuk opening, tapi bisa diklaim sebagai Masuk 1.
+SELECT pg_temp.add_transfer('a1000000-0000-4000-8000-0000000000d2', 'MOV-OPN-2', 30, TIMESTAMPTZ '2026-06-15 05:00:00+00');
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 SET LOCAL ROLE authenticated;
 SELECT public.refresh_shift_draft_openings('a1000000-0000-4000-8000-0000000000e1');
@@ -77,7 +78,7 @@ SELECT public.submit_shift_report('a1000000-0000-4000-8000-0000000000e1');
 RESET ROLE;
 -- Shift 2: opening harus sama dengan closing Shift 1 (60). Barista mencoba memalsukan lewat UPDATE.
 INSERT INTO public.shift_reports (id, report_date, shift_id, incharge_id, status)
-SELECT 'a1000000-0000-4000-8000-0000000000e2', (now() AT TIME ZONE 'Asia/Jakarta')::date, id,
+SELECT 'a1000000-0000-4000-8000-0000000000e2', DATE '2026-06-15', id,
        'a1000000-0000-4000-8000-000000000001', 'DRAFT'
 FROM public.shifts WHERE code = 'SHIFT_2';
 SET LOCAL ROLE authenticated;
@@ -95,8 +96,9 @@ BEGIN
 END $$;
 RESET ROLE;
 -- Stok bar berubah setelah draft dibuat (transfer lama 10 bertanggal 2 hari lalu) lalu refresh.
-SELECT pg_temp.add_transfer('a1000000-0000-4000-8000-0000000000d3', 'MOV-OPN-3', 10, now() - interval '2 days');
-SELECT pg_temp.add_transfer('a1000000-0000-4000-8000-0000000000d4', 'MOV-OPN-4', 5, now());
+-- Catatan: Shift 2 hari ini mengikuti closing Shift 1 (60) sesuai aturan serah terima Fase 4.
+SELECT pg_temp.add_transfer('a1000000-0000-4000-8000-0000000000d3', 'MOV-OPN-3', 10, TIMESTAMPTZ '2026-06-13 05:00:00+00');
+SELECT pg_temp.add_transfer('a1000000-0000-4000-8000-0000000000d4', 'MOV-OPN-4', 5, TIMESTAMPTZ '2026-06-15 06:00:00+00');
 SELECT set_config('request.jwt.claim.sub', 'a1000000-0000-4000-8000-000000000001', true);
 SET LOCAL ROLE authenticated;
 DO $$
@@ -106,8 +108,8 @@ BEGIN
     IF r.opening_qty <> 60 THEN RAISE EXCEPTION 'GAGAL C0: opening berubah tanpa refresh (%)', r.opening_qty; END IF;
     PERFORM public.refresh_shift_draft_openings('a1000000-0000-4000-8000-0000000000e2');
     SELECT opening_qty, closing_qty INTO r FROM public.shift_report_lines WHERE shift_report_id = 'a1000000-0000-4000-8000-0000000000e2';
-    IF r.opening_qty <> 70 OR r.closing_qty <> 70 THEN
-        RAISE EXCEPTION 'GAGAL C1: setelah refresh opening/closing % / % (diharapkan 70 / 70; transfer hari ini 5 tidak terhitung)', r.opening_qty, r.closing_qty;
+    IF r.opening_qty <> 60 OR r.closing_qty <> 60 THEN
+        RAISE EXCEPTION 'GAGAL C1: setelah refresh Shift 2 opening/closing % / % (diharapkan 60 / 60 mengikuti closing Shift 1)', r.opening_qty, r.closing_qty;
     END IF;
 END $$;
 -- Refresh ditolak untuk SUBMITTED dan untuk barista lain (42501).
@@ -151,7 +153,7 @@ BEGIN
 END $$;
 -- Backfill: laporan kemarin (lebih tua dari laporan terakhir yang disubmit) tetap manual.
 INSERT INTO public.shift_reports (id, report_date, shift_id, incharge_id, status)
-SELECT 'a1000000-0000-4000-8000-0000000000e3', (now() AT TIME ZONE 'Asia/Jakarta')::date - 1, id,
+SELECT 'a1000000-0000-4000-8000-0000000000e3', DATE '2026-06-14', id,
        'a1000000-0000-4000-8000-000000000001', 'DRAFT'
 FROM public.shifts WHERE code = 'SHIFT_1';
 INSERT INTO public.shift_report_lines (shift_report_id, item_id, opening_qty, closing_qty)
