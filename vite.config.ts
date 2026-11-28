@@ -36,11 +36,13 @@ export default defineConfig({
               name: 'vendor-table',
               test: /node_modules\/@tanstack\/(react-table|table-core)\//,
               priority: 20,
+              includeDependenciesRecursively: false,
             },
             {
               name: 'vendor-charts',
               test: /node_modules\/(recharts|d3-[a-z-]+|victory-vendor)\//,
               priority: 20,
+              includeDependenciesRecursively: false,
             },
             {
               name: 'vendor-radix',
