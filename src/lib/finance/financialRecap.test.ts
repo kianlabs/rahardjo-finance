@@ -10,6 +10,7 @@ import {
   formatProfitPercent,
   hasDuplicateEntryDate,
   parseRecapFieldInput,
+  RECAP_SHEET_FIELDS,
   type DailyFinancialRecapRow,
 } from './financialRecap'
 
@@ -28,6 +29,7 @@ function makeDailyRow(
     expenseIuran: overrides.expenseIuran ?? 0,
     expenseGaji: overrides.expenseGaji ?? 0,
     expensePajak: overrides.expensePajak ?? 0,
+    expenseSewa: overrides.expenseSewa ?? 0,
   }
   return {
     id: overrides.id,
@@ -53,17 +55,94 @@ describe('financialRecap (Fase 7 — Rumus Desember)', () => {
     ).toBe(38_987_000)
   })
 
-  it('menghitung Total Pengeluaran termasuk Operasional (semua 6 kategori)', () => {
+  it('menghitung Total Pengeluaran termasuk Operasional dan Sewa Tempat (semua 7 kategori)', () => {
     expect(
       calculateRecapTotalPengeluaran({
+        expenseOperasional: 3_000_000,
         expenseListrikAir: 1_500_000,
         expenseWifi: 500_000,
-        expenseOperasional: 3_000_000,
+        expensePajak: 1_000_000,
         expenseIuran: 407_150,
         expenseGaji: 5_000_000,
-        expensePajak: 1_000_000,
+        expenseSewa: 0,
       }),
     ).toBe(11_407_150)
+
+    expect(
+      calculateRecapTotalPengeluaran({
+        expenseOperasional: 1_000_000,
+        expenseListrikAir: 500_000,
+        expenseWifi: 250_000,
+        expensePajak: 0,
+        expenseIuran: 100_000,
+        expenseGaji: 4_000_000,
+        expenseSewa: 2_500_000,
+      }),
+    ).toBe(8_350_000)
+  })
+
+  it('memasukkan Sewa Tempat ke Total Pengeluaran dan menurunkan Laba, Cash Balancing, serta Presentase Profit dengan benar', () => {
+    const tanpaSewa = calculateRecapMetrics({
+      omzetMoka: 10_000_000,
+      tax: 0,
+      gofood: 0,
+      shopeeFood: 0,
+      saldoCash: 5_000_000,
+      expenseOperasional: 1_000_000,
+      expenseListrikAir: 500_000,
+      expenseWifi: 200_000,
+      expensePajak: 0,
+      expenseIuran: 0,
+      expenseGaji: 1_300_000,
+      expenseSewa: 0,
+    })
+
+    const denganSewa = calculateRecapMetrics({
+      omzetMoka: 10_000_000,
+      tax: 0,
+      gofood: 0,
+      shopeeFood: 0,
+      saldoCash: 5_000_000,
+      expenseOperasional: 1_000_000,
+      expenseListrikAir: 500_000,
+      expenseWifi: 200_000,
+      expensePajak: 0,
+      expenseIuran: 0,
+      expenseGaji: 1_300_000,
+      expenseSewa: 2_000_000,
+    })
+
+    expect(tanpaSewa.totalPengeluaran).toBe(3_000_000)
+    expect(tanpaSewa.laba).toBe(7_000_000)
+    expect(denganSewa.totalPengeluaran).toBe(5_000_000)
+    expect(denganSewa.laba).toBe(5_000_000)
+    expect(denganSewa.cashBalancing).toBe(5_000_000)
+    expect(denganSewa.selisihCashBalancing).toBe(0)
+    expect(denganSewa.presentaseProfit).toBeCloseTo(0.5, 6)
+  })
+
+  it('mengikuti urutan kolom dan label persis sesuai sheet November client (dengan Shopee Food setelah GoFood)', () => {
+    expect(RECAP_SHEET_FIELDS.map((f) => [f.key, f.label, f.kind])).toEqual([
+      ['entryDate', 'Tanggal', 'input'],
+      ['omzetMoka', 'Omzet Moka', 'input'],
+      ['tax', 'Tax', 'input'],
+      ['gofood', 'GoFood', 'input'],
+      ['shopeeFood', 'Shopee Food', 'input'],
+      ['nettIncome', 'Nett Income', 'computed'],
+      ['expenseOperasional', 'Operasional', 'input'],
+      ['expenseListrikAir', 'Listrik/Air', 'input'],
+      ['expenseWifi', 'My Republik', 'input'],
+      ['expensePajak', 'Pajak', 'input'],
+      ['expenseIuran', 'Iuran', 'input'],
+      ['expenseGaji', 'Gaji', 'input'],
+      ['expenseSewa', 'Sewa Tempat', 'input'],
+      ['totalPengeluaran', 'Total Pengeluaran', 'computed'],
+      ['saldoCash', 'Saldo Uang Cash', 'input'],
+      ['laba', 'Laba', 'computed'],
+      ['cashBalancing', 'Cash Balancing', 'computed'],
+      ['selisihCashBalancing', 'Selisih', 'computed'],
+      ['presentaseProfit', 'Presentase Profit', 'computed'],
+    ])
   })
 
   it('menghitung Laba, Cash Balancing, Selisih Cash Balancing, dan Presentase Profit untuk angka November', () => {
@@ -79,6 +158,7 @@ describe('financialRecap (Fase 7 — Rumus Desember)', () => {
       expenseIuran: 407_150,
       expenseGaji: 5_000_000,
       expensePajak: 1_000_000,
+      expenseSewa: 0,
     })
 
     expect(metrics.nettIncome).toBe(38_987_000)
@@ -103,6 +183,7 @@ describe('financialRecap (Fase 7 — Rumus Desember)', () => {
       expenseIuran: 0,
       expenseGaji: 0,
       expensePajak: 0,
+      expenseSewa: 0,
     })
 
     expect(metrics.nettIncome).toBe(0)
@@ -213,6 +294,7 @@ describe('financialRecap (Fase 7 — Rumus Desember)', () => {
       expenseIuran: 0,
       expenseGaji: 0,
       expensePajak: 0,
+      expenseSewa: 0,
     })
     expect(badDate.success).toBe(false)
 
@@ -229,6 +311,7 @@ describe('financialRecap (Fase 7 — Rumus Desember)', () => {
       expenseIuran: 0,
       expenseGaji: 0,
       expensePajak: 0,
+      expenseSewa: 0,
     })
     expect(negative.success).toBe(false)
   })

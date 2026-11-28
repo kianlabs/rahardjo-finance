@@ -74,7 +74,7 @@ function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: b
     case 'financialRecap':
       return <FinancialRecapPage />
     case 'revenue':
-      return <RevenuePage />
+      return <RevenuePage onNavigate={onNavigate} />
     case 'monthlyPurchase':
       return <MonthlyPurchasePage />
     case 'budget':
@@ -82,7 +82,7 @@ function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: b
     case 'purchase':
       return <PurchasePage />
     case 'expense':
-      return <ExpensePage />
+      return <ExpensePage onNavigate={onNavigate} />
     case 'reports':
       return <ReportsPage />
     case 'settings':

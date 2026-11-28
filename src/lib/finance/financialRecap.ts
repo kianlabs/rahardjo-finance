@@ -47,12 +47,13 @@ export const dailyFinancialRecapInputSchema = z.object({
   gofood: recapAmountSchema('GoFood'),
   shopeeFood: recapAmountSchema('Shopee Food'),
   saldoCash: recapAmountSchema('Saldo Uang Cash'),
-  expenseListrikAir: recapAmountSchema('Listrik/Air'),
-  expenseWifi: recapAmountSchema('Wifi'),
   expenseOperasional: recapAmountSchema('Operasional'),
+  expenseListrikAir: recapAmountSchema('Listrik/Air'),
+  expenseWifi: recapAmountSchema('My Republik'),
+  expensePajak: recapAmountSchema('Pajak'),
   expenseIuran: recapAmountSchema('Iuran'),
   expenseGaji: recapAmountSchema('Gaji'),
-  expensePajak: recapAmountSchema('Pajak'),
+  expenseSewa: recapAmountSchema('Sewa Tempat').default(0),
   notes: z
     .string()
     .trim()
@@ -71,13 +72,68 @@ export interface RecapIncomeComponents {
 }
 
 export interface RecapExpenseComponents {
+  expenseOperasional: number
   expenseListrikAir: number
   expenseWifi: number
-  expenseOperasional: number
+  expensePajak: number
   expenseIuran: number
   expenseGaji: number
-  expensePajak: number
+  expenseSewa: number
 }
+
+export interface RecapSheetFieldSpec {
+  key:
+    | 'entryDate'
+    | 'omzetMoka'
+    | 'tax'
+    | 'gofood'
+    | 'shopeeFood'
+    | 'nettIncome'
+    | 'expenseOperasional'
+    | 'expenseListrikAir'
+    | 'expenseWifi'
+    | 'expensePajak'
+    | 'expenseIuran'
+    | 'expenseGaji'
+    | 'expenseSewa'
+    | 'totalPengeluaran'
+    | 'saldoCash'
+    | 'laba'
+    | 'cashBalancing'
+    | 'selisihCashBalancing'
+    | 'presentaseProfit'
+  label: string
+  kind: 'input' | 'computed'
+}
+
+/**
+ * Urutan dan label kolom input harian Rekapan Keuangan mengikuti sheet November client
+ * (ditambah Shopee Food setelah GoFood sesuai rumus Desember):
+ *   TANGGAL | OMZET MOKA | TAX | GOFOOD | SHOPEE FOOD | [NETT INCOME] |
+ *   OPERASIONAL | LISTRIK/AIR | MY REPUBLIK | PAJAK | IURAN | GAJI | SEWA TEMPAT |
+ *   [TOTAL PENGELUARAN] | SALDO UANG CASH | [LABA] | [CASH BALANCING] | [SELISIH] | [PRESENTASE]
+ */
+export const RECAP_SHEET_FIELDS: readonly RecapSheetFieldSpec[] = [
+  { key: 'entryDate', label: 'Tanggal', kind: 'input' },
+  { key: 'omzetMoka', label: 'Omzet Moka', kind: 'input' },
+  { key: 'tax', label: 'Tax', kind: 'input' },
+  { key: 'gofood', label: 'GoFood', kind: 'input' },
+  { key: 'shopeeFood', label: 'Shopee Food', kind: 'input' },
+  { key: 'nettIncome', label: 'Nett Income', kind: 'computed' },
+  { key: 'expenseOperasional', label: 'Operasional', kind: 'input' },
+  { key: 'expenseListrikAir', label: 'Listrik/Air', kind: 'input' },
+  { key: 'expenseWifi', label: 'My Republik', kind: 'input' },
+  { key: 'expensePajak', label: 'Pajak', kind: 'input' },
+  { key: 'expenseIuran', label: 'Iuran', kind: 'input' },
+  { key: 'expenseGaji', label: 'Gaji', kind: 'input' },
+  { key: 'expenseSewa', label: 'Sewa Tempat', kind: 'input' },
+  { key: 'totalPengeluaran', label: 'Total Pengeluaran', kind: 'computed' },
+  { key: 'saldoCash', label: 'Saldo Uang Cash', kind: 'input' },
+  { key: 'laba', label: 'Laba', kind: 'computed' },
+  { key: 'cashBalancing', label: 'Cash Balancing', kind: 'computed' },
+  { key: 'selisihCashBalancing', label: 'Selisih', kind: 'computed' },
+  { key: 'presentaseProfit', label: 'Presentase Profit', kind: 'computed' },
+] as const
 
 export interface RecapComputedMetrics {
   nettIncome: number
@@ -129,17 +185,18 @@ export function calculateRecapNettIncome(components: RecapIncomeComponents): num
 }
 
 /**
- * Total Pengeluaran = jumlah semua kategori pengeluaran TERMASUK Operasional:
- *   Listrik/Air + Wifi + Operasional + Iuran + Gaji + Pajak
+ * Total Pengeluaran = jumlah semua kategori pengeluaran TERMASUK Operasional dan Sewa Tempat:
+ *   Operasional + Listrik/Air + My Republik + Pajak + Iuran + Gaji + Sewa Tempat
  */
 export function calculateRecapTotalPengeluaran(components: RecapExpenseComponents): number {
   return round2(
-    components.expenseListrikAir +
+    components.expenseOperasional +
+      components.expenseListrikAir +
       components.expenseWifi +
-      components.expenseOperasional +
+      components.expensePajak +
       components.expenseIuran +
       components.expenseGaji +
-      components.expensePajak,
+      components.expenseSewa,
   )
 }
 
@@ -202,6 +259,7 @@ export function aggregateMonthlyFinancialRecaps(
     let expenseIuran = 0
     let expenseGaji = 0
     let expensePajak = 0
+    let expenseSewa = 0
 
     for (const r of rows) {
       omzetMoka += r.omzetMoka
@@ -215,6 +273,7 @@ export function aggregateMonthlyFinancialRecaps(
       expenseIuran += r.expenseIuran
       expenseGaji += r.expenseGaji
       expensePajak += r.expensePajak
+      expenseSewa += r.expenseSewa
     }
 
     const base = {
@@ -229,6 +288,7 @@ export function aggregateMonthlyFinancialRecaps(
       expenseIuran: round2(expenseIuran),
       expenseGaji: round2(expenseGaji),
       expensePajak: round2(expensePajak),
+      expenseSewa: round2(expenseSewa),
     }
 
     summaries.push({
@@ -262,6 +322,7 @@ export function calculateOverallFinancialRecapTotal(
   let expenseIuran = 0
   let expenseGaji = 0
   let expensePajak = 0
+  let expenseSewa = 0
 
   for (const m of monthlySummaries) {
     dayCount += m.dayCount
@@ -276,6 +337,7 @@ export function calculateOverallFinancialRecapTotal(
     expenseIuran += m.expenseIuran
     expenseGaji += m.expenseGaji
     expensePajak += m.expensePajak
+    expenseSewa += m.expenseSewa
   }
 
   const base = {
@@ -290,6 +352,7 @@ export function calculateOverallFinancialRecapTotal(
     expenseIuran: round2(expenseIuran),
     expenseGaji: round2(expenseGaji),
     expensePajak: round2(expensePajak),
+    expenseSewa: round2(expenseSewa),
   }
 
   return {
@@ -381,6 +444,7 @@ interface RawDailyFinancialRecapRow {
   expense_iuran: unknown
   expense_gaji: unknown
   expense_pajak: unknown
+  expense_sewa?: unknown
   notes: unknown
   created_at: unknown
   updated_at: unknown
@@ -398,6 +462,7 @@ function mapDailyFinancialRecapRow(raw: RawDailyFinancialRecapRow): DailyFinanci
   const expenseIuran = requireNumber(raw.expense_iuran)
   const expenseGaji = requireNumber(raw.expense_gaji)
   const expensePajak = requireNumber(raw.expense_pajak)
+  const expenseSewa = raw.expense_sewa === undefined ? 0 : requireNumber(raw.expense_sewa)
 
   if (
     omzetMoka === null ||
@@ -410,7 +475,8 @@ function mapDailyFinancialRecapRow(raw: RawDailyFinancialRecapRow): DailyFinanci
     expenseOperasional === null ||
     expenseIuran === null ||
     expenseGaji === null ||
-    expensePajak === null
+    expensePajak === null ||
+    expenseSewa === null
   ) {
     return null
   }
@@ -428,6 +494,7 @@ function mapDailyFinancialRecapRow(raw: RawDailyFinancialRecapRow): DailyFinanci
     expenseIuran,
     expenseGaji,
     expensePajak,
+    expenseSewa,
   }
 
   return {
@@ -451,7 +518,7 @@ async function currentUserId(): Promise<{ id: string } | { error: string }> {
 }
 
 const RECAP_SELECT_COLUMNS =
-  'id, entry_date, omzet_moka, tax, gofood, shopee_food, saldo_cash, expense_listrik_air, expense_wifi, expense_operasional, expense_iuran, expense_gaji, expense_pajak, notes, created_at, updated_at'
+  'id, entry_date, omzet_moka, tax, gofood, shopee_food, saldo_cash, expense_listrik_air, expense_wifi, expense_operasional, expense_iuran, expense_gaji, expense_pajak, expense_sewa, notes, created_at, updated_at'
 
 export async function listDailyFinancialRecaps(): Promise<{
   data: DailyFinancialRecapRow[] | null
@@ -507,6 +574,7 @@ export async function createDailyFinancialRecap(input: unknown): Promise<Mutatio
     expense_iuran: d.expenseIuran,
     expense_gaji: d.expenseGaji,
     expense_pajak: d.expensePajak,
+    expense_sewa: d.expenseSewa,
     notes: blankToNull(d.notes),
     created_by: user.id,
     updated_by: user.id,
@@ -553,6 +621,7 @@ export async function updateDailyFinancialRecap(
       expense_iuran: d.expenseIuran,
       expense_gaji: d.expenseGaji,
       expense_pajak: d.expensePajak,
+      expense_sewa: d.expenseSewa,
       notes: blankToNull(d.notes),
       updated_by: user.id,
     })

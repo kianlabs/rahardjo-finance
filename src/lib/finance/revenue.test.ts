@@ -43,7 +43,7 @@ describe('monthly revenue calculation and validation', () => {
   })
 
   describe('calculateNettIncome', () => {
-    it('menjumlahkan Omzet Moka + Tax + GoFood + Shopee Food secara akurat (contoh Okt 2025 = 29.220.854)', () => {
+    it('menghitung Omzet Moka - Tax + GoFood + Shopee Food secara akurat (rumus sheet)', () => {
       expect(
         calculateNettIncome({
           omzetMoka: 22500000,
@@ -51,18 +51,29 @@ describe('monthly revenue calculation and validation', () => {
           gofood: 2800000,
           shopeeFood: 1670854,
         }),
-      ).toBe(29220854)
+      ).toBe(24720854)
     })
 
-    it('menghitung contoh Nov 2025 = 38.987.000 dengan sebagian kanal bernilai 0', () => {
+    it('menghitung angka November 2026 = 38.987.000 (Omzet 38.944.000 - Tax 0 + GoFood 43.000 + Shopee 0)', () => {
       expect(
         calculateNettIncome({
-          omzetMoka: 35000000,
+          omzetMoka: 38944000,
           tax: 0,
-          gofood: 3987000,
+          gofood: 43000,
           shopeeFood: 0,
         }),
       ).toBe(38987000)
+    })
+
+    it('mengurangkan Tax bukan menambahkannya saat Tax > 0', () => {
+      expect(
+        calculateNettIncome({
+          omzetMoka: 10000000,
+          tax: 1000000,
+          gofood: 500000,
+          shopeeFood: 250000,
+        }),
+      ).toBe(9750000)
     })
 
     it('mengembalikan 0 jika semua komponen 0', () => {
@@ -73,8 +84,8 @@ describe('monthly revenue calculation and validation', () => {
 
     it('membulatkan presisi 2 desimal tanpa floating-point noise', () => {
       expect(
-        calculateNettIncome({ omzetMoka: 0.1, tax: 0.2, gofood: 0, shopeeFood: 0 }),
-      ).toBe(0.3)
+        calculateNettIncome({ omzetMoka: 0.3, tax: 0.1, gofood: 0.2, shopeeFood: 0 }),
+      ).toBe(0.4)
     })
   })
 

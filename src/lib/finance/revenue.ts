@@ -61,9 +61,9 @@ export interface MonthlyRevenueRow extends RevenueComponents {
   updatedAt: string
 }
 
-/** Menghitung Nett Income = Omzet Moka + Tax + GoFood + Shopee Food (presisi 2 desimal). */
+/** Menghitung Nett Income = Omzet Moka - Tax + GoFood + Shopee Food (presisi 2 desimal). */
 export function calculateNettIncome(components: RevenueComponents): number {
-  const sum = components.omzetMoka + components.tax + components.gofood + components.shopeeFood
+  const sum = components.omzetMoka - components.tax + components.gofood + components.shopeeFood
   if (!Number.isFinite(sum)) return 0
   return Math.round(sum * 100) / 100
 }

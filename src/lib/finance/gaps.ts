@@ -5,7 +5,7 @@ export const financeListEmpty = {
   },
   expenses: {
     title: 'Belum ada pengeluaran',
-    detail: 'Pengeluaran lain yang sudah disimpan akan muncul di daftar ini.',
+    detail: 'Pengeluaran tidak langsung otomatis diturunkan dari Rekapan Keuangan. Input data harian melalui menu Rekapan Keuangan terlebih dahulu.',
   },
   budgetLines: {
     title: 'Belum ada baris anggaran',
@@ -17,7 +17,7 @@ export const financeListEmpty = {
   },
   revenues: {
     title: 'Belum ada data pendapatan bulanan',
-    detail: 'Tambahkan rekap pendapatan per bulan (Omzet Moka, Tax, GoFood, Shopee Food) untuk menghitung Nett Income otomatis.',
+    detail: 'Pendapatan bulanan otomatis diturunkan dari Rekapan Keuangan. Input data harian melalui menu Rekapan Keuangan terlebih dahulu.',
   },
   monthlyPurchases: {
     title: 'Belum ada data belanja bulanan',

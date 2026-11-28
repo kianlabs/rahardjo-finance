@@ -55,17 +55,18 @@ export function FinancialRecapFormDialog({
   const [tax, setTax] = useState(() => initialAmount(editing?.tax))
   const [gofood, setGofood] = useState(() => initialAmount(editing?.gofood))
   const [shopeeFood, setShopeeFood] = useState(() => initialAmount(editing?.shopeeFood))
-  const [saldoCash, setSaldoCash] = useState(() => initialAmount(editing?.saldoCash))
+  const [expenseOperasional, setExpenseOperasional] = useState(() =>
+    initialAmount(editing?.expenseOperasional),
+  )
   const [expenseListrikAir, setExpenseListrikAir] = useState(() =>
     initialAmount(editing?.expenseListrikAir),
   )
   const [expenseWifi, setExpenseWifi] = useState(() => initialAmount(editing?.expenseWifi))
-  const [expenseOperasional, setExpenseOperasional] = useState(() =>
-    initialAmount(editing?.expenseOperasional),
-  )
+  const [expensePajak, setExpensePajak] = useState(() => initialAmount(editing?.expensePajak))
   const [expenseIuran, setExpenseIuran] = useState(() => initialAmount(editing?.expenseIuran))
   const [expenseGaji, setExpenseGaji] = useState(() => initialAmount(editing?.expenseGaji))
-  const [expensePajak, setExpensePajak] = useState(() => initialAmount(editing?.expensePajak))
+  const [expenseSewa, setExpenseSewa] = useState(() => initialAmount(editing?.expenseSewa))
+  const [saldoCash, setSaldoCash] = useState(() => initialAmount(editing?.saldoCash))
   const [notes, setNotes] = useState(() => editing?.notes ?? '')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -75,13 +76,14 @@ export function FinancialRecapFormDialog({
     tax: parseRecapFieldInput(tax),
     gofood: parseRecapFieldInput(gofood),
     shopeeFood: parseRecapFieldInput(shopeeFood),
-    saldoCash: parseRecapFieldInput(saldoCash),
+    expenseOperasional: parseRecapFieldInput(expenseOperasional),
     expenseListrikAir: parseRecapFieldInput(expenseListrikAir),
     expenseWifi: parseRecapFieldInput(expenseWifi),
-    expenseOperasional: parseRecapFieldInput(expenseOperasional),
+    expensePajak: parseRecapFieldInput(expensePajak),
     expenseIuran: parseRecapFieldInput(expenseIuran),
     expenseGaji: parseRecapFieldInput(expenseGaji),
-    expensePajak: parseRecapFieldInput(expensePajak),
+    expenseSewa: parseRecapFieldInput(expenseSewa),
+    saldoCash: parseRecapFieldInput(saldoCash),
   }
 
   const allPreviewValid = Object.values(parsedValues).every(
@@ -145,8 +147,8 @@ export function FinancialRecapFormDialog({
             {editing ? 'Edit Input Harian Rekapan Keuangan' : 'Tambah Input Harian Rekapan Keuangan'}
           </DialogTitle>
           <DialogDescription>
-            Satu catatan per tanggal. Rekap bulanan otomatis dihitung memakai rumus Desember
-            (Nett = Omzet - Tax + GoFood + Shopee Food; Pengeluaran termasuk Operasional).
+            Satu catatan per tanggal mengikuti urutan kolom sheet. Nett Income, Total Pengeluaran,
+            Laba, Cash Balancing, Selisih, dan Presentase Profit dihitung otomatis.
           </DialogDescription>
         </DialogHeader>
 
@@ -213,11 +215,32 @@ export function FinancialRecapFormDialog({
                 />
               </FormField>
             </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+              <span className="text-muted-foreground">
+                Nett Income (otomatis: Omzet Moka - Tax + GoFood + Shopee Food)
+              </span>
+              <span className="font-semibold tabular-nums">
+                {preview ? formatRupiah(preview.nettIncome) : '—'}
+              </span>
+            </div>
           </div>
 
           <div className="grid gap-3">
-            <p className="text-sm font-medium">Pengeluaran Harian (Termasuk Operasional)</p>
+            <p className="text-sm font-medium">Pengeluaran Harian</p>
             <div className="grid gap-3 sm:grid-cols-3">
+              <FormField id="recap-exp-operasional" label="Operasional (Rp)">
+                <Input
+                  id="recap-exp-operasional"
+                  inputMode="decimal"
+                  value={expenseOperasional}
+                  onChange={(e) => setExpenseOperasional(e.target.value)}
+                  placeholder="0"
+                  disabled={isSaving}
+                  className={fieldInputClass}
+                />
+              </FormField>
+
               <FormField id="recap-exp-listrik" label="Listrik/Air (Rp)">
                 <Input
                   id="recap-exp-listrik"
@@ -230,7 +253,7 @@ export function FinancialRecapFormDialog({
                 />
               </FormField>
 
-              <FormField id="recap-exp-wifi" label="Wifi (Rp)">
+              <FormField id="recap-exp-wifi" label="My Republik (Rp)">
                 <Input
                   id="recap-exp-wifi"
                   inputMode="decimal"
@@ -242,12 +265,12 @@ export function FinancialRecapFormDialog({
                 />
               </FormField>
 
-              <FormField id="recap-exp-operasional" label="Operasional (Rp)">
+              <FormField id="recap-exp-pajak" label="Pajak (Rp)">
                 <Input
-                  id="recap-exp-operasional"
+                  id="recap-exp-pajak"
                   inputMode="decimal"
-                  value={expenseOperasional}
-                  onChange={(e) => setExpenseOperasional(e.target.value)}
+                  value={expensePajak}
+                  onChange={(e) => setExpensePajak(e.target.value)}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -278,17 +301,24 @@ export function FinancialRecapFormDialog({
                 />
               </FormField>
 
-              <FormField id="recap-exp-pajak" label="Pajak (Rp)">
+              <FormField id="recap-exp-sewa" label="Sewa Tempat (Rp)">
                 <Input
-                  id="recap-exp-pajak"
+                  id="recap-exp-sewa"
                   inputMode="decimal"
-                  value={expensePajak}
-                  onChange={(e) => setExpensePajak(e.target.value)}
+                  value={expenseSewa}
+                  onChange={(e) => setExpenseSewa(e.target.value)}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
                 />
               </FormField>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+              <span className="text-muted-foreground">Total Pengeluaran (otomatis)</span>
+              <span className="font-semibold tabular-nums">
+                {preview ? formatRupiah(preview.totalPengeluaran) : '—'}
+              </span>
             </div>
           </div>
 
@@ -311,31 +341,25 @@ export function FinancialRecapFormDialog({
 
           <div className="grid gap-2 rounded-md border bg-muted/40 p-3 text-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Nett Income (Omzet - Tax + GoFood + Shopee)</span>
-              <span className="font-semibold tabular-nums">
-                {preview ? formatRupiah(preview.nettIncome) : '—'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Total Pengeluaran (termasuk Operasional)</span>
-              <span className="font-semibold tabular-nums">
-                {preview ? formatRupiah(preview.totalPengeluaran) : '—'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Laba / Cash Balancing (Nett - Pengeluaran)</span>
+              <span className="text-muted-foreground">Laba (otomatis: Nett Income - Total Pengeluaran)</span>
               <span className="font-semibold tabular-nums">
                 {preview ? formatRupiah(preview.laba) : '—'}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Selisih Cash Balancing (Cash Balancing - Saldo Cash)</span>
+              <span className="text-muted-foreground">Cash Balancing (otomatis)</span>
+              <span className="font-semibold tabular-nums">
+                {preview ? formatRupiah(preview.cashBalancing) : '—'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Selisih (otomatis: Cash Balancing - Saldo Uang Cash)</span>
               <span className="font-semibold tabular-nums">
                 {preview ? formatRupiah(preview.selisihCashBalancing) : '—'}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Presentase Profit (Laba / Nett)</span>
+              <span className="text-muted-foreground">Presentase Profit (otomatis: Laba / Nett Income)</span>
               <span className="font-semibold tabular-nums">
                 {preview ? formatProfitPercent(preview.presentaseProfit) : '—'}
               </span>

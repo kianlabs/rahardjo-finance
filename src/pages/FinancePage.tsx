@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Settings2 } from 'lucide-react'
 
 import { ExportMenu } from '@/components/common/ExportMenu'
-import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
 import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { FinanceHppSection } from '@/components/finance/FinanceHppSection'
 import { FinancePnlSection } from '@/components/finance/FinancePnlSection'
@@ -17,8 +16,6 @@ import { Label } from '@/components/ui/label'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { useAuth } from '@/lib/auth/useAuth'
 import { buildPnlExportSheets } from '@/lib/excel/exporters'
-import { commitPnlExpenseImport, parsePnlExpenseImport } from '@/lib/excel/importers'
-import { buildPnlExpenseTemplateSheets } from '@/lib/excel/templates'
 import { downloadWorkbook } from '@/lib/excel/workbook'
 import { EMPTY_HPP_ERROR } from '@/lib/finance/api'
 import { buildFinanceTables } from '@/lib/export/tables'
@@ -26,7 +23,6 @@ import { currentJakartaYearMonth } from '@/lib/finance/revenue'
 import { financeViewSections, type FinanceView } from '@/lib/finance/view'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
 import {
-  useExpenseCategoriesQuery,
   useExpensesQuery,
   useMonthCloseQuery,
 } from '@/queries/finance'
@@ -47,15 +43,12 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
   const monthLabel = formatMonthIndonesian(yearMonth)
   const monthClose = useMonthCloseQuery(yearMonth)
   const expensesQuery = useExpensesQuery()
-  const categoriesQuery = useExpenseCategoriesQuery()
   const invalidateFinance = useInvalidateFinance()
   const [showSettings, setShowSettings] = useState(false)
-  const [importOpen, setImportOpen] = useState(false)
 
   const pnl = monthClose.data?.pnl ?? null
   const error = monthClose.error ? errorMessage(monthClose.error) : null
   const isLoading = monthClose.isPending
-  const categories = useMemo(() => categoriesQuery.data ?? [], [categoriesQuery.data])
   const expenseLines = useMemo(() => {
     const grouped = groupMonthExpenses(expensesQuery.data ?? [], yearMonth)
     return otherExpenseLines(grouped, pnl?.otherExpenses ?? 0)
@@ -66,14 +59,6 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
     downloadWorkbook(
       `laba-rugi-${yearMonth}`,
       buildPnlExportSheets(pnl, yearMonth, expenseLines),
-    )
-  }
-
-  function handleDownloadTemplate() {
-    if (!isAdmin) return
-    downloadWorkbook(
-      `template-pengeluaran-laba-rugi-${yearMonth}`,
-      buildPnlExpenseTemplateSheets(yearMonth),
     )
   }
 
@@ -96,9 +81,7 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
               onExport={handleExportPnlExcel}
               exportDisabled={!pnl || isLoading}
               exportLabel="Ekspor Excel"
-              canImport={isAdmin}
-              onDownloadTemplate={handleDownloadTemplate}
-              onOpenImport={() => setImportOpen(true)}
+              canImport={false}
             />
             {sections.showToolbar && (
               <>
@@ -160,20 +143,6 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
           incentiveRate={pnl?.incentiveRate ?? null}
           taxRate={pnl?.taxRate ?? null}
           onSaved={invalidateFinance}
-        />
-      )}
-
-      {isAdmin && (
-        <ExcelImportDialog
-          open={importOpen}
-          onOpenChange={setImportOpen}
-          title={`Impor Pengeluaran Laba Rugi — ${monthLabel}`}
-          description={`Unggah file Excel Pengeluaran Tidak Langsung untuk periode ${monthLabel} (${yearMonth}). HPP, Insentif, Pajak, dan Laba Bersih dihitung otomatis.`}
-          previewColumns={['Tanggal', 'Kategori', 'Nominal', 'Referensi', 'Catatan']}
-          parseWorkbook={(wb) => parsePnlExpenseImport(wb, categories, yearMonth)}
-          onCommit={commitPnlExpenseImport}
-          onCompleted={invalidateFinance}
-          onDownloadTemplate={handleDownloadTemplate}
         />
       )}
     </div>
