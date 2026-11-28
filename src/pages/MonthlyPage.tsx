@@ -27,7 +27,7 @@ import { buildMonthlyDailyMatrixTable, buildMonthlyTable } from '@/lib/export/ta
 import { aggregateMonthlyDailyMatrix } from '@/lib/monthly/dailyMatrix'
 import { formatMonthIndonesian, getCurrentYearMonth, getMonthDateRange } from '@/lib/monthly/dateUtils'
 import type { MonthlyItemUsage } from '@/lib/monthly/types'
-import { useMonthlyRecap } from '@/lib/monthly/useMonthlyRecap'
+import { useMonthlyRecap } from '@/queries/monthly'
 import type { PageId } from '@/types/navigation'
 
 interface MonthlyPageProps {

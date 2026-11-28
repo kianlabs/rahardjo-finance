@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ExportMenu } from '@/components/common/ExportMenu'
 import { DailyDatePicker } from '@/components/daily/DailyDatePicker'
 import { DailyDraftAlert } from '@/components/daily/DailyDraftAlert'
@@ -10,11 +10,11 @@ import { computeDailyTotals } from '@/components/daily/dailyTotals'
 import { DailyUsageCompositionCard } from '@/components/daily/DailyUsageCompositionCard'
 import { ShiftStatusCard } from '@/components/daily/ShiftStatusCard'
 import { ErrorState, Skeleton } from '@/components/ui/states'
-import { getTodayDateString, type DailyReportAggregate } from '@/lib/daily/aggregate'
-import type { DailyRevenueSummary } from '@/lib/daily/revenue'
-import { fetchDailyReportData } from '@/lib/data/dailyReport'
+import { getTodayDateString } from '@/lib/daily/aggregate'
 import { buildDailyTables } from '@/lib/export/tables'
 import { formatDateIndonesian } from '@/lib/monthly/dateUtils'
+import { useDailyReportQuery } from '@/queries/daily'
+import { errorMessage } from '@/queries/unwrap'
 
 interface DailyReportPageProps {
   showRevenue: boolean
@@ -40,34 +40,12 @@ function DailyReportSkeleton() {
 
 export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
   const [selectedDate, setSelectedDate] = useState<string>(getTodayDateString)
-  const [reportData, setReportData] = useState<DailyReportAggregate | null>(null)
-  const [revenue, setRevenue] = useState<DailyRevenueSummary | null>(null)
-  const [isLoading, setIsLoading] = useState<boolean>(true)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [reloadKey, setReloadKey] = useState<number>(0)
+  const query = useDailyReportQuery(selectedDate, showRevenue)
 
-  useEffect(() => {
-    let isCancelled = false
-    async function loadData() {
-      setIsLoading(true)
-      setErrorMessage(null)
-      const res = await fetchDailyReportData(selectedDate, { includeRevenue: showRevenue })
-      if (isCancelled) return
-      if (!res.success) {
-        setErrorMessage(res.error)
-        setReportData(null)
-        setRevenue(null)
-      } else {
-        setReportData(res.data)
-        setRevenue(res.revenue)
-      }
-      setIsLoading(false)
-    }
-    void loadData()
-    return () => {
-      isCancelled = true
-    }
-  }, [selectedDate, showRevenue, reloadKey])
+  const reportData = query.data?.data ?? null
+  const revenue = query.data?.revenue ?? null
+  const isLoading = query.isPending
+  const errorText = query.error ? errorMessage(query.error) : null
 
   const totals = useMemo(() => computeDailyTotals(reportData?.items ?? []), [reportData])
   const visibleRevenue = showRevenue ? revenue : null
@@ -93,11 +71,11 @@ export function DailyReportPage({ showRevenue }: DailyReportPageProps) {
         </div>
       </div>
 
-      {errorMessage && (
+      {errorText && (
         <ErrorState
           title="Rekap harian gagal dimuat"
-          message={errorMessage}
-          onRetry={() => setReloadKey((k) => k + 1)}
+          message={errorText}
+          onRetry={() => void query.refetch()}
         />
       )}
 

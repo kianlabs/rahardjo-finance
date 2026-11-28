@@ -27,7 +27,8 @@ vi.mock('../supabase', () => ({
   },
 }))
 
-import type { MonthlyPurchaseReceiptSummary } from '../finance/monthlyPurchase'
+import type { MonthlyPurchaseReceiptSummary } from '../finance/monthlyPurchaseModel'
+import { syncWarehouseStockOutFromDailySold } from './warehouseStock'
 import {
   applyDailySoldToWarehouseRows,
   calculateEndingStock,
@@ -37,11 +38,10 @@ import {
   filterWarehouseIncomingPurchases,
   isDirectToBarItem,
   summarizeWarehouseStocks,
-  syncWarehouseStockOutFromDailySold,
   WAREHOUSE_RESTOCK_THRESHOLD,
   warehouseStockInputSchema,
   type WarehouseStockRow,
-} from './warehouseStock'
+} from './warehouseStockModel'
 
 const VALID_ITEM_ID = '11111111-1111-4111-8111-111111111111'
 
@@ -252,5 +252,76 @@ describe('syncWarehouseStockOutFromDailySold (Fase 4 hook)', () => {
     expect(mockFrom).toHaveBeenCalledWith('warehouse_stocks')
     expect(mockUpdate).toHaveBeenCalledWith({ stock_out: 3.5, updated_by: 'admin-1' })
     expect(mockUpdate).toHaveBeenCalledWith({ stock_out: 0, updated_by: 'admin-1' })
+  })
+
+  it('melewati baris yang nilai stock_out-nya tidak berubah (setelah pembulatan) dan item yang tidak ada di gudang', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'admin-1' } }, error: null })
+    mockEq.mockResolvedValueOnce({
+      data: [
+        { item_id: VALID_ITEM_ID, stock_out: '3.500' },
+        { item_id: '22222222-2222-4222-8222-222222222222', stock_out: 0 },
+        { item_id: '33333333-3333-4333-8333-333333333333', stock_out: 2 },
+      ],
+      error: null,
+    })
+    mockUpdateSelect.mockResolvedValue({ data: [{ id: 'row-3' }], error: null })
+
+    const res = await syncWarehouseStockOutFromDailySold('2026-11', [
+      { itemId: VALID_ITEM_ID, soldQty: 3.5001 },
+      { itemId: '33333333-3333-4333-8333-333333333333', soldQty: 5 },
+      { itemId: '44444444-4444-4444-8444-444444444444', soldQty: 10 },
+    ])
+
+    expect(res).toEqual({ success: true, error: null, updatedCount: 1 })
+    expect(mockUpdate).toHaveBeenCalledTimes(1)
+    expect(mockUpdate).toHaveBeenCalledWith({ stock_out: 5, updated_by: 'admin-1' })
+    expect(mockUpdateEqItem).toHaveBeenCalledWith('item_id', '33333333-3333-4333-8333-333333333333')
+  })
+
+  it('menjalankan pembaruan dalam batch paralel terbatas (maks 10 item per batch) dan berhenti bila ada error', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'admin-1' } }, error: null })
+    const existing = Array.from({ length: 25 }, (_, i) => ({
+      item_id: `item-${i + 1}`,
+      stock_out: 0,
+    }))
+    const entries = existing.map((row, i) => ({
+      itemId: row.item_id,
+      soldQty: i + 1,
+    }))
+
+    mockEq.mockResolvedValueOnce({ data: existing, error: null })
+    let inFlight = 0
+    let maxInFlight = 0
+    mockUpdateSelect.mockImplementation(async () => {
+      inFlight += 1
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      await Promise.resolve()
+      inFlight -= 1
+      return { data: [{ id: 'ok' }], error: null }
+    })
+
+    const res = await syncWarehouseStockOutFromDailySold('2026-11', entries)
+    expect(res).toEqual({ success: true, error: null, updatedCount: 25 })
+    expect(mockUpdate).toHaveBeenCalledTimes(25)
+    expect(maxInFlight).toBe(10)
+
+    vi.clearAllMocks()
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'admin-1' } }, error: null })
+    mockEq.mockResolvedValueOnce({ data: existing.slice(0, 15), error: null })
+    let callCount = 0
+    mockUpdateSelect.mockImplementation(async () => {
+      callCount += 1
+      if (callCount === 3) {
+        return { data: null, error: { message: 'row-level security policy violation' } }
+      }
+      return { data: [{ id: `row-${callCount}` }], error: null }
+    })
+
+    const failRes = await syncWarehouseStockOutFromDailySold('2026-11', entries.slice(0, 15))
+    expect(failRes.success).toBe(false)
+    expect(failRes.error).toMatch(/akses ditolak/i)
+    // Batch pertama (10) selesai, batch kedua (5) tidak dimulai
+    expect(mockUpdate).toHaveBeenCalledTimes(10)
+    expect(failRes.updatedCount).toBe(2)
   })
 })

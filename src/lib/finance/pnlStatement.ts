@@ -1,6 +1,6 @@
-import type { ExpenseRow } from '@/lib/finance/api'
-import { isTaxExpenseCategory, roundMoney, type PnlView } from '@/lib/finance/calc'
-import { getMonthDateRange } from '@/lib/monthly/dateUtils'
+import type { ExpenseRow } from './api'
+import { isTaxExpenseCategory, roundMoney, type PnlView } from './calc'
+import { getMonthDateRange } from '../monthly/dateUtils'
 
 export type HppMode = 'actual' | 'scenario'
 
@@ -45,7 +45,6 @@ export function buildPnlStatement(pnl: PnlView, mode: HppMode): PnlStatement {
     afterIncentiveAndTax: roundMoney(grossProfit - incentive - tax),
   }
 }
-
 
 export interface ExpenseLine {
   label: string

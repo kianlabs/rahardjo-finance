@@ -1,5 +1,5 @@
 import type { PnlView } from '@/lib/finance/calc'
-import { useMonthlyRecap } from '@/lib/monthly/useMonthlyRecap'
+import { useMonthlyRecap } from '@/queries/monthly'
 import type { PageId } from '@/types/navigation'
 import { HppComparisonCard } from './HppComparisonCard'
 import { HppItemsCard } from './HppItemsCard'

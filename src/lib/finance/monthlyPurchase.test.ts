@@ -26,17 +26,19 @@ vi.mock('../supabase', () => ({
 }))
 
 import {
+  createMonthlyPurchase,
+  getMonthlyPurchaseRealizedByItem,
+} from './monthlyPurchase'
+import {
   aggregateRealizedByItem,
   calculateBudget,
   calculateTotalPrice,
-  createMonthlyPurchase,
-  getMonthlyPurchaseRealizedByItem,
   monthlyPurchaseInputSchema,
   parseNumericOrZeroInput,
   parseOptionalNumberInput,
   summarizeMonthlyPurchases,
   type MonthlyPurchaseRow,
-} from './monthlyPurchase'
+} from './monthlyPurchaseModel'
 
 const VALID_ITEM_ID = '11111111-1111-4111-8111-111111111111'
 const VALID_ITEM_ID_2 = '22222222-2222-4222-8222-222222222222'

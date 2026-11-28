@@ -1,4 +1,4 @@
-import { YEAR_MONTH_REGEX } from '../finance/revenue'
+import { YEAR_MONTH_REGEX } from '../finance/revenueModel'
 
 export interface ImportValidationError {
   rowNumber: number

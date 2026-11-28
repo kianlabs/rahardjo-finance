@@ -12,7 +12,7 @@ import {
   parseRecapFieldInput,
   RECAP_SHEET_FIELDS,
   type DailyFinancialRecapRow,
-} from './financialRecap'
+} from './financialRecapModel'
 
 function makeDailyRow(
   overrides: Partial<DailyFinancialRecapRow> & { id: string; entryDate: string },

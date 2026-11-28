@@ -1,5 +1,4 @@
-import { isExampleRow } from '@/lib/excel/parseUtils'
-import { cellToText, normalizeKey } from './importCells'
+import { cellToText, isExampleRow, normalizeKey } from './importCells'
 import { IMPORT_DATASETS, IMPORT_LIMITS, type ImportDataset, type RawTable } from './importTypes'
 
 export interface ColumnSpec {

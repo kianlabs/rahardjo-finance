@@ -2,10 +2,10 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { PnlView } from '@/lib/finance/calc'
+import { buildPnlStatement, type ExpenseLine, type HppMode } from '@/lib/finance/pnlStatement'
 import { todayIsoDate } from '@/lib/finance/presentation'
 import { formatDateIndonesian } from '@/lib/monthly/dateUtils'
 import { cn } from '@/lib/utils'
-import { buildPnlStatement, type ExpenseLine, type HppMode } from './pnlStatement'
 import { PnlStatementTable } from './PnlStatementTable'
 
 interface PnlStatementCardProps {

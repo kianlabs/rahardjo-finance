@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import { Money } from '@/components/common/Money'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
 import { netProfit } from '@/lib/finance/calc'
+import { type ExpenseLine, type HppMode, type PnlStatement } from '@/lib/finance/pnlStatement'
 import { cn } from '@/lib/utils'
 import { MoneyOrPending } from './formParts'
-import { type ExpenseLine, type HppMode, type PnlStatement } from './pnlStatement'
 
 interface PnlStatementTableProps {
   statement: PnlStatement

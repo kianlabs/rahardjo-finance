@@ -1,42 +1,27 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 
-import { executeBackupNow, listBackupLogs, type BackupLogEntry, type BackupResult } from '@/lib/backup/backupNow'
-import { supabase } from '@/lib/supabase'
+import type { BackupLogEntry, BackupResult } from '@/lib/backup/backupNow'
+import { executeBackupNow } from '@/lib/backup/backupService'
+import { settingsKeys, useBackupLogsQuery } from '@/queries/settings'
+import { errorMessage } from '@/queries/unwrap'
 import { useRestore } from './useRestore'
 
+const EMPTY_LOGS: BackupLogEntry[] = []
+
 export function useBackupLogs() {
-  const [logs, setLogs] = useState<BackupLogEntry[]>([])
-  const [error, setError] = useState<string | null>(null)
+  const queryClient = useQueryClient()
+  const query = useBackupLogsQuery()
 
   const load = useCallback(async () => {
-    try {
-      const result = await listBackupLogs(supabase)
-      setLogs(result)
-      setError(null)
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Gagal memuat riwayat backup.'
-      setError(msg)
-    }
-  }, [])
+    await queryClient.invalidateQueries({ queryKey: settingsKeys.backupLogs() })
+  }, [queryClient])
 
-  useEffect(() => {
-    let cancelled = false
-    listBackupLogs(supabase)
-      .then((result) => {
-        if (cancelled) return
-        setLogs(result)
-        setError(null)
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Gagal memuat riwayat backup.')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return { logs, error, load }
+  return {
+    logs: query.data ?? EMPTY_LOGS,
+    error: query.error ? errorMessage(query.error) : null,
+    load,
+  }
 }
 
 export function useBackupNow(onDone: () => void) {
@@ -49,7 +34,7 @@ export function useBackupNow(onDone: () => void) {
     setError(null)
     setResult(null)
     try {
-      const backup = await executeBackupNow(supabase)
+      const backup = await executeBackupNow()
       setResult(backup)
       onDone()
     } catch (err: unknown) {

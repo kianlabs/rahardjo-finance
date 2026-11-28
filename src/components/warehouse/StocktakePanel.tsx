@@ -1,16 +1,21 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { ClipboardList } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ui/states'
-import { fetchStocktakeFormOptions, listStocktakes, postStocktake } from '@/lib/data/stocktake'
-import type { StocktakeFormOptions, StocktakeSummary } from '@/lib/data/stocktake'
+import { postStocktake } from '@/lib/data/stocktake'
+import type { StocktakeSummary } from '@/lib/data/stocktake'
+import { errorMessage } from '@/queries/unwrap'
+import { useStocktakeOptionsQuery, useStocktakesQuery, warehouseKeys } from '@/queries/warehouse'
 import { PostConfirmDialog } from './receiptPostDialog'
 import { StocktakeForm } from './StocktakeForm'
 import { StocktakeList } from './StocktakeList'
 import { formatDate } from './stocktakeFormat'
+
+const EMPTY_ROWS: StocktakeSummary[] = []
 
 interface StocktakePanelProps {
   showCosts?: boolean
@@ -20,62 +25,50 @@ interface StocktakePanelProps {
 export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelProps) {
   const canManage = true
   void showCosts
-  const [rows, setRows] = useState<StocktakeSummary[]>([])
-  const [options, setOptions] = useState<StocktakeFormOptions | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const queryClient = useQueryClient()
   const [formOpen, setFormOpen] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [postingId, setPostingId] = useState<string | null>(null)
   const [confirmId, setConfirmId] = useState<string | null>(null)
-  const [reloadKey, setReloadKey] = useState(0)
 
-  const reload = useCallback(() => {
-    setLoading(true)
-    setError(null)
-    setReloadKey((key) => key + 1)
-  }, [])
+  const stocktakesQuery = useStocktakesQuery(!canManage)
+  const optionsQuery = useStocktakeOptionsQuery(formOpen)
 
-  useEffect(() => {
-    let cancelled = false
-    async function loadData() {
-      const listResult = await listStocktakes(!canManage)
-      if (cancelled) return
-      if (!listResult.error) setRows(listResult.data || [])
-      setError(listResult.error)
-      setLoading(false)
+  const rows = stocktakesQuery.data ?? EMPTY_ROWS
+  const options = optionsQuery.data ?? null
+  const loading = stocktakesQuery.isPending
+  const queryFailure = stocktakesQuery.error ?? (formOpen ? optionsQuery.error : null)
+  const error = actionError ?? (queryFailure ? errorMessage(queryFailure) : null)
+  const sheetOpen = formOpen && (!optionsQuery.isError || optionsQuery.isFetching)
+
+  function reload() {
+    setActionError(null)
+    void stocktakesQuery.refetch()
+    if (formOpen && optionsQuery.isError) {
+      void optionsQuery.refetch()
     }
-    void loadData()
-    return () => {
-      cancelled = true
-    }
-  }, [canManage, reloadKey])
+  }
 
-  async function openForm() {
-    setError(null)
+  function openForm() {
+    setActionError(null)
     setFormOpen(true)
-    if (options) return
-    const result = await fetchStocktakeFormOptions()
-    if (result.error || !result.data) {
-      setOptions(null)
-      setFormOpen(false)
-      setError(result.error || 'Gagal memuat form stok opname.')
-      return
+    if (optionsQuery.isError) {
+      void optionsQuery.refetch()
     }
-    setOptions(result.data)
   }
 
   async function handlePost(stocktakeId: string) {
-    setError(null)
+    setActionError(null)
     setPostingId(stocktakeId)
     const result = await postStocktake(stocktakeId)
     setPostingId(null)
     setConfirmId(null)
     if (!result.success) {
-      setError(result.error || 'Gagal memposting stok opname.')
+      setActionError(result.error || 'Gagal memposting stok opname.')
       return
     }
     toast.success('Stok opname berhasil diposting. Selisih tercatat sebagai mutasi.')
-    reload()
+    void queryClient.invalidateQueries({ queryKey: warehouseKeys.stocktakes() })
     onPosted?.()
   }
 
@@ -93,7 +86,7 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
         </CardDescription>
         {canManage && (
           <CardAction>
-            <Button onClick={() => void openForm()}>
+            <Button onClick={openForm}>
               <ClipboardList />
               Catat stok opname
             </Button>
@@ -122,13 +115,13 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
             }}
           />
           <StocktakeForm
-            open={formOpen}
+            open={sheetOpen}
             options={options}
             onClose={() => setFormOpen(false)}
             onCreated={(message) => {
               setFormOpen(false)
               toast.success(message)
-              reload()
+              void queryClient.invalidateQueries({ queryKey: warehouseKeys.stocktakes() })
             }}
           />
         </>

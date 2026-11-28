@@ -12,6 +12,46 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /node_modules\/(react|react-dom|react-router|scheduler)\//,
+              priority: 30,
+            },
+            {
+              name: 'vendor-supabase',
+              test: /node_modules\/@supabase\//,
+              priority: 25,
+            },
+            {
+              name: 'vendor-query',
+              test: /node_modules\/@tanstack\/(react-query|query-core)\//,
+              priority: 22,
+            },
+            {
+              name: 'vendor-table',
+              test: /node_modules\/@tanstack\/(react-table|table-core)\//,
+              priority: 20,
+            },
+            {
+              name: 'vendor-charts',
+              test: /node_modules\/(recharts|d3-[a-z-]+|victory-vendor)\//,
+              priority: 20,
+            },
+            {
+              name: 'vendor-radix',
+              test: /node_modules\/(@radix-ui|radix-ui)\//,
+              priority: 15,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     exclude: [
       ...configDefaults.exclude,

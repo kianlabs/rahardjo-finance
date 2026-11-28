@@ -1,15 +1,20 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { PackagePlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ui/states'
-import { fetchReceiptFormOptions, listRecentReceipts, postGoodsReceipt } from '@/lib/data/receipts'
-import type { ReceiptFormOptions, ReceiptSummary } from '@/lib/data/receipts'
+import { postGoodsReceipt } from '@/lib/data/receipts'
+import type { ReceiptSummary } from '@/lib/data/receipts'
+import { errorMessage } from '@/queries/unwrap'
+import { useReceiptOptionsQuery, useReceiptsQuery, warehouseKeys } from '@/queries/warehouse'
 import { ReceiptForm } from './receiptForm'
 import { ReceiptList } from './receiptList'
 import { PostConfirmDialog } from './receiptPostDialog'
+
+const EMPTY_RECEIPTS: ReceiptSummary[] = []
 
 interface ReceiptPanelProps {
   showCosts?: boolean
@@ -17,52 +22,40 @@ interface ReceiptPanelProps {
 }
 
 export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps) {
-  const [receipts, setReceipts] = useState<ReceiptSummary[]>([])
-  const [options, setOptions] = useState<ReceiptFormOptions | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const queryClient = useQueryClient()
+  const receiptsQuery = useReceiptsQuery()
+  const optionsQuery = useReceiptOptionsQuery()
+  const [actionError, setActionError] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [postingId, setPostingId] = useState<string | null>(null)
   const [confirmId, setConfirmId] = useState<string | null>(null)
-  const [reloadKey, setReloadKey] = useState(0)
 
-  const reload = useCallback(() => {
-    setLoading(true)
-    setError(null)
-    setReloadKey((key) => key + 1)
-  }, [])
+  const receipts = receiptsQuery.data ?? EMPTY_RECEIPTS
+  const options = optionsQuery.data ?? null
+  const loading = receiptsQuery.isPending || optionsQuery.isPending
+  const queryFailure = receiptsQuery.error ?? optionsQuery.error
+  const error = actionError ?? (queryFailure ? errorMessage(queryFailure) : null)
 
-  useEffect(() => {
-    let cancelled = false
-    async function loadData() {
-      const [listResult, optionsResult] = await Promise.all([listRecentReceipts(), fetchReceiptFormOptions()])
-      if (cancelled) return
-      if (!listResult.error) setReceipts(listResult.data || [])
-      if (optionsResult.error) setOptions(null)
-      else setOptions(optionsResult.data)
-      setError(listResult.error || optionsResult.error)
-      setLoading(false)
-    }
-    void loadData()
-    return () => {
-      cancelled = true
-    }
-  }, [reloadKey])
+  function reload() {
+    setActionError(null)
+    void receiptsQuery.refetch()
+    void optionsQuery.refetch()
+  }
 
   async function handlePost(receiptId: string) {
-    setError(null)
+    setActionError(null)
     setPostingId(receiptId)
     const result = await postGoodsReceipt(receiptId)
     setPostingId(null)
     setConfirmId(null)
     if (!result.success) {
-      setError(result.error || 'Gagal memposting penerimaan barang.')
+      setActionError(result.error || 'Gagal memposting penerimaan barang.')
       return
     }
     const posted = receipts.find((receipt) => receipt.id === receiptId)
     const label = posted?.receiptNumber ? `Penerimaan ${posted.receiptNumber}` : 'Penerimaan'
     toast.success(`${label} berhasil diposting.`)
-    reload()
+    void queryClient.invalidateQueries({ queryKey: warehouseKeys.receipts() })
     onPosted?.()
   }
 
@@ -78,7 +71,7 @@ export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps)
         <CardAction>
           <Button
             onClick={() => {
-              setError(null)
+              setActionError(null)
               setFormOpen(true)
             }}
             disabled={!options}
@@ -117,7 +110,7 @@ export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps)
           onCreated={(message) => {
             setFormOpen(false)
             toast.success(message)
-            reload()
+            void queryClient.invalidateQueries({ queryKey: warehouseKeys.receipts() })
           }}
         />
       )}

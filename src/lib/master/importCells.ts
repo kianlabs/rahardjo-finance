@@ -28,6 +28,14 @@ export function normalizeKey(value: unknown): string {
     .trim()
 }
 
+/** Returns true when any cell marks the row as a [CONTOH] example row. */
+export function isExampleRow(row: unknown[]): boolean {
+  return row.some((cell) => {
+    const text = cellToText(cell) ?? ''
+    return /^\[?contoh\]?(\s|:|-|$)/i.test(text) || /\[\s*contoh\s*\]/i.test(text)
+  })
+}
+
 /** Case-insensitive comparison key for names and codes. */
 export function nameKey(value: string): string {
   return value.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()

@@ -1,6 +1,14 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 
-import { EMPTY_HPP_ERROR, listBudgetLines, listExpenseCategories, listExpenses, loadMonthClose } from '@/lib/finance/api'
+import {
+  EMPTY_HPP_ERROR,
+  listBudgetLines,
+  listExpenseCategories,
+  listExpenses,
+  listPurchaseOptions,
+  listPurchases,
+  loadMonthClose,
+} from '@/lib/finance/api'
 import { listDailyFinancialRecaps } from '@/lib/finance/financialRecap'
 import { listMonthlyPurchaseItems, listMonthlyPurchases } from '@/lib/finance/monthlyPurchase'
 import { listMonthlyRevenues } from '@/lib/finance/revenue'
@@ -19,6 +27,8 @@ export const financeKeys = {
   warehouseStocks: (yearMonth: string) => ['finance', 'warehouse-stocks', yearMonth] as const,
   categories: () => ['finance', 'categories'] as const,
   budget: (yearMonth: string) => ['finance', 'budget', yearMonth] as const,
+  purchases: () => ['finance', 'purchases'] as const,
+  purchaseOptions: () => ['finance', 'purchase-options'] as const,
 }
 
 /** Months without data fail the same way every time, so only transient errors are retried once. */
@@ -137,5 +147,19 @@ export function useWarehouseStocksQuery(yearMonth: string) {
   return useQuery({
     queryKey: financeKeys.warehouseStocks(yearMonth),
     queryFn: () => unwrap(listWarehouseStocks(yearMonth), 'Gagal memuat data stok gudang'),
+  })
+}
+
+export function usePurchasesQuery() {
+  return useQuery({
+    queryKey: financeKeys.purchases(),
+    queryFn: () => unwrap(listPurchases(), 'Gagal memuat pembelian'),
+  })
+}
+
+export function usePurchaseOptionsQuery() {
+  return useQuery({
+    queryKey: financeKeys.purchaseOptions(),
+    queryFn: () => unwrap(listPurchaseOptions(), 'Gagal memuat opsi pembelian'),
   })
 }

@@ -1,56 +1,27 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
-import { fetchAuditTrail, type AuditRecord } from '@/lib/audit/auditLog'
-import { supabase } from '@/lib/supabase'
+import type { AuditRecord } from '@/lib/audit/auditLog'
+import { ALL_MOVEMENT_TYPES, useAuditTrailQuery } from '@/queries/settings'
+import { errorMessage } from '@/queries/unwrap'
 
-export const ALL_MOVEMENT_TYPES = 'ALL'
+export { ALL_MOVEMENT_TYPES }
+
+const EMPTY_RECORDS: AuditRecord[] = []
 
 export function useAuditTrail() {
-  const [records, setRecords] = useState<AuditRecord[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [movementType, setMovementTypeState] = useState<string>(ALL_MOVEMENT_TYPES)
-  const [refreshTrigger, setRefreshTrigger] = useState(0)
+  const [movementType, setMovementType] = useState<string>(ALL_MOVEMENT_TYPES)
+  const query = useAuditTrailQuery(movementType)
 
-  const refresh = () => {
-    setIsLoading(true)
-    setError(null)
-    setRefreshTrigger((prev) => prev + 1)
+  const refresh = useCallback(() => {
+    void query.refetch()
+  }, [query])
+
+  return {
+    records: query.data ?? EMPTY_RECORDS,
+    isLoading: query.isFetching,
+    error: query.error ? errorMessage(query.error) : null,
+    movementType,
+    setMovementType,
+    refresh,
   }
-
-  const setMovementType = (value: string) => {
-    setIsLoading(true)
-    setMovementTypeState(value)
-  }
-
-  useEffect(() => {
-    let isCancelled = false
-
-    fetchAuditTrail(supabase, {
-      limit: 100,
-      movementType: movementType !== ALL_MOVEMENT_TYPES ? movementType : undefined,
-    })
-      .then((res) => {
-        if (isCancelled) return
-        if (res.error) {
-          setError(res.error)
-        } else {
-          setRecords(res.data || [])
-        }
-      })
-      .catch((err: unknown) => {
-        if (isCancelled) return
-        const msg = err instanceof Error ? err.message : 'Terjadi kesalahan saat memuat audit log.'
-        setError(msg)
-      })
-      .finally(() => {
-        if (!isCancelled) setIsLoading(false)
-      })
-
-    return () => {
-      isCancelled = true
-    }
-  }, [movementType, refreshTrigger])
-
-  return { records, isLoading, error, movementType, setMovementType, refresh }
 }

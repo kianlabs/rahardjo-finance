@@ -1,12 +1,12 @@
 import { useState } from 'react'
 
 import type { PnlView } from '@/lib/finance/calc'
+import { groupMonthExpenses, otherExpenseLines, type HppMode } from '@/lib/finance/pnlStatement'
 import { useExpensesQuery } from '@/queries/finance'
 import { HppComparisonCard } from './HppComparisonCard'
 import { PnlBreakdownCard } from './PnlBreakdownCard'
 import { PnlKpiRow } from './PnlKpiRow'
 import { PnlStatementCard } from './PnlStatementCard'
-import { groupMonthExpenses, otherExpenseLines, type HppMode } from './pnlStatement'
 import { RevenueTrendCard } from './RevenueTrendCard'
 
 interface FinancePnlSectionProps {

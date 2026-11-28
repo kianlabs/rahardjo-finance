@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildPnlView, netProfit } from '@/lib/finance/calc'
-import type { ExpenseRow } from '@/lib/finance/api'
+import type { ExpenseRow } from './api'
+import { buildPnlView, netProfit } from './calc'
 import { buildPnlStatement, groupMonthExpenses } from './pnlStatement'
 
 describe('pnlStatement — pajak manual tanpa double-count', () => {

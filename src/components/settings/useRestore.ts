@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent } from 'react'
 
-import { executeRestore, validateBackupPayload, type RestoreSummary } from '@/lib/backup/backupNow'
-import { supabase } from '@/lib/supabase'
+import { validateBackupPayload, type RestoreSummary } from '@/lib/backup/backupNow'
+import { executeRestore } from '@/lib/backup/backupService'
 
 export interface RestorePreview {
   timestamp: string
@@ -67,7 +67,7 @@ export function useRestore(onDone: () => void) {
     setError(null)
     setSummary(null)
     try {
-      const result = await executeRestore(supabase, json)
+      const result = await executeRestore(json)
       setSummary(result)
       setConfirmed(false)
       onDone()

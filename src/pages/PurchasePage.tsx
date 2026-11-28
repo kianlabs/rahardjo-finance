@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Info, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -11,46 +11,34 @@ import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ErrorState, Skeleton } from '@/components/ui/states'
-import {
-  listPurchaseOptions,
-  listPurchases,
-  updatePurchaseStatus,
-  type NamedOption,
-  type PurchaseRow,
-} from '@/lib/finance/api'
+import { updatePurchaseStatus, type NamedOption, type PurchaseRow } from '@/lib/finance/api'
 import { financeListEmpty } from '@/lib/finance/gaps'
+import { usePurchaseOptionsQuery, usePurchasesQuery } from '@/queries/finance'
+import { errorMessage } from '@/queries/unwrap'
+
+const EMPTY_OPTIONS: NamedOption[] = []
+const EMPTY_PURCHASES: PurchaseRow[] = []
 
 export function PurchasePage() {
-  const [vendors, setVendors] = useState<NamedOption[]>([])
-  const [items, setItems] = useState<NamedOption[]>([])
-  const [purchases, setPurchases] = useState<PurchaseRow[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [reloadKey, setReloadKey] = useState(0)
   const [createOpen, setCreateOpen] = useState(false)
   const [paymentId, setPaymentId] = useState<string | null>(null)
+  const optionsQuery = usePurchaseOptionsQuery()
+  const purchasesQuery = usePurchasesQuery()
   const invalidateFinance = useInvalidateFinance()
 
-  useEffect(() => {
-    let cancelled = false
-    async function load() {
-      setIsLoading(true)
-      const [optionsResult, purchaseResult] = await Promise.all([listPurchaseOptions(), listPurchases()])
-      if (cancelled) return
-      setVendors(optionsResult.data?.vendors ?? [])
-      setItems(optionsResult.data?.items ?? [])
-      setPurchases(purchaseResult.data ?? [])
-      setError(optionsResult.error || purchaseResult.error)
-      setIsLoading(false)
-    }
-    void load()
-    return () => {
-      cancelled = true
-    }
-  }, [reloadKey])
+  const vendors = optionsQuery.data?.vendors ?? EMPTY_OPTIONS
+  const items = optionsQuery.data?.items ?? EMPTY_OPTIONS
+  const purchases = purchasesQuery.data ?? EMPTY_PURCHASES
+  const isLoading = optionsQuery.isPending || purchasesQuery.isPending
+  const failure = optionsQuery.error ?? purchasesQuery.error
+  const error = failure ? errorMessage(failure) : null
+
+  function retry() {
+    void optionsQuery.refetch()
+    void purchasesQuery.refetch()
+  }
 
   function handleChanged() {
-    setReloadKey((value) => value + 1)
     invalidateFinance()
   }
 
@@ -65,7 +53,6 @@ export function PurchasePage() {
             return
           }
           toast.success('Status pembelian diperbarui')
-          setReloadKey((value) => value + 1)
           invalidateFinance()
         },
       }),
@@ -84,7 +71,7 @@ export function PurchasePage() {
           <strong className="font-medium text-foreground">Pembelian</strong> mencatat Purchase Order (PO) &amp; pelunasan pembayaran vendor — tidak otomatis menambah stok gudang atau HPP (gunakan menu Belanja Bulanan untuk budget &amp; realisasi bahan baku).
         </span>
       </p>
-      {error && <ErrorState message={error} onRetry={() => setReloadKey((value) => value + 1)} />}
+      {error && <ErrorState message={error} onRetry={retry} />}
       {isLoading && purchases.length === 0 ? (
         <div className="grid gap-4 sm:grid-cols-3">
           {[0, 1, 2].map((key) => (
