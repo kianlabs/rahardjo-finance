@@ -31,14 +31,6 @@ cleanup() {
 trap cleanup EXIT
 
 echo "Menunggu Postgres siap..."
-for _ in $(seq 1 60); do
-  if docker exec "$CONTAINER" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
-    break
-  fi
-  sleep 1
-done
-docker exec "$CONTAINER" pg_isready -U postgres -d postgres >/dev/null
-
 # The image runs a temporary server for initdb and then restarts, so pg_isready can pass
 # just before that restart. Wait until real queries succeed three times in a row.
 ok=0
@@ -51,6 +43,10 @@ for _ in $(seq 1 60); do
   fi
   sleep 1
 done
+if [ "$ok" -lt 3 ]; then
+  echo "ERROR: Postgres gagal siap dalam 60 detik." >&2
+  exit 1
+fi
 
 psql_file() {
   echo "== $1 =="
