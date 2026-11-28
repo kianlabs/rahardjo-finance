@@ -500,10 +500,10 @@ export function buildPnlExportSheets(
       'Dihitung dari Laba Kotor',
     ],
     [
-      `Pajak (${formatRateLabel(pnl.taxRate, '10%')})`,
-      actual.tax ?? 'Belum dihitung',
-      scenario.tax ?? 'Belum dihitung',
-      'Dihitung dari Laba Kotor',
+      'Pajak',
+      actual.tax,
+      scenario.tax,
+      'Total pajak dari input Rekapan Keuangan',
     ],
     [
       'Laba Setelah Insentif & Pajak',

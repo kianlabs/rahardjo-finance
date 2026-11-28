@@ -212,7 +212,7 @@ export function buildPnlExpenseTemplateSheets(defaultYearMonth: string): ExcelSh
     },
     buildGuideSheet('HPP & Laba Rugi (Pengeluaran Tidak Langsung)', [
       `Kolom wajib: Tanggal (YYYY-MM-DD, harus di bulan ${defaultYearMonth}), Kategori Pengeluaran (harus terdaftar & aktif), dan Nominal (> 0).`,
-      'Pendapatan Kotor, HPP aktual (Weighted Average), Laba Kotor, Insentif 5%, Pajak 10%, dan Laba Bersih tetap dihitung otomatis oleh sistem.',
+      'Pendapatan Kotor, HPP aktual (Weighted Average), Laba Kotor, Insentif 5%, dan Laba Bersih tetap dihitung otomatis oleh sistem; Pajak mengikuti input Rekapan Keuangan.',
     ]),
   ]
 }

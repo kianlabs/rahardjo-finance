@@ -279,7 +279,7 @@ describe('Excel Exporters (write-excel-file + read-excel-file)', () => {
     expect(totalRow[37]).toBe(23) // Total Pemakaian
   })
 
-  it('exports HPP & Laba Rugi complete table with Aktual + Skenario 40%, Insentif 5%, Pajak 10%, Laba Bersih', async () => {
+  it('exports HPP & Laba Rugi complete table with Aktual + Skenario 40%, Insentif 5%, Pajak manual, Laba Bersih', async () => {
     const pnl = buildPnlView({
       recordedRevenue: 50000000,
       comparison40: 20000000,
@@ -293,7 +293,7 @@ describe('Excel Exporters (write-excel-file + read-excel-file)', () => {
         },
       ],
       incentiveRate: 0.05,
-      taxRate: 0.1,
+      tax: 1000000,
       otherExpenses: 5000000,
     })
 
@@ -308,14 +308,14 @@ describe('Excel Exporters (write-excel-file + read-excel-file)', () => {
     expect(labels.some((l) => l.includes('Laba Kotor'))).toBe(true)
     expect(labels.some((l) => l.includes('Total Pengeluaran Tidak Langsung'))).toBe(true)
     expect(labels.some((l) => l.includes('Insentif (5.0%)'))).toBe(true)
-    expect(labels.some((l) => l.includes('Pajak (10.0%)'))).toBe(true)
+    expect(labels.some((l) => l === 'Pajak')).toBe(true)
 
     const netRow = raw[raw.length - 1]
     expect(netRow[0]).toBe('Laba Bersih')
-    // Actual: 50M - 15M = 35M gross; insentif 5% = 1.75M; pajak 10% = 3.5M; after = 29.75M; - 5M exp = 24.75M
-    expect(netRow[1]).toBe(24750000)
-    // Scenario 40%: 50M - 20M = 30M gross; insentif 1.5M; pajak 3M; after = 25.5M; - 5M exp = 20.5M
-    expect(netRow[2]).toBe(20500000)
+    // Actual: 50M - 15M = 35M gross; insentif 5% = 1.75M; pajak manual = 1M; after = 32.25M; - 5M exp = 27.25M
+    expect(netRow[1]).toBe(27250000)
+    // Scenario 40%: 50M - 20M = 30M gross; insentif 1.5M; pajak manual = 1M; after = 27.5M; - 5M exp = 22.5M
+    expect(netRow[2]).toBe(22500000)
   })
 })
 

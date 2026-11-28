@@ -10,26 +10,24 @@ import { formatPercentFromRate } from '@/lib/finance/money'
 import { ratePercentSchema } from '@/lib/finance/schema'
 import { fieldInputClass, FormAlert, FormField } from './formParts'
 
-type RateKey = 'incentive_rate' | 'tax_rate'
+type RateKey = 'incentive_rate'
 
 interface RateSettingsDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   incentiveRate: number | null
-  taxRate: number | null
   onSaved: () => void
 }
 
 const RATE_FIELDS: { key: RateKey; label: string; placeholder: string; toastLabel: string }[] = [
   { key: 'incentive_rate', label: 'Tarif insentif (%)', placeholder: 'Contoh: 5', toastLabel: 'Tarif insentif' },
-  { key: 'tax_rate', label: 'Tarif pajak (%)', placeholder: 'Contoh: 10', toastLabel: 'Tarif pajak' },
 ]
 
-export function RateSettingsDialog({ open, onOpenChange, incentiveRate, taxRate, onSaved }: RateSettingsDialogProps) {
-  const [values, setValues] = useState<Record<RateKey, string>>({ incentive_rate: '', tax_rate: '' })
+export function RateSettingsDialog({ open, onOpenChange, incentiveRate, onSaved }: RateSettingsDialogProps) {
+  const [values, setValues] = useState<Record<RateKey, string>>({ incentive_rate: '' })
   const [savingKey, setSavingKey] = useState<RateKey | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
-  const current: Record<RateKey, number | null> = { incentive_rate: incentiveRate, tax_rate: taxRate }
+  const current: Record<RateKey, number | null> = { incentive_rate: incentiveRate }
 
   async function saveRate(event: FormEvent, key: RateKey, toastLabel: string) {
     event.preventDefault()
@@ -54,8 +52,8 @@ export function RateSettingsDialog({ open, onOpenChange, incentiveRate, taxRate,
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Atur tarif insentif dan pajak</DialogTitle>
-          <DialogDescription>Persentase dipotong dari laba kotor. Pengeluaran lain tidak ikut dipotong.</DialogDescription>
+          <DialogTitle>Atur tarif insentif</DialogTitle>
+          <DialogDescription>Persentase insentif dipotong dari laba kotor. Pajak diambil dari input Rekapan Keuangan.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           {RATE_FIELDS.map((field) => {

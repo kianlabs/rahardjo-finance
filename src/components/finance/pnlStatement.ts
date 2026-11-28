@@ -1,5 +1,5 @@
 import type { ExpenseRow } from '@/lib/finance/api'
-import type { PnlView } from '@/lib/finance/calc'
+import { isTaxExpenseCategory, roundMoney, type PnlView } from '@/lib/finance/calc'
 import { getMonthDateRange } from '@/lib/monthly/dateUtils'
 
 export type HppMode = 'actual' | 'scenario'
@@ -9,9 +9,9 @@ export interface PnlStatement {
   hpp: number | null
   grossProfit: number | null
   incentiveRate: number | null
-  taxRate: number | null
   incentive: number | null
-  tax: number | null
+  /** Pajak manual dari Rekapan Keuangan (baris expenses kategori 'Pajak'). */
+  tax: number
   /** Laba kotor − insentif − pajak. Pengeluaran lain tidak dipotong. */
   afterIncentiveAndTax: number | null
 }
@@ -28,7 +28,6 @@ export function buildPnlStatement(pnl: PnlView, mode: HppMode): PnlStatement {
       hpp: pnl.actualHpp,
       grossProfit: pnl.grossProfit,
       incentiveRate: pnl.incentiveRate,
-      taxRate: pnl.taxRate,
       incentive: pnl.incentive,
       tax: pnl.tax,
       afterIncentiveAndTax: pnl.profitAfterIncentiveAndTax,
@@ -37,16 +36,15 @@ export function buildPnlStatement(pnl: PnlView, mode: HppMode): PnlStatement {
   const hpp = Math.round(revenue * 0.4)
   const grossProfit = revenue - hpp
   const incentive = pnl.incentiveRate === null ? null : Math.round(grossProfit * pnl.incentiveRate)
-  const tax = pnl.taxRate === null ? null : Math.round(grossProfit * pnl.taxRate)
+  const tax = pnl.tax
   return {
     revenue,
     hpp,
     grossProfit,
     incentiveRate: pnl.incentiveRate,
-    taxRate: pnl.taxRate,
     incentive,
     tax,
-    afterIncentiveAndTax: incentive === null || tax === null ? null : grossProfit - incentive - tax,
+    afterIncentiveAndTax: incentive === null ? null : roundMoney(grossProfit - incentive - tax),
   }
 }
 
@@ -57,10 +55,11 @@ export interface ExpenseLine {
 }
 
 /**
- * Pengeluaran lain per kategori for the month. Falls back to the month-close total
+ * Pengeluaran lain per kategori for the month (mengecualikan kategori 'Pajak'
+ * karena Pajak ditampilkan pada baris terpisah). Falls back to the month-close total
  * when the per-category breakdown is unavailable (same source table).
  */
-/** Sum of expenses per category inside the month, largest first. */
+/** Sum of expenses per category inside the month (excluding 'Pajak'), largest first. */
 export function groupMonthExpenses(expenses: ExpenseRow[], yearMonth: string): ExpenseLine[] {
   let range: { startDate: string; endDateExclusive: string }
   try {
@@ -71,6 +70,7 @@ export function groupMonthExpenses(expenses: ExpenseRow[], yearMonth: string): E
   const grouped = new Map<string, number>()
   for (const expense of expenses) {
     if (expense.expenseDate < range.startDate || expense.expenseDate >= range.endDateExclusive) continue
+    if (isTaxExpenseCategory(expense.categoryName)) continue
     grouped.set(expense.categoryName, (grouped.get(expense.categoryName) ?? 0) + expense.amount)
   }
   return [...grouped.entries()].map(([label, total]) => ({ label, total })).sort((a, b) => b.total - a.total)

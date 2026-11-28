@@ -1,6 +1,14 @@
 import { getMonthDateRange } from '../monthly/dateUtils'
 import { supabase } from '../supabase'
-import { budgetRemaining, buildPnlView, purchaseSettlement, roundMoney, type HppItemView, type PnlView } from './calc'
+import {
+  budgetRemaining,
+  buildPnlView,
+  isTaxExpenseCategory,
+  purchaseSettlement,
+  roundMoney,
+  type HppItemView,
+  type PnlView,
+} from './calc'
 import { applyMonthlyWacFallback, computeMonthlyWacSnapshot, type PurchaseCostEntry } from './hpp'
 import { readNumeric } from './money'
 import { getGrossRevenue, periodDateToYearMonth } from './revenue'
@@ -508,7 +516,7 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
     supabase.rpc('get_hpp_month', { p_month: range.startDate }),
     supabase
       .from('expenses')
-      .select('amount')
+      .select('amount, expense_categories(name)')
       .gte('expense_date', range.startDate)
       .lt('expense_date', range.endDateExclusive),
     supabase.from('application_settings').select('key, numeric_value'),
@@ -517,7 +525,7 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
 
   if (hppRes.error) return { data: null, error: formatDbError(hppRes.error, 'Gagal memuat HPP bulan ini.') }
   if (expenseRes.error) return { data: null, error: formatDbError(expenseRes.error, 'Gagal memuat pengeluaran bulan ini.') }
-  if (settingsRes.error) return { data: null, error: formatDbError(settingsRes.error, 'Gagal memuat tarif insentif dan pajak.') }
+  if (settingsRes.error) return { data: null, error: formatDbError(settingsRes.error, 'Gagal memuat tarif insentif.') }
   if (grossRevenueRes.error) return { data: null, error: grossRevenueRes.error }
 
   const hppRows = (hppRes.data ?? []) as HppRpcRow[]
@@ -590,18 +598,28 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
   }
 
   let otherExpenses = 0
+  let tax = 0
   for (const expense of expenseRes.data ?? []) {
     const amount = requireNumber(expense.amount)
     if (amount === null) return { data: null, error: 'Jumlah pengeluaran dari database tidak bisa dibaca.' }
-    otherExpenses += amount
+    const categoryName = relationName(
+      expense.expense_categories as { name: string } | { name: string }[] | null,
+    )
+    if (isTaxExpenseCategory(categoryName)) {
+      tax += amount
+    } else {
+      otherExpenses += amount
+    }
   }
+  otherExpenses = roundMoney(otherExpenses)
+  tax = roundMoney(tax)
 
   const settings = new Map<string, number>()
   for (const setting of settingsRes.data ?? []) {
     const key = settingKeySchema.safeParse(setting.key)
     const value = requireNumber(setting.numeric_value)
     if (!key.success || value === null) {
-      return { data: null, error: 'Tarif insentif atau pajak dari database tidak bisa dibaca.' }
+      return { data: null, error: 'Tarif insentif dari database tidak bisa dibaca.' }
     }
     settings.set(key.data, value)
   }
@@ -613,7 +631,7 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
         comparison40,
         items,
         incentiveRate: settings.get('incentive_rate') ?? null,
-        taxRate: settings.get('tax_rate') ?? null,
+        tax,
         otherExpenses,
       }),
     },

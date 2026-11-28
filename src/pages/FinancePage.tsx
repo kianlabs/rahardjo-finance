@@ -141,7 +141,6 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
           open={showSettings}
           onOpenChange={setShowSettings}
           incentiveRate={pnl?.incentiveRate ?? null}
-          taxRate={pnl?.taxRate ?? null}
           onSaved={invalidateFinance}
         />
       )}

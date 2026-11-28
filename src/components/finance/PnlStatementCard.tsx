@@ -20,7 +20,7 @@ interface PnlStatementCardProps {
 
 export function PnlStatementCard({ pnl, monthLabel, mode, onModeChange, expenseLines, className }: PnlStatementCardProps) {
   const statement = buildPnlStatement(pnl, mode)
-  const ratesSet = pnl.incentiveRate !== null && pnl.taxRate !== null
+  const ratesSet = pnl.incentiveRate !== null
   return (
     <Card className={cn('gap-4', className)}>
       <CardHeader>
@@ -60,8 +60,8 @@ export function PnlStatementCard({ pnl, monthLabel, mode, onModeChange, expenseL
       </CardContent>
       <CardFooter className="text-xs text-muted-foreground">
         {ratesSet
-          ? `Insentif ${formatPercentFromRate(pnl.incentiveRate ?? 0)} dan pajak ${formatPercentFromRate(pnl.taxRate ?? 0)} dihitung dari laba kotor dan bisa diubah lewat Atur tarif. Laba bersih = laba kotor − biaya operasional − insentif − pajak.`
-          : 'Tarif insentif atau pajak belum diatur, jadi laba bersih belum bisa dihitung. Atur lewat tombol Atur tarif.'}
+          ? `Insentif ${formatPercentFromRate(pnl.incentiveRate ?? 0)} dihitung dari laba kotor (bisa diubah lewat Atur tarif). Pajak diambil dari input Rekapan Keuangan. Laba bersih = laba kotor − biaya operasional − insentif − pajak.`
+          : 'Tarif insentif belum diatur, jadi laba bersih belum bisa dihitung. Atur lewat tombol Atur tarif.'}
       </CardFooter>
     </Card>
   )

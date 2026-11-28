@@ -157,8 +157,7 @@ export function buildFinanceSummaryTable(pnl: PnlView, monthLabel?: string): Exp
     ['Laba Kotor', pnl.grossProfit ?? 'Belum dihitung', 'Pendapatan kotor dikurangi HPP aktual'],
     ['Tarif Insentif', ratePercent(pnl.incentiveRate), 'Persentase insentif dari laba kotor'],
     ['Insentif', pnl.incentive ?? 'Belum dihitung', 'Nominal insentif'],
-    ['Tarif Pajak', ratePercent(pnl.taxRate), 'Persentase pajak dari laba kotor'],
-    ['Pajak', pnl.tax ?? 'Belum dihitung', 'Nominal pajak'],
+    ['Pajak', pnl.tax, 'Total pajak dari input Rekapan Keuangan'],
     [
       'Laba Setelah Insentif dan Pajak',
       pnl.profitAfterIncentiveAndTax ?? 'Belum dihitung',

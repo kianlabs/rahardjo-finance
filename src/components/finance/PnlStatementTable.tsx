@@ -75,7 +75,7 @@ export function PnlStatementTable({ statement, mode, expenseLines }: PnlStatemen
 
         <SectionRow>Insentif dan pajak</SectionRow>
         <LineRow label={rateLabel('Insentif', statement.incentiveRate)} value={<MoneyOrPending value={statement.incentive} negative />} />
-        <LineRow label={rateLabel('Pajak', statement.taxRate)} value={<MoneyOrPending value={statement.tax} negative />} />
+        <LineRow label="Pajak (dari Rekapan Keuangan)" value={<MoneyOrPending value={statement.tax} negative />} />
 
         <LineRow label="Laba bersih" value={<MoneyOrPending value={net} />} tone="total" />
       </TableBody>

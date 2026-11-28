@@ -27,7 +27,7 @@ function ProfitCards({ pnl }: { pnl: PnlView }) {
   if (pnl.grossProfit === null) {
     return (
       <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-        Laba kotor, insentif, dan pajak tidak ditampilkan karena HPP aktual belum lengkap. Laba bersih juga tidak ditampilkan.
+        Laba kotor dan insentif tidak ditampilkan karena HPP aktual belum lengkap. Laba bersih juga tidak ditampilkan.
       </p>
     )
   }
@@ -44,9 +44,9 @@ function ProfitCards({ pnl }: { pnl: PnlView }) {
       />
       <KpiCard
         label="Pajak"
-        value={rateValue(pnl.tax, pnl.taxRate, 'Tarif pajak belum ada')}
+        value={<Rupiah value={pnl.tax} />}
         icon={Calculator}
-        hint={pnl.taxRate === null ? undefined : `${formatPercentFromRate(pnl.taxRate)} dari laba kotor`}
+        hint="Total pajak dari input Rekapan Keuangan."
       />
       <KpiCard
         label="Laba kotor setelah insentif dan pajak"

@@ -8,6 +8,12 @@ export interface HppItemView {
 
 export type HppStatus = 'empty' | 'missing_cost' | 'ready'
 
+export const TAX_EXPENSE_CATEGORY_NAME = 'Pajak'
+
+export function isTaxExpenseCategory(categoryName: string | null | undefined): boolean {
+  return (categoryName ?? '').trim().toLowerCase() === TAX_EXPENSE_CATEGORY_NAME.toLowerCase()
+}
+
 export interface PnlView {
   recordedRevenue: number
   comparison40: number
@@ -17,9 +23,9 @@ export interface PnlView {
   actualHpp: number | null
   grossProfit: number | null
   incentiveRate: number | null
-  taxRate: number | null
   incentive: number | null
-  tax: number | null
+  /** Pajak manual dari Rekapan Keuangan (baris expenses kategori 'Pajak'). 0 jika tidak ada input. */
+  tax: number
   profitAfterIncentiveAndTax: number | null
   otherExpenses: number
 }
@@ -69,7 +75,7 @@ export function buildPnlView(input: {
   comparison40: number
   items: HppItemView[]
   incentiveRate: number | null
-  taxRate: number | null
+  tax?: number
   otherExpenses: number
 }): PnlView {
   const missingItemIds = input.items
@@ -89,9 +95,9 @@ export function buildPnlView(input: {
   const grossProfit = actualHpp === null ? null : roundMoney(input.recordedRevenue - actualHpp)
   const incentive =
     grossProfit === null || input.incentiveRate === null ? null : roundMoney(grossProfit * input.incentiveRate)
-  const tax = grossProfit === null || input.taxRate === null ? null : roundMoney(grossProfit * input.taxRate)
+  const tax = roundMoney(input.tax ?? 0)
   const profitAfterIncentiveAndTax =
-    grossProfit === null || incentive === null || tax === null ? null : roundMoney(grossProfit - incentive - tax)
+    grossProfit === null || incentive === null ? null : roundMoney(grossProfit - incentive - tax)
 
   return {
     recordedRevenue: input.recordedRevenue,
@@ -102,7 +108,6 @@ export function buildPnlView(input: {
     actualHpp,
     grossProfit,
     incentiveRate: input.incentiveRate,
-    taxRate: input.taxRate,
     incentive,
     tax,
     profitAfterIncentiveAndTax,

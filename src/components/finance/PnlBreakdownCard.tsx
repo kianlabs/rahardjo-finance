@@ -10,7 +10,7 @@ function buildBreakdown(pnl: PnlView): BarDatum[] {
     pnl.grossProfit === null ? null : { key: 'gross', label: 'Laba kotor', value: pnl.grossProfit, color: 'var(--chart-2)' },
     { key: 'expenses', label: 'Biaya operasional', value: pnl.otherExpenses, color: 'var(--chart-5)' },
     pnl.incentive === null ? null : { key: 'incentive', label: 'Insentif', value: pnl.incentive, color: 'var(--chart-3)' },
-    pnl.tax === null ? null : { key: 'tax', label: 'Pajak', value: pnl.tax, color: 'var(--chart-3)' },
+    { key: 'tax', label: 'Pajak', value: pnl.tax, color: 'var(--chart-3)' },
     net === null
       ? null
       : { key: 'net', label: 'Laba bersih', value: net, color: net < 0 ? 'var(--danger)' : 'var(--success)' },
