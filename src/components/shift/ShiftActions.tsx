@@ -1,11 +1,19 @@
 import { useState } from 'react'
-import { FilePlus, Loader2, Save, Send, Trash2 } from 'lucide-react'
+import { Check, CloudOff, FilePlus, Loader2, Save, Send, Trash2 } from 'lucide-react'
 import { useDensity } from '@/app/density'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { ShiftLineInput, ShiftReportStatus } from '@/lib/shift/calc'
 import { ShiftDeleteDialog } from './ShiftDeleteDialog'
 import { ShiftSubmitDialog } from './ShiftSubmitDialog'
+
+const wibTimeFormatter = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: 'Asia/Jakarta',
+})
 
 interface ShiftActionsProps {
   hasReport: boolean
@@ -14,6 +22,9 @@ interface ShiftActionsProps {
   isOwner: boolean
   canDelete?: boolean
   isSaving: boolean
+  isAutoSaving?: boolean
+  lastSavedAt?: Date | null
+  autoSaveFailed?: boolean
   isSubmitting: boolean
   isDeleting?: boolean
   revenueEntered: boolean
@@ -32,6 +43,9 @@ export function ShiftActions({
   isOwner,
   canDelete = false,
   isSaving,
+  isAutoSaving = false,
+  lastSavedAt = null,
+  autoSaveFailed = false,
   isSubmitting,
   isDeleting = false,
   revenueEntered,
@@ -77,6 +91,26 @@ export function ShiftActions({
           <CardHeader>
             <CardTitle>Simpan atau kirim laporan</CardTitle>
             <CardDescription>Simpan draf selama shift berjalan. Kirim laporan setelah shift selesai.</CardDescription>
+            {(isAutoSaving || autoSaveFailed || lastSavedAt) && (
+              <CardAction>
+                {isAutoSaving ? (
+                  <Badge variant="neutral" role="status" aria-live="polite" className="gap-1.5 font-normal">
+                    <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                    Menyimpan draft…
+                  </Badge>
+                ) : autoSaveFailed ? (
+                  <Badge variant="warn" role="status" aria-live="polite" className="gap-1.5 font-normal">
+                    <CloudOff className="size-3" aria-hidden="true" />
+                    Simpan otomatis tertunda
+                  </Badge>
+                ) : lastSavedAt ? (
+                  <Badge variant="good" role="status" aria-live="polite" className="gap-1.5 font-normal">
+                    <Check className="size-3" aria-hidden="true" />
+                    Draft tersimpan {wibTimeFormatter.format(lastSavedAt)} WIB
+                  </Badge>
+                ) : null}
+              </CardAction>
+            )}
           </CardHeader>
           <CardContent className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
             {canDelete && onDeleteReport && (

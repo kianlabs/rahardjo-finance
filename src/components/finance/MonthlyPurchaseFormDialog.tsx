@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { CurrencyInput } from '@/components/ui/currency-input'
 import {
   Dialog,
   DialogContent,
@@ -264,12 +265,10 @@ export function MonthlyPurchaseFormDialog({
               label="Harga Satuan (Rp)"
               hint="Kosongkan untuk buah"
             >
-              <Input
+              <CurrencyInput
                 id="mp-unit-price"
-                inputMode="decimal"
                 value={unitPrice}
-                onChange={(e) => {
-                  const next = e.target.value
+                onValueChange={(next) => {
                   setUnitPrice(next)
                   syncDefaultCost(plannedQty, next)
                 }}
@@ -306,12 +305,11 @@ export function MonthlyPurchaseFormDialog({
               required
               hint="Bisa menimpa Budget dengan angka aktual"
             >
-              <Input
+              <CurrencyInput
                 id="mp-cost"
-                inputMode="decimal"
                 value={cost}
-                onChange={(e) => {
-                  setCost(e.target.value)
+                onValueChange={(next) => {
+                  setCost(next)
                   setCostTouched(true)
                 }}
                 placeholder="0"

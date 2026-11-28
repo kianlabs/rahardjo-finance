@@ -1,8 +1,16 @@
-import { useMemo, useState } from 'react'
-import { Settings2 } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
+  Settings2,
+} from 'lucide-react'
+import { toast } from 'sonner'
 
-import { ExportMenu } from '@/components/common/ExportMenu'
-import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { FinanceHppSection } from '@/components/finance/FinanceHppSection'
 import { FinancePnlSection } from '@/components/finance/FinancePnlSection'
 import { fieldInputClass } from '@/components/finance/formParts'
@@ -11,14 +19,21 @@ import { groupMonthExpenses, otherExpenseLines } from '@/components/finance/pnlS
 import { RateSettingsDialog } from '@/components/finance/RateSettingsDialog'
 import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { useAuth } from '@/lib/auth/useAuth'
 import { buildPnlExportSheets } from '@/lib/excel/exporters'
 import { downloadWorkbook } from '@/lib/excel/workbook'
-import { EMPTY_HPP_ERROR } from '@/lib/finance/api'
+import { downloadCsv, tablesToCsv } from '@/lib/export/csv'
 import { buildFinanceTables } from '@/lib/export/tables'
+import { EMPTY_HPP_ERROR } from '@/lib/finance/api'
 import { currentJakartaYearMonth } from '@/lib/finance/revenue'
 import { financeViewSections, type FinanceView } from '@/lib/finance/view'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
@@ -29,6 +44,15 @@ import {
 import { errorMessage } from '@/queries/unwrap'
 import type { PageId } from '@/types/navigation'
 
+function shiftYearMonth(yearMonth: string, delta: -1 | 1): string {
+  const [yStr, mStr] = yearMonth.split('-')
+  const year = Number.parseInt(yStr, 10)
+  const month = Number.parseInt(mStr, 10)
+  if (Number.isNaN(year) || Number.isNaN(month)) return currentJakartaYearMonth()
+  if (delta === -1 && month === 1) return `${year - 1}-12`
+  if (delta === 1 && month === 12) return `${year + 1}-01`
+  return `${year}-${String(month + delta).padStart(2, '0')}`
+}
 
 interface FinancePageProps {
   onNavigate?: (page: PageId) => void
@@ -39,12 +63,15 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
   const { profile } = useAuth()
   const isAdmin = profile?.role === 'ADMIN'
   const sections = financeViewSections(view)
+  const currentMonth = currentJakartaYearMonth()
   const [yearMonth, setYearMonth] = useState(currentJakartaYearMonth)
   const monthLabel = formatMonthIndonesian(yearMonth)
   const monthClose = useMonthCloseQuery(yearMonth)
   const expensesQuery = useExpensesQuery()
   const invalidateFinance = useInvalidateFinance()
   const [showSettings, setShowSettings] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const exportLock = useRef(false)
 
   const pnl = monthClose.data?.pnl ?? null
   const error = monthClose.error ? errorMessage(monthClose.error) : null
@@ -54,19 +81,62 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
     return otherExpenseLines(grouped, pnl?.otherExpenses ?? 0)
   }, [expensesQuery.data, yearMonth, pnl?.otherExpenses])
 
-  function handleExportPnlExcel() {
-    if (!isAdmin || !pnl) return
-    return downloadWorkbook(
-      `laba-rugi-${yearMonth}`,
-      buildPnlExportSheets(pnl, yearMonth, expenseLines),
-    )
+  async function handleUnifiedExport(format: 'xlsx' | 'csv') {
+    if (!isAdmin || !pnl || exportLock.current) return
+    exportLock.current = true
+    setExporting(true)
+    try {
+      if (format === 'xlsx') {
+        await downloadWorkbook(
+          `laba-rugi-${yearMonth}`,
+          buildPnlExportSheets(pnl, yearMonth, expenseLines),
+        )
+      } else {
+        const tables = buildFinanceTables(pnl, monthLabel)
+        downloadCsv(`laporan-keuangan-${yearMonth}.csv`, tablesToCsv(tables))
+      }
+    } catch {
+      toast.error('Gagal membuat file ekspor. Coba lagi.')
+    } finally {
+      exportLock.current = false
+      setExporting(false)
+    }
   }
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Label htmlFor={`finance-month-${view}`}>Periode</Label>
+          <div className="inline-flex items-center rounded-md border bg-background p-0.5">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setYearMonth((prev) => shiftYearMonth(prev, -1))}
+              aria-label="Bulan sebelumnya"
+            >
+              <ChevronLeft className="size-4" />
+            </Button>
+            <Button
+              type="button"
+              variant={yearMonth === currentMonth ? 'secondary' : 'ghost'}
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={() => setYearMonth(currentMonth)}
+            >
+              Bulan Ini
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setYearMonth((prev) => shiftYearMonth(prev, 1))}
+              aria-label="Bulan berikutnya"
+            >
+              <ChevronRight className="size-4" />
+            </Button>
+          </div>
           <Input
             id={`finance-month-${view}`}
             type="month"
@@ -77,26 +147,36 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
         </div>
         {isAdmin && (
           <div className="flex flex-wrap items-center gap-2">
-            <ExcelToolbar
-              onExport={handleExportPnlExcel}
-              exportDisabled={!pnl || isLoading}
-              exportLabel="Ekspor Excel"
-              canImport={false}
-            />
-            {sections.showToolbar && (
-              <>
-                <ExportMenu
-                  label="Ekspor laporan"
-                  filename={`laporan-keuangan-${yearMonth}`}
-                  getTables={() => (pnl ? buildFinanceTables(pnl, monthLabel) : [])}
-                  disabled={!pnl || isLoading}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
                   className="h-9"
-                />
-                <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
-                  <Settings2 />
-                  Atur insentif
+                  disabled={!pnl || isLoading || exporting}
+                  aria-busy={exporting}
+                >
+                  {exporting ? <Loader2 className="animate-spin" /> : <Download />}
+                  {exporting ? 'Ekspor…' : sections.showToolbar ? 'Ekspor laporan' : 'Ekspor'}
+                  <ChevronDown className="opacity-60" />
                 </Button>
-              </>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => void handleUnifiedExport('xlsx')}>
+                  <FileSpreadsheet />
+                  Excel (.xlsx)
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void handleUnifiedExport('csv')}>
+                  <FileText />
+                  CSV
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {sections.showToolbar && (
+              <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
+                <Settings2 />
+                Atur insentif
+              </Button>
             )}
           </div>
         )}

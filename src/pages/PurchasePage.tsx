@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Info, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { DataTable } from '@/components/data-table/DataTable'
@@ -78,6 +78,12 @@ export function PurchasePage() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
+      <p className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground sm:text-sm">
+        <Info className="size-4 shrink-0 text-primary" />
+        <span>
+          <strong className="font-medium text-foreground">Pembelian</strong> mencatat Purchase Order (PO) &amp; pelunasan pembayaran vendor — tidak otomatis menambah stok gudang atau HPP (gunakan menu Belanja Bulanan untuk budget &amp; realisasi bahan baku).
+        </span>
+      </p>
       {error && <ErrorState message={error} onRetry={() => setReloadKey((value) => value + 1)} />}
       {isLoading && purchases.length === 0 ? (
         <div className="grid gap-4 sm:grid-cols-3">

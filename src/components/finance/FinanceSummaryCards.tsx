@@ -1,5 +1,6 @@
 import { Banknote, Calculator, Coins, Percent, PiggyBank, Receipt, Scale, TrendingUp } from 'lucide-react'
 
+import { FormulaTooltip } from '@/components/common/FormulaTooltip'
 import { KpiCard } from '@/components/common/KpiCard'
 import { pnlNetProfit, type PnlView } from '@/lib/finance/calc'
 import { MoneyOrPending, Rupiah } from './formParts'
@@ -30,7 +31,22 @@ function ProfitCards({ pnl }: { pnl: PnlView }) {
   const net = pnlNetProfit(pnl)
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-      <KpiCard label="Laba kotor" value={<Rupiah value={pnl.grossProfit} />} icon={TrendingUp} tone={pnl.grossProfit < 0 ? 'bad' : 'good'} hint="Pendapatan kotor dikurangi HPP aktual." />
+      <KpiCard
+        label="Laba kotor"
+        value={<Rupiah value={pnl.grossProfit} />}
+        icon={TrendingUp}
+        tone={pnl.grossProfit < 0 ? 'bad' : 'good'}
+        hint={
+          <span className="inline-flex items-center gap-1">
+            <span>Pendapatan kotor dikurangi HPP aktual.</span>
+            <FormulaTooltip
+              title="Laba Kotor"
+              formula="Pendapatan Kotor − HPP Aktual"
+              description="Margin kotor sebelum biaya operasional, insentif, dan pajak."
+            />
+          </span>
+        }
+      />
       <KpiCard
         label="Insentif"
         value={<Rupiah value={pnl.incentive} />}
@@ -55,7 +71,16 @@ function ProfitCards({ pnl }: { pnl: PnlView }) {
         value={<MoneyOrPending value={net} />}
         icon={PiggyBank}
         tone={net === null ? 'neutral' : net < 0 ? 'bad' : 'good'}
-        hint="Laba kotor dikurangi biaya operasional, insentif, dan pajak."
+        hint={
+          <span className="inline-flex items-center gap-1">
+            <span>Laba kotor dikurangi biaya operasional, insentif, dan pajak.</span>
+            <FormulaTooltip
+              title="Laba Bersih"
+              formula="Laba Kotor − Biaya Operasional − Insentif − Pajak"
+              description="Keuntungan bersih akhir setelah semua beban bulan ini."
+            />
+          </span>
+        }
       />
     </div>
   )
@@ -70,20 +95,47 @@ export function FinanceSummaryCards({ pnl, monthLabel, scope = 'full' }: Finance
           label="Pendapatan kotor"
           value={<Rupiah value={pnl.recordedRevenue} />}
           icon={Banknote}
-          hint={`Nett Income dari menu Pendapatan untuk ${monthLabel}.`}
+          hint={
+            <span className="inline-flex items-center gap-1">
+              <span>Nett Income dari menu Pendapatan untuk {monthLabel}.</span>
+              <FormulaTooltip
+                title="Pendapatan / Nett Income"
+                formula="Omzet Moka − Pajak + GoFood + ShopeeFood"
+                description="Total pendapatan bersih (Nett Income) bulan berjalan."
+              />
+            </span>
+          }
         />
         <KpiCard
           label="Perbandingan 40% pendapatan"
           value={<Rupiah value={pnl.comparison40} />}
           icon={Scale}
-          hint="40% dari pendapatan kotor bulan yang sama. Ini pembanding, bukan HPP aktual."
+          hint={
+            <span className="inline-flex items-center gap-1">
+              <span>40% dari pendapatan kotor bulan yang sama. Ini pembanding, bukan HPP aktual.</span>
+              <FormulaTooltip
+                title="Pembanding 40%"
+                formula="40% × Pendapatan Kotor"
+                description="Acuan batas wajar HPP sebesar 40% dari omzet, bukan nilai HPP aktual."
+              />
+            </span>
+          }
         />
         <KpiCard
           label="HPP aktual"
           value={pnl.actualHpp === null ? <MoneyOrPending value={null} /> : <Rupiah value={pnl.actualHpp} />}
           icon={Percent}
           tone={pnl.hppStatus === 'ready' ? 'neutral' : 'warn'}
-          hint={HPP_HINT[pnl.hppStatus]}
+          hint={
+            <span className="inline-flex items-center gap-1">
+              <span>{HPP_HINT[pnl.hppStatus]}</span>
+              <FormulaTooltip
+                title="HPP Aktual (WAC)"
+                formula="Σ (Konsumsi bahan × Biaya rata-rata tertimbang)"
+                description="Weighted Average Cost dari Penerimaan Barang POSTED dan Belanja Bulanan."
+              />
+            </span>
+          }
         />
         {scope === 'full' && (
           <KpiCard

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ListChecks, Plus, Receipt, Scale, Wallet } from 'lucide-react'
+import { Info, ListChecks, Plus, Receipt, Scale, Wallet } from 'lucide-react'
 
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
@@ -87,15 +87,23 @@ export function MonthlyPurchasePage() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-        <Label htmlFor="monthly-purchase-month">Bulan belanja</Label>
-        <Input
-          id="monthly-purchase-month"
-          type="month"
-          value={yearMonth}
-          onChange={(e) => e.target.value && setYearMonth(e.target.value)}
-          className={`sm:w-48 ${fieldInputClass}`}
-        />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground sm:text-sm">
+          <Info className="size-4 shrink-0 text-primary" />
+          <span>
+            <strong className="font-medium text-foreground">Belanja Bulanan</strong> mencatat budget &amp; realisasi belanja bahan baku yang masuk ke HPP &amp; Stok Gudang (berbeda dari catatan PO/pelunasan vendor di menu Pembelian).
+          </span>
+        </p>
+        <div className="flex shrink-0 items-center gap-2">
+          <Label htmlFor="monthly-purchase-month">Bulan belanja</Label>
+          <Input
+            id="monthly-purchase-month"
+            type="month"
+            value={yearMonth}
+            onChange={(e) => e.target.value && setYearMonth(e.target.value)}
+            className={`sm:w-48 ${fieldInputClass}`}
+          />
+        </div>
       </div>
 
       {error && (

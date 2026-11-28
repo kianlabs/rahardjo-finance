@@ -19,12 +19,23 @@ interface ShiftTableProps {
 }
 
 const hasWasteOrCalibration = (l: ShiftLineInput) => l.waste_qty > 0 || l.calibration_qty > 0
+const isLineFilled = (l: ShiftLineInput) =>
+  l.incoming_1_qty > 0 ||
+  l.incoming_2_qty > 0 ||
+  l.sold_qty > 0 ||
+  l.calibration_qty > 0 ||
+  l.waste_qty > 0
 
 function matchesLine(line: ShiftLineInput, query: string, filter: ShiftLineFilter): boolean {
   const q = query.trim().toLowerCase()
   const matchSearch =
-    q === '' || (line.item_name || '').toLowerCase().includes(q) || (line.item_code || '').toLowerCase().includes(q)
+    q === '' ||
+    (line.item_name || '').toLowerCase().includes(q) ||
+    (line.item_code || '').toLowerCase().includes(q) ||
+    (line.unit_symbol || '').toLowerCase().includes(q)
   if (!matchSearch) return false
+  if (filter === 'filled') return isLineFilled(line)
+  if (filter === 'unfilled') return !isLineFilled(line)
   if (filter === 'waste') return hasWasteOrCalibration(line)
   if (filter === 'negative') return line.closing_qty < 0
   return true
@@ -50,14 +61,16 @@ export function ShiftTable({
     () => lines.filter((l) => matchesLine(l, searchQuery, filter)),
     [lines, searchQuery, filter],
   )
-  const counts = useMemo(
-    () => ({
+  const counts = useMemo(() => {
+    const filled = lines.filter(isLineFilled).length
+    return {
       all: lines.length,
+      filled,
+      unfilled: lines.length - filled,
       waste: lines.filter(hasWasteOrCalibration).length,
       negative: lines.filter((l) => l.closing_qty < 0).length,
-    }),
-    [lines],
-  )
+    }
+  }, [lines])
 
   if (lines.length === 0) {
     return (

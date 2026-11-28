@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { CurrencyInput } from '@/components/ui/currency-input'
 import {
   Dialog,
   DialogContent,
@@ -25,6 +26,7 @@ import {
   type DailyFinancialRecapRow,
 } from '@/lib/finance/financialRecap'
 import { formatRupiah } from '@/lib/finance/money'
+import { cn } from '@/lib/utils'
 import { fieldInputClass, FormAlert, FormField } from './formParts'
 
 interface FinancialRecapFormDialogProps {
@@ -168,11 +170,10 @@ export function FinancialRecapFormDialog({
             <p className="text-sm font-medium">Pendapatan Harian</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField id="recap-omzet-moka" label="Omzet Moka (Rp)" required>
-                <Input
+                <CurrencyInput
                   id="recap-omzet-moka"
-                  inputMode="decimal"
                   value={omzetMoka}
-                  onChange={(e) => setOmzetMoka(e.target.value)}
+                  onValueChange={setOmzetMoka}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -180,11 +181,10 @@ export function FinancialRecapFormDialog({
               </FormField>
 
               <FormField id="recap-tax" label="Tax (Rp)" required>
-                <Input
+                <CurrencyInput
                   id="recap-tax"
-                  inputMode="decimal"
                   value={tax}
-                  onChange={(e) => setTax(e.target.value)}
+                  onValueChange={setTax}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -192,11 +192,10 @@ export function FinancialRecapFormDialog({
               </FormField>
 
               <FormField id="recap-gofood" label="GoFood (Rp)" required>
-                <Input
+                <CurrencyInput
                   id="recap-gofood"
-                  inputMode="decimal"
                   value={gofood}
-                  onChange={(e) => setGofood(e.target.value)}
+                  onValueChange={setGofood}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -204,11 +203,10 @@ export function FinancialRecapFormDialog({
               </FormField>
 
               <FormField id="recap-shopee-food" label="Shopee Food (Rp)" required>
-                <Input
+                <CurrencyInput
                   id="recap-shopee-food"
-                  inputMode="decimal"
                   value={shopeeFood}
-                  onChange={(e) => setShopeeFood(e.target.value)}
+                  onValueChange={setShopeeFood}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -230,11 +228,10 @@ export function FinancialRecapFormDialog({
             <p className="text-sm font-medium">Pengeluaran Harian</p>
             <div className="grid gap-3 sm:grid-cols-3">
               <FormField id="recap-exp-operasional" label="Operasional (Rp)">
-                <Input
+                <CurrencyInput
                   id="recap-exp-operasional"
-                  inputMode="decimal"
                   value={expenseOperasional}
-                  onChange={(e) => setExpenseOperasional(e.target.value)}
+                  onValueChange={setExpenseOperasional}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -242,11 +239,10 @@ export function FinancialRecapFormDialog({
               </FormField>
 
               <FormField id="recap-exp-listrik" label="Listrik/Air (Rp)">
-                <Input
+                <CurrencyInput
                   id="recap-exp-listrik"
-                  inputMode="decimal"
                   value={expenseListrikAir}
-                  onChange={(e) => setExpenseListrikAir(e.target.value)}
+                  onValueChange={setExpenseListrikAir}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -254,11 +250,10 @@ export function FinancialRecapFormDialog({
               </FormField>
 
               <FormField id="recap-exp-wifi" label="My Republik (Rp)">
-                <Input
+                <CurrencyInput
                   id="recap-exp-wifi"
-                  inputMode="decimal"
                   value={expenseWifi}
-                  onChange={(e) => setExpenseWifi(e.target.value)}
+                  onValueChange={setExpenseWifi}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -266,11 +261,10 @@ export function FinancialRecapFormDialog({
               </FormField>
 
               <FormField id="recap-exp-pajak" label="Pajak (Rp)">
-                <Input
+                <CurrencyInput
                   id="recap-exp-pajak"
-                  inputMode="decimal"
                   value={expensePajak}
-                  onChange={(e) => setExpensePajak(e.target.value)}
+                  onValueChange={setExpensePajak}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -278,11 +272,10 @@ export function FinancialRecapFormDialog({
               </FormField>
 
               <FormField id="recap-exp-iuran" label="Iuran (Rp)">
-                <Input
+                <CurrencyInput
                   id="recap-exp-iuran"
-                  inputMode="decimal"
                   value={expenseIuran}
-                  onChange={(e) => setExpenseIuran(e.target.value)}
+                  onValueChange={setExpenseIuran}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -290,11 +283,10 @@ export function FinancialRecapFormDialog({
               </FormField>
 
               <FormField id="recap-exp-gaji" label="Gaji (Rp)">
-                <Input
+                <CurrencyInput
                   id="recap-exp-gaji"
-                  inputMode="decimal"
                   value={expenseGaji}
-                  onChange={(e) => setExpenseGaji(e.target.value)}
+                  onValueChange={setExpenseGaji}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -302,11 +294,10 @@ export function FinancialRecapFormDialog({
               </FormField>
 
               <FormField id="recap-exp-sewa" label="Sewa Tempat (Rp)">
-                <Input
+                <CurrencyInput
                   id="recap-exp-sewa"
-                  inputMode="decimal"
                   value={expenseSewa}
-                  onChange={(e) => setExpenseSewa(e.target.value)}
+                  onValueChange={setExpenseSewa}
                   placeholder="0"
                   disabled={isSaving}
                   className={fieldInputClass}
@@ -328,11 +319,10 @@ export function FinancialRecapFormDialog({
             required
             hint="Ketik manual sesuai uang cash fisik (bukan rumus otomatis)."
           >
-            <Input
+            <CurrencyInput
               id="recap-saldo-cash"
-              inputMode="decimal"
               value={saldoCash}
-              onChange={(e) => setSaldoCash(e.target.value)}
+              onValueChange={setSaldoCash}
               placeholder="0"
               disabled={isSaving}
               className={fieldInputClass}
@@ -381,20 +371,56 @@ export function FinancialRecapFormDialog({
 
           <FormAlert message={error} />
 
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSaving}
-              onClick={() => handleOpenChange(false)}
-            >
-              Batal
-            </Button>
-            <Button type="submit" disabled={isSaving}>
-              {isSaving && <Loader2 className="animate-spin" />}
-              {isSaving ? 'Menyimpan…' : editing ? 'Simpan perubahan' : 'Simpan rekapan'}
-            </Button>
-          </DialogFooter>
+          <div
+            data-testid="recap-live-summary"
+            className="sticky bottom-0 z-10 -mx-6 -mb-6 grid gap-3 border-t bg-background/95 px-6 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/85"
+          >
+            <div className="grid grid-cols-3 gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs sm:text-sm">
+              <div className="grid gap-0.5">
+                <span className="text-[11px] font-medium text-muted-foreground">Nett Income</span>
+                <span className="font-semibold tabular-nums">
+                  {preview ? formatRupiah(preview.nettIncome) : '—'}
+                </span>
+              </div>
+              <div className="grid gap-0.5">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Total Pengeluaran
+                </span>
+                <span className="font-semibold tabular-nums">
+                  {preview ? formatRupiah(preview.totalPengeluaran) : '—'}
+                </span>
+              </div>
+              <div className="grid gap-0.5">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Selisih (Nett - Pengeluaran)
+                </span>
+                <span
+                  className={cn(
+                    'font-semibold tabular-nums',
+                    preview && preview.laba < 0 && 'text-destructive',
+                    preview && preview.laba > 0 && 'text-emerald-600 dark:text-emerald-400',
+                  )}
+                >
+                  {preview ? formatRupiah(preview.laba) : '—'}
+                </span>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSaving}
+                onClick={() => handleOpenChange(false)}
+              >
+                Batal
+              </Button>
+              <Button type="submit" disabled={isSaving}>
+                {isSaving && <Loader2 className="animate-spin" />}
+                {isSaving ? 'Menyimpan…' : editing ? 'Simpan perubahan' : 'Simpan rekapan'}
+              </Button>
+            </DialogFooter>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

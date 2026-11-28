@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { ChevronDown, Download, FileSpreadsheet, FileText, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { ExportMenu } from '@/components/common/ExportMenu'
-import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { MonthlyDailyRecapTable } from '@/components/monthly/MonthlyDailyRecapTable'
 import { MonthlyEditModal } from '@/components/monthly/MonthlyEditModal'
 import { MonthlyLimitWatchCard } from '@/components/monthly/MonthlyLimitWatchCard'
@@ -9,13 +8,21 @@ import { MonthlyMonthPicker } from '@/components/monthly/MonthlyMonthPicker'
 import { MonthlySummaryCards } from '@/components/monthly/MonthlySummaryCards'
 import { MonthlyUsageTable } from '@/components/monthly/MonthlyUsageTable'
 import type { MonthlyTab } from '@/components/monthly/monthlyColumns'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuth } from '@/lib/auth/useAuth'
 import { fetchMonthlyItemsWithMeta, fetchMonthlyShiftLines } from '@/lib/data/monthlyRecap'
 import { buildDailyMonthlyExportSheets } from '@/lib/excel/exporters'
 import { downloadWorkbook } from '@/lib/excel/workbook'
+import { downloadCsv, tablesToCsv } from '@/lib/export/csv'
 import { buildMonthlyDailyMatrixTable, buildMonthlyTable } from '@/lib/export/tables'
 import { aggregateMonthlyDailyMatrix } from '@/lib/monthly/dailyMatrix'
 import { formatMonthIndonesian, getCurrentYearMonth, getMonthDateRange } from '@/lib/monthly/dateUtils'
@@ -49,9 +56,12 @@ function isNearLimit(item: MonthlyItemUsage): boolean {
 export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPageProps) {
   const { profile } = useAuth()
   const isAdmin = profile?.role === 'ADMIN'
-  const [selectedMonth, setSelectedMonth] = useState<string>(getCurrentYearMonth())
+  const currentMonth = getCurrentYearMonth()
+  const [selectedMonth, setSelectedMonth] = useState<string>(currentMonth)
   const [editingItem, setEditingItem] = useState<MonthlyItemUsage | null>(null)
   const [activeTab, setActiveTab] = useState<MonthlyPageTab>('rekap')
+  const [exporting, setExporting] = useState(false)
+  const exportLock = useRef(false)
   const { items, dailyMatrix, summary, isLoading, error, reload } = useMonthlyRecap(selectedMonth)
   const warningItems = useMemo(() => items.filter(isNearLimit), [items])
 
@@ -81,6 +91,27 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
     )
   }
 
+  async function handleUnifiedExport(format: 'xlsx' | 'csv') {
+    if (exportLock.current) return
+    exportLock.current = true
+    setExporting(true)
+    try {
+      if (format === 'xlsx') {
+        await handleExportExcel()
+      } else {
+        const tables = [buildMonthlyDailyMatrixTable(dailyMatrix), buildMonthlyTable(items)]
+        downloadCsv(`rekap-bulanan-${selectedMonth}.csv`, tablesToCsv(tables))
+      }
+    } catch {
+      toast.error('Gagal membuat file ekspor. Coba lagi.')
+    } finally {
+      exportLock.current = false
+      setExporting(false)
+    }
+  }
+
+  const exportDisabled = isLoading || items.length === 0 || exporting
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -90,17 +121,53 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <MonthlyMonthPicker value={selectedMonth} onChange={setSelectedMonth} disabled={isLoading} />
-          <ExcelToolbar
-            onExport={handleExportExcel}
-            exportDisabled={isLoading || items.length === 0}
-            exportLabel="Ekspor Excel"
-          />
-          {isAdmin && (
-            <ExportMenu
-              filename={`rekap-bulanan-${selectedMonth}`}
-              getTables={() => [buildMonthlyDailyMatrixTable(dailyMatrix), buildMonthlyTable(items)]}
-              disabled={isLoading || items.length === 0}
-            />
+          <Button
+            type="button"
+            variant={selectedMonth === currentMonth ? 'secondary' : 'outline'}
+            className="h-11 md:h-9"
+            disabled={isLoading || selectedMonth === currentMonth}
+            onClick={() => setSelectedMonth(currentMonth)}
+          >
+            Bulan Ini
+          </Button>
+          {isAdmin ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 md:h-9"
+                  disabled={exportDisabled}
+                  aria-busy={exporting}
+                >
+                  {exporting ? <Loader2 className="animate-spin" /> : <Download />}
+                  {exporting ? 'Ekspor…' : 'Ekspor'}
+                  <ChevronDown className="opacity-60" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => void handleUnifiedExport('xlsx')}>
+                  <FileSpreadsheet />
+                  Excel (.xlsx)
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void handleUnifiedExport('csv')}>
+                  <FileText />
+                  CSV
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 md:h-9"
+              disabled={exportDisabled}
+              aria-busy={exporting}
+              onClick={() => void handleUnifiedExport('xlsx')}
+            >
+              {exporting ? <Loader2 className="animate-spin" /> : <Download />}
+              {exporting ? 'Menyiapkan…' : 'Ekspor Excel'}
+            </Button>
           )}
         </div>
       </div>

@@ -9,6 +9,34 @@ import { TodayShiftsCard } from './TodayShiftsCard'
 import { WorkQueueCard } from './WorkQueueCard'
 import { buildWorkQueue } from './workQueue'
 
+function getPrimaryShiftAction(shifts: DashboardModel['todayShifts']): { label: string; description: string } {
+  const draftShift = shifts.find((s) => s.status === 'DRAFT')
+  if (draftShift) {
+    return {
+      label: 'Lanjutkan Draft',
+      description: `Lanjutkan pengisian draft ${draftShift.shiftName}`,
+    }
+  }
+  const shift1 = shifts.find((s) => s.shiftCode === 'SHIFT_1')
+  if (!shift1 || shift1.status === 'NOT_CREATED') {
+    return {
+      label: 'Mulai Shift 1',
+      description: 'Catat stok masuk, pemakaian, kalibrasi, dan bahan rusak',
+    }
+  }
+  const shift2 = shifts.find((s) => s.shiftCode === 'SHIFT_2')
+  if (!shift2 || shift2.status === 'NOT_CREATED') {
+    return {
+      label: 'Mulai Shift 2',
+      description: 'Shift 1 selesai — mulai pencatatan stok Shift 2',
+    }
+  }
+  return {
+    label: 'Lihat Laporan Shift',
+    description: 'Semua laporan shift hari ini sudah selesai',
+  }
+}
+
 interface QuickAction {
   page: PageId
   title: string
@@ -17,11 +45,6 @@ interface QuickAction {
   primary?: boolean
 }
 
-const ACTIONS: QuickAction[] = [
-  { page: 'shift', title: 'Buat laporan shift', text: 'Catat stok masuk, pemakaian, kalibrasi, dan bahan rusak', icon: ClipboardList, primary: true },
-  { page: 'daily', title: 'Laporan harian', text: 'Rekap kedua shift hari ini', icon: CalendarDays },
-]
-
 interface BaristaDashboardProps {
   model: DashboardModel
   onNavigate?: (page: PageId) => void
@@ -29,10 +52,22 @@ interface BaristaDashboardProps {
 
 // Barista view never renders Rupiah figures; finance data stays ADMIN-only.
 export function BaristaDashboard({ model, onNavigate }: BaristaDashboardProps) {
+  const primaryShiftAction = getPrimaryShiftAction(model.todayShifts)
+  const actions: QuickAction[] = [
+    {
+      page: 'shift',
+      title: primaryShiftAction.label,
+      text: primaryShiftAction.description,
+      icon: ClipboardList,
+      primary: true,
+    },
+    { page: 'daily', title: 'Laporan harian', text: 'Rekap kedua shift hari ini', icon: CalendarDays },
+  ]
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
       <div className="grid gap-3 lg:grid-cols-2">
-        {ACTIONS.map(({ page, title, text, icon: Icon, primary }) => (
+        {actions.map(({ page, title, text, icon: Icon, primary }) => (
           <button
             key={page}
             type="button"

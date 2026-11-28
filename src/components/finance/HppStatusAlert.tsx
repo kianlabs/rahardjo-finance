@@ -27,15 +27,37 @@ export function HppStatusAlert({ pnl, onNavigate }: HppStatusAlertProps) {
             : 'Belum ada konsumsi bahan tercatat bulan ini. Laba kotor dan laba bersih belum bisa dihitung.'}
         </p>
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="self-start"
-        onClick={() => onNavigate?.(isMissingCost ? 'warehouse' : 'shift')}
-      >
-        {isMissingCost ? 'Lihat gudang' : 'Buka laporan shift'}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2 self-start">
+        {isMissingCost ? (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigate?.('monthlyPurchase')}
+            >
+              Lengkapi di Belanja Bulanan →
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onNavigate?.('warehouse')}
+            >
+              Buka Stok Gudang →
+            </Button>
+          </>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onNavigate?.('shift')}
+          >
+            Buka laporan shift
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

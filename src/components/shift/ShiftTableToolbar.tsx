@@ -1,8 +1,8 @@
-import { AlertTriangle, LayoutGrid, Rows3, Search } from 'lucide-react'
+import { AlertTriangle, LayoutGrid, Rows3, Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
-export type ShiftLineFilter = 'all' | 'waste' | 'negative'
+export type ShiftLineFilter = 'all' | 'filled' | 'unfilled' | 'waste' | 'negative'
 export type ShiftViewMode = 'card' | 'table'
 
 interface ShiftTableToolbarProps {
@@ -10,7 +10,7 @@ interface ShiftTableToolbarProps {
   onSearchChange: (value: string) => void
   filter: ShiftLineFilter
   onFilterChange: (value: ShiftLineFilter) => void
-  counts: { all: number; waste: number; negative: number }
+  counts: { all: number; filled: number; unfilled: number; waste: number; negative: number }
   viewMode: ShiftViewMode
   onViewModeChange: (value: ShiftViewMode) => void
   showViewToggle: boolean
@@ -34,10 +34,20 @@ export function ShiftTableToolbar({
           type="search"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Cari bahan (kopi, susu, sirup, cup)"
+          placeholder="Cari bahan atau kode (kopi, susu, sirup, cup)"
           aria-label="Cari bahan baku"
-          className="h-11 pl-9 text-base md:h-9 md:text-sm"
+          className="h-11 pr-9 pl-9 text-base md:h-9 md:text-sm"
         />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => onSearchChange('')}
+            aria-label="Hapus pencarian"
+            className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
         <ToggleGroup
@@ -50,6 +60,12 @@ export function ShiftTableToolbar({
         >
           <ToggleGroupItem value="all" className="h-11 md:h-9">
             Semua <span className="num text-muted-foreground">{counts.all}</span>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="filled" className="h-11 md:h-9">
+            Sudah diisi <span className="num text-muted-foreground">{counts.filled}</span>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="unfilled" className="h-11 md:h-9">
+            Belum diisi <span className="num text-muted-foreground">{counts.unfilled}</span>
           </ToggleGroupItem>
           <ToggleGroupItem value="waste" className="h-11 md:h-9">
             Kalibrasi & rusak <span className="num text-muted-foreground">{counts.waste}</span>

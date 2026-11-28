@@ -3,8 +3,8 @@ import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { CurrencyInput } from '@/components/ui/currency-input'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { upsertMonthlyIncentive } from '@/lib/finance/api'
 import { formatRupiah } from '@/lib/finance/money'
 import { monthlyIncentiveInputSchema } from '@/lib/finance/schema'
@@ -82,12 +82,11 @@ export function RateSettingsDialog({
             hint={`Saat ini: ${formatRupiah(currentIncentive)}`}
           >
             <div className="flex gap-2">
-              <Input
+              <CurrencyInput
                 id="monthly-incentive-amount"
-                inputMode="decimal"
                 value={amountInput}
-                onChange={(e) => setDraft(e.target.value)}
-                placeholder="Contoh: 500000"
+                onValueChange={setDraft}
+                placeholder="Contoh: 500.000"
                 className={fieldInputClass}
               />
               <Button type="submit" disabled={saving} className="h-11 md:h-9">

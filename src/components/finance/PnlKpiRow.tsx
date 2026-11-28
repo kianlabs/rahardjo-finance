@@ -1,5 +1,6 @@
 import { Banknote, Percent, PiggyBank, TrendingUp } from 'lucide-react'
 
+import { FormulaTooltip } from '@/components/common/FormulaTooltip'
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
 import { pnlNetProfit, type PnlView } from '@/lib/finance/calc'
@@ -20,20 +21,52 @@ export function PnlKpiRow({ pnl }: { pnl: PnlView }) {
   const net = pnlNetProfit(pnl)
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <KpiCard label="Pendapatan kotor" value={<Money value={revenue} />} icon={Banknote} hint="Nett Income dari menu Pendapatan" />
+      <KpiCard
+        label="Pendapatan kotor"
+        value={<Money value={revenue} />}
+        icon={Banknote}
+        hint={
+          <span className="inline-flex items-center gap-1">
+            <span>Nett Income dari menu Pendapatan</span>
+            <FormulaTooltip
+              title="Pendapatan / Nett Income"
+              formula="Omzet Moka − Pajak + GoFood + ShopeeFood"
+              description="Total pendapatan bersih (Nett Income) tercatat pada bulan ini."
+            />
+          </span>
+        }
+      />
       <KpiCard
         label="HPP aktual"
         value={<MoneyOrPending value={pnl.actualHpp} />}
         icon={Percent}
         tone={pnl.actualHpp === null ? 'warn' : pnl.actualHpp > pnl.comparison40 ? 'bad' : 'good'}
-        hint={ratioHint(pnl.actualHpp, revenue, 'weighted average')}
+        hint={
+          <span className="inline-flex items-center gap-1">
+            <span>{ratioHint(pnl.actualHpp, revenue, 'weighted average')}</span>
+            <FormulaTooltip
+              title="HPP Aktual (WAC)"
+              formula="Σ (Konsumsi bahan × Biaya rata-rata tertimbang)"
+              description="Weighted Average Cost dari Penerimaan Barang POSTED dan Belanja Bulanan."
+            />
+          </span>
+        }
       />
       <KpiCard
         label="Laba kotor"
         value={<MoneyOrPending value={gross} />}
         icon={TrendingUp}
         tone={gross === null ? 'neutral' : gross < 0 ? 'bad' : 'good'}
-        hint={ratioHint(gross, revenue, 'pendapatan kotor − HPP aktual')}
+        hint={
+          <span className="inline-flex items-center gap-1">
+            <span>{ratioHint(gross, revenue, 'pendapatan kotor − HPP aktual')}</span>
+            <FormulaTooltip
+              title="Laba Kotor"
+              formula="Pendapatan Kotor − HPP Aktual"
+              description="Margin kotor sebelum biaya operasional, insentif, dan pajak."
+            />
+          </span>
+        }
       />
       <KpiCard
         label="Laba bersih"
@@ -41,9 +74,18 @@ export function PnlKpiRow({ pnl }: { pnl: PnlView }) {
         icon={PiggyBank}
         tone={net === null ? 'neutral' : net < 0 ? 'bad' : 'good'}
         hint={
-          gross === null
-            ? INCOMPLETE_HINT
-            : ratioHint(net, revenue, 'setelah biaya, insentif & pajak')
+          <span className="inline-flex items-center gap-1">
+            <span>
+              {gross === null
+                ? INCOMPLETE_HINT
+                : ratioHint(net, revenue, 'setelah biaya, insentif & pajak')}
+            </span>
+            <FormulaTooltip
+              title="Laba Bersih"
+              formula="Laba Kotor − Biaya Operasional − Insentif − Pajak"
+              description="Keuntungan bersih akhir setelah semua beban bulan ini."
+            />
+          </span>
         }
       />
     </div>

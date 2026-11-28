@@ -186,6 +186,9 @@ export function ShiftPage({ userId }: ShiftPageProps) {
         isOwner={isOwner}
         canDelete={canDelete}
         isSaving={shift.isSaving}
+        isAutoSaving={shift.isAutoSaving}
+        lastSavedAt={shift.lastSavedAt}
+        autoSaveFailed={shift.autoSaveFailed}
         isSubmitting={shift.isSubmitting}
         isDeleting={shift.isDeleting}
         revenueEntered={shift.revenueEntered}
