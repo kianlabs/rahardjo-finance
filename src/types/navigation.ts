@@ -172,22 +172,22 @@ export const PAGES: Record<PageId, PageMeta> = {
 // Nav items ordered according to UI prototype (1_beranda.html)
 export const OPERATIONAL_NAV_ITEMS: PageId[] = [
   'dashboard',
-  'warehouse',
   'shift',
   'daily',
+  'warehouse',
   'monthly',
   'master',
 ]
 
 export const FINANCE_NAV_ITEMS: PageId[] = [
+  'financialRecap',
   'revenue',
-  'monthlyPurchase',
-  'budget',
-  'purchase',
   'expense',
   'hpp',
   'finance',
-  'financialRecap',
+  'monthlyPurchase',
+  'purchase',
+  'budget',
 ]
 
 export const SYSTEM_NAV_ITEMS: PageId[] = [
