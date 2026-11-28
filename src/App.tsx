@@ -8,15 +8,11 @@ import {
   loadBudgetPage,
   loadDailyReportPage,
   loadDashboardPage,
-  loadExpensePage,
   loadFinancePage,
   loadFinancialRecapPage,
   loadMasterDataPanel,
   loadMonthlyPage,
   loadMonthlyPurchasePage,
-  loadPurchasePage,
-  loadRevenuePage,
-  loadReportsPage,
   loadSettingsPage,
   loadShiftPage,
   loadUsersPage,
@@ -38,7 +34,6 @@ const MasterDataPanel = lazy(() => loadMasterDataPanel().then((m) => ({ default:
 const BudgetPage = lazy(() => loadBudgetPage().then((m) => ({ default: m.BudgetPage })))
 const DailyReportPage = lazy(() => loadDailyReportPage().then((m) => ({ default: m.DailyReportPage })))
 const DashboardPage = lazy(() => loadDashboardPage().then((m) => ({ default: m.DashboardPage })))
-const ExpensePage = lazy(() => loadExpensePage().then((m) => ({ default: m.ExpensePage })))
 const FinancePage = lazy(() => loadFinancePage().then((m) => ({ default: m.FinancePage })))
 const FinancialRecapPage = lazy(() =>
   loadFinancialRecapPage().then((m) => ({ default: m.FinancialRecapPage })),
@@ -47,13 +42,19 @@ const MonthlyPage = lazy(() => loadMonthlyPage().then((m) => ({ default: m.Month
 const MonthlyPurchasePage = lazy(() =>
   loadMonthlyPurchasePage().then((m) => ({ default: m.MonthlyPurchasePage })),
 )
-const PurchasePage = lazy(() => loadPurchasePage().then((m) => ({ default: m.PurchasePage })))
-const RevenuePage = lazy(() => loadRevenuePage().then((m) => ({ default: m.RevenuePage })))
-const ReportsPage = lazy(() => loadReportsPage().then((m) => ({ default: m.ReportsPage })))
 const SettingsPage = lazy(() => loadSettingsPage().then((m) => ({ default: m.SettingsPage })))
 const ShiftPage = lazy(() => loadShiftPage().then((m) => ({ default: m.ShiftPage })))
 const UsersPage = lazy(() => loadUsersPage().then((m) => ({ default: m.UsersPage })))
 const WarehousePage = lazy(() => loadWarehousePage().then((m) => ({ default: m.WarehousePage })))
+
+const LEGACY_PAGE_REDIRECTS: Partial<Record<PageId, string>> = {
+  revenue: `${PAGE_PATHS.financialRecap}?tab=revenue`,
+  expense: `${PAGE_PATHS.financialRecap}?tab=expense`,
+  hpp: `${PAGE_PATHS.finance}?tab=hpp`,
+  purchase: `${PAGE_PATHS.monthlyPurchase}?tab=po`,
+  reports: PAGE_PATHS.finance,
+}
+
 function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: boolean): ReactNode {
   switch (page) {
     case 'dashboard':
@@ -68,28 +69,20 @@ function renderPage(page: PageId, onNavigate: (page: PageId) => void, isAdmin: b
       return <ShiftPage />
     case 'monthly':
       return <MonthlyPage canEditLimits={isAdmin} onNavigate={onNavigate} />
-    case 'hpp':
-      return <FinancePage view="hpp" onNavigate={onNavigate} />
     case 'finance':
-      return <FinancePage view="pnl" onNavigate={onNavigate} />
+      return <FinancePage onNavigate={onNavigate} />
     case 'financialRecap':
       return <FinancialRecapPage />
-    case 'revenue':
-      return <RevenuePage onNavigate={onNavigate} />
     case 'monthlyPurchase':
       return <MonthlyPurchasePage />
     case 'budget':
       return <BudgetPage />
-    case 'purchase':
-      return <PurchasePage />
-    case 'expense':
-      return <ExpensePage onNavigate={onNavigate} />
-    case 'reports':
-      return <ReportsPage />
     case 'settings':
       return <SettingsPage />
     case 'users':
       return <UsersPage />
+    default:
+      return <Navigate to={LEGACY_PAGE_REDIRECTS[page] ?? PAGE_PATHS.dashboard} replace />
   }
 }
 
@@ -115,7 +108,12 @@ function MainLayout({ profile }: { profile: UserProfile }) {
 
   function handleNavigate(page: PageId) {
     const target = canAccess(profile.role, page) ? page : defaultPage
-    navigate(PAGE_PATHS[target])
+    navigate(LEGACY_PAGE_REDIRECTS[target] ?? PAGE_PATHS[target])
+  }
+
+  const legacyRedirect = hasAccess ? LEGACY_PAGE_REDIRECTS[requestedPage] : undefined
+  if (legacyRedirect) {
+    return <Navigate to={legacyRedirect} replace />
   }
 
   return (

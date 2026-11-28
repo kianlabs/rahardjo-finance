@@ -1,5 +1,6 @@
 import { Banknote, Percent, Plus, Receipt, Wallet } from 'lucide-react'
 
+import { FormulaTooltip } from '@/components/common/FormulaTooltip'
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
 import { DataTable } from '@/components/data-table/DataTable'
@@ -66,16 +67,27 @@ export function FinancialRecapDailyTab({
           tone="neutral"
         />
         <KpiCard
-          label="Total Laba / Cash Balancing"
+          label="Surplus Kas (Sebelum HPP)"
           value={<Money value={overall.laba} />}
-          hint={`Selisih Cash: ${overall.selisihCashBalancing === 0 ? 'Rp 0' : overall.selisihCashBalancing > 0 ? `+Rp ${overall.selisihCashBalancing.toLocaleString('id-ID')}` : `-Rp ${Math.abs(overall.selisihCashBalancing).toLocaleString('id-ID')}`}`}
+          hint={
+            <span className="inline-flex items-center gap-1">
+              <span>
+                Selisih Cash: {overall.selisihCashBalancing === 0 ? 'Rp 0' : overall.selisihCashBalancing > 0 ? `+Rp ${overall.selisihCashBalancing.toLocaleString('id-ID')}` : `-Rp ${Math.abs(overall.selisihCashBalancing).toLocaleString('id-ID')}`}
+              </span>
+              <FormulaTooltip
+                title="Surplus Kas (Sebelum HPP)"
+                formula="Surplus Kas = Nett Income − Total Pengeluaran"
+                description="Arus kas sebelum HPP bahan baku & insentif. Untuk Laba Bersih resmi setelah HPP, lihat menu Laba Rugi & HPP."
+              />
+            </span>
+          }
           icon={Wallet}
           tone={overall.laba < 0 ? 'bad' : 'good'}
         />
         <KpiCard
-          label="Presentase Profit (Total)"
+          label="Rasio Surplus Kas"
           value={formatProfitPercent(overall.presentaseProfit)}
-          hint="Laba TOTAL / Nett TOTAL"
+          hint="Surplus Kas ÷ Nett Income (sebelum HPP)"
           icon={Percent}
           tone="neutral"
         />
@@ -85,8 +97,7 @@ export function FinancialRecapDailyTab({
         <CardHeader>
           <CardTitle>Rekap Bulanan Otomatis</CardTitle>
           <CardDescription>
-            Satu record rekap otomatis per bulan dari akumulasi input harian. Rumus konsisten
-            (Desember): Nett = Omzet - Tax + GoFood + Shopee Food; Laba = Cash Balancing = Nett - Total Pengeluaran.
+            Satu record rekap otomatis per bulan dari akumulasi input harian. Nett Income = Omzet − Tax + GoFood + Shopee Food; Surplus Kas = Nett Income − Total Pengeluaran (sebelum HPP bahan baku).
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -109,7 +120,7 @@ export function FinancialRecapDailyTab({
                     <TableHead className="text-right">Shopee Food</TableHead>
                     <TableHead className="text-right">Nett Income</TableHead>
                     <TableHead className="text-right">Total Pengeluaran</TableHead>
-                    <TableHead className="text-right">Laba</TableHead>
+                    <TableHead className="text-right">Surplus Kas</TableHead>
                     <TableHead className="text-right">Cash Balancing</TableHead>
                     <TableHead className="text-right">Saldo Cash</TableHead>
                     <TableHead className="text-right">Selisih Cash</TableHead>

@@ -45,7 +45,14 @@ export function Header({ title, subtitle, roleLabel, onOpenSearch }: HeaderProps
               Ctrl K
             </kbd>
           </Button>
-          <Badge variant="outline" className="hidden md:inline-flex">
+          <Badge
+            variant="outline"
+            className={
+              roleLabel === 'Barista'
+                ? 'hidden border-warning-border bg-warning-soft text-warning-foreground md:inline-flex'
+                : 'hidden border-primary/25 bg-primary/10 text-primary md:inline-flex'
+            }
+          >
             {roleLabel}
           </Badge>
         </div>

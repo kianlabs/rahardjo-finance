@@ -180,7 +180,12 @@ export function FinancialRecapFormDialog({
                 />
               </FormField>
 
-              <FormField id="recap-tax" label="Tax (Rp)" required>
+              <FormField
+                id="recap-tax"
+                label="Tax Moka / PB1 (Rp)"
+                required
+                hint="Khusus PB1 titipan pelanggan di Omzet Moka (memotong Nett Income)."
+              >
                 <CurrencyInput
                   id="recap-tax"
                   value={tax}
@@ -227,7 +232,11 @@ export function FinancialRecapFormDialog({
           <div className="grid gap-3">
             <p className="text-sm font-medium">Pengeluaran Harian</p>
             <div className="grid gap-3 sm:grid-cols-3">
-              <FormField id="recap-exp-operasional" label="Operasional (Rp)">
+              <FormField
+                id="recap-exp-operasional"
+                label="Operasional Non-Bahan (Rp)"
+                hint="Di luar bahan baku (bahan baku dicatat di Belanja Bulanan agar HPP tidak dobel)."
+              >
                 <CurrencyInput
                   id="recap-exp-operasional"
                   value={expenseOperasional}
@@ -260,7 +269,11 @@ export function FinancialRecapFormDialog({
                 />
               </FormField>
 
-              <FormField id="recap-exp-pajak" label="Pajak (Rp)">
+              <FormField
+                id="recap-exp-pajak"
+                label="Pajak Pemilik / PPh (Rp)"
+                hint="Khusus PPh UMKM / pajak pemilik (jangan isi ulang PB1 Moka)."
+              >
                 <CurrencyInput
                   id="recap-exp-pajak"
                   value={expensePajak}
@@ -331,7 +344,7 @@ export function FinancialRecapFormDialog({
 
           <div className="grid gap-2 rounded-md border bg-muted/40 p-3 text-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Laba (otomatis: Nett Income - Total Pengeluaran)</span>
+              <span className="text-muted-foreground">Surplus Kas (otomatis: Nett Income − Total Pengeluaran, sebelum HPP)</span>
               <span className="font-semibold tabular-nums">
                 {preview ? formatRupiah(preview.laba) : '—'}
               </span>
@@ -343,13 +356,13 @@ export function FinancialRecapFormDialog({
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Selisih (otomatis: Cash Balancing - Saldo Uang Cash)</span>
+              <span className="text-muted-foreground">Selisih (otomatis: Cash Balancing − Saldo Uang Cash)</span>
               <span className="font-semibold tabular-nums">
                 {preview ? formatRupiah(preview.selisihCashBalancing) : '—'}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Presentase Profit (otomatis: Laba / Nett Income)</span>
+              <span className="text-muted-foreground">Rasio Surplus Kas (otomatis: Surplus Kas ÷ Nett Income)</span>
               <span className="font-semibold tabular-nums">
                 {preview ? formatProfitPercent(preview.presentaseProfit) : '—'}
               </span>
@@ -392,13 +405,13 @@ export function FinancialRecapFormDialog({
               </div>
               <div className="grid gap-0.5">
                 <span className="text-[11px] font-medium text-muted-foreground">
-                  Selisih (Nett - Pengeluaran)
+                  Surplus Kas (Sebelum HPP)
                 </span>
                 <span
                   className={cn(
                     'font-semibold tabular-nums',
                     preview && preview.laba < 0 && 'text-destructive',
-                    preview && preview.laba > 0 && 'text-emerald-600 dark:text-emerald-400',
+                    preview && preview.laba > 0 && 'text-success-foreground',
                   )}
                 >
                   {preview ? formatRupiah(preview.laba) : '—'}

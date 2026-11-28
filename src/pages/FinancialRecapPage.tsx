@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useSearchParams } from 'react-router'
 
 import { createFinancialRecapColumns } from '@/components/finance/financialRecapColumns'
 import { FinancialRecapDailyTab } from '@/components/finance/FinancialRecapDailyTab'
@@ -38,8 +39,26 @@ function shiftYearMonth(yearMonth: string, delta: -1 | 1): string {
 export function FinancialRecapPage() {
   const recapsQuery = useDailyFinancialRecapsQuery()
   const invalidateFinance = useInvalidateFinance()
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const [activeTab, setActiveTab] = useState<RecapTab>('daily')
+  const rawTab = searchParams.get('tab')
+  const activeTab: RecapTab =
+    rawTab === 'revenue' || rawTab === 'expense' ? rawTab : 'daily'
+
+  function handleTabChange(nextTab: string) {
+    const valid: RecapTab =
+      nextTab === 'revenue' || nextTab === 'expense' ? nextTab : 'daily'
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (valid === 'daily') next.delete('tab')
+        else next.set('tab', valid)
+        return next
+      },
+      { replace: true },
+    )
+  }
+
   const [selectedMonth, setSelectedMonth] = useState<string>('')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<DailyFinancialRecapRow | null>(null)
@@ -125,7 +144,7 @@ export function FinancialRecapPage() {
 
       <Tabs
         value={activeTab}
-        onValueChange={(value) => setActiveTab(value as RecapTab)}
+        onValueChange={handleTabChange}
         className="grid gap-4 md:gap-6"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

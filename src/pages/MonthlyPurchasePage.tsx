@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Info, ListChecks, Plus, Receipt, Scale, Wallet } from 'lucide-react'
+import { useSearchParams } from 'react-router'
 
+import { loadPurchasePage } from '@/app/pageChunks'
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
 import { DataTable } from '@/components/data-table/DataTable'
@@ -16,6 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ErrorState, Skeleton } from '@/components/ui/states'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuth } from '@/lib/auth/useAuth'
 import { buildMonthlyPurchaseExportSheets } from '@/lib/excel/exporters'
 import { commitMonthlyPurchaseImport, parseMonthlyPurchaseImport } from '@/lib/excel/importers'
@@ -32,9 +35,29 @@ import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
 import { useMonthlyPurchaseItemsQuery, useMonthlyPurchasesQuery } from '@/queries/finance'
 import { errorMessage } from '@/queries/unwrap'
 
+const PurchasePage = lazy(() => loadPurchasePage().then((m) => ({ default: m.PurchasePage })))
+
+type ProcurementTab = 'monthly' | 'po'
+
 export function MonthlyPurchasePage() {
   const { profile } = useAuth()
   const isAdmin = profile?.role === 'ADMIN'
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab: ProcurementTab = searchParams.get('tab') === 'po' ? 'po' : 'monthly'
+
+  function handleTabChange(next: string) {
+    const target: ProcurementTab = next === 'po' ? 'po' : 'monthly'
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev)
+        if (target === 'monthly') params.delete('tab')
+        else params.set('tab', target)
+        return params
+      },
+      { replace: true },
+    )
+  }
+
   const [yearMonth, setYearMonth] = useState(currentJakartaYearMonth)
   const purchasesQuery = useMonthlyPurchasesQuery(yearMonth)
   const itemsQuery = useMonthlyPurchaseItemsQuery()
@@ -86,25 +109,37 @@ export function MonthlyPurchasePage() {
         : 'Cost sesuai Budget'
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <Tabs value={activeTab} onValueChange={handleTabChange} className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TabsList className="h-10 w-full justify-start sm:w-fit md:h-9">
+          <TabsTrigger value="monthly" className="px-3">
+            Belanja Bulanan (HPP &amp; Stok)
+          </TabsTrigger>
+          <TabsTrigger value="po" className="px-3">
+            PO &amp; Pelunasan Vendor
+          </TabsTrigger>
+        </TabsList>
+        {activeTab === 'monthly' && (
+          <div className="flex shrink-0 items-center gap-2">
+            <Label htmlFor="monthly-purchase-month">Bulan belanja</Label>
+            <Input
+              id="monthly-purchase-month"
+              type="month"
+              value={yearMonth}
+              onChange={(e) => e.target.value && setYearMonth(e.target.value)}
+              className={`sm:w-48 ${fieldInputClass}`}
+            />
+          </div>
+        )}
+      </div>
+
+      <TabsContent value="monthly" className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
         <p className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground sm:text-sm">
           <Info className="size-4 shrink-0 text-primary" />
           <span>
-            <strong className="font-medium text-foreground">Belanja Bulanan</strong> mencatat budget &amp; realisasi belanja bahan baku yang masuk ke HPP &amp; Stok Gudang (berbeda dari catatan PO/pelunasan vendor di menu Pembelian).
+            <strong className="font-medium text-foreground">Belanja Bulanan</strong> mencatat budget &amp; realisasi belanja bahan baku (dalam satuan dasar) yang masuk ke HPP &amp; Stok Gudang.
           </span>
         </p>
-        <div className="flex shrink-0 items-center gap-2">
-          <Label htmlFor="monthly-purchase-month">Bulan belanja</Label>
-          <Input
-            id="monthly-purchase-month"
-            type="month"
-            value={yearMonth}
-            onChange={(e) => e.target.value && setYearMonth(e.target.value)}
-            className={`sm:w-48 ${fieldInputClass}`}
-          />
-        </div>
-      </div>
 
       {error && (
         <ErrorState
@@ -252,6 +287,13 @@ export function MonthlyPurchasePage() {
           }
         />
       )}
-    </div>
+      </TabsContent>
+
+      <TabsContent value="po" className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
+        <Suspense fallback={<Skeleton className="h-96 rounded-xl" aria-label="Memuat daftar pembelian vendor" />}>
+          <PurchasePage />
+        </Suspense>
+      </TabsContent>
+    </Tabs>
   )
 }

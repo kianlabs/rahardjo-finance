@@ -16,15 +16,22 @@ interface KpiCardProps {
 }
 
 const TONE_CLASS: Record<KpiTone, string> = {
-  neutral: 'bg-muted text-muted-foreground',
+  neutral: 'bg-primary/10 text-primary',
   good: 'bg-success-soft text-success-foreground',
   warn: 'bg-warning-soft text-warning-foreground',
   bad: 'bg-danger-soft text-danger-foreground',
 }
 
+const CARD_ACCENT_CLASS: Record<KpiTone, string> = {
+  neutral: 'border-t-2 border-t-primary/20',
+  good: 'border-t-2 border-t-success/65',
+  warn: 'border-t-2 border-t-warning/70',
+  bad: 'border-t-2 border-t-danger/70',
+}
+
 export function KpiCard({ label, value, hint, icon: Icon, tone = 'neutral', className }: KpiCardProps) {
   return (
-    <Card className={cn('gap-0 py-0 max-sm:gap-0 max-sm:py-0', className)}>
+    <Card className={cn('gap-0 py-0 max-sm:gap-0 max-sm:py-0', CARD_ACCENT_CLASS[tone], className)}>
       <CardContent className="grid min-w-0 gap-2 p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="min-w-0 text-sm font-medium text-muted-foreground">{label}</span>

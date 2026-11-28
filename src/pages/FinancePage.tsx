@@ -9,6 +9,7 @@ import {
   Loader2,
   Settings2,
 } from 'lucide-react'
+import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 
 import { FinanceHppSection } from '@/components/finance/FinanceHppSection'
@@ -27,6 +28,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuth } from '@/lib/auth/useAuth'
 import { buildPnlExportSheets } from '@/lib/excel/exporters'
 import { downloadWorkbook } from '@/lib/excel/workbook'
@@ -59,12 +61,29 @@ interface FinancePageProps {
   view?: FinanceView
 }
 
-export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
+export function FinancePage({ onNavigate, view }: FinancePageProps) {
   const { profile } = useAuth()
   const isAdmin = profile?.role === 'ADMIN'
-  const sections = financeViewSections(view)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const rawTab = searchParams.get('tab')
+  const activeView: FinanceView =
+    view ?? (rawTab === 'hpp' ? 'hpp' : 'pnl')
+  const sections = financeViewSections(activeView)
   const currentMonth = currentJakartaYearMonth()
   const [yearMonth, setYearMonth] = useState(currentJakartaYearMonth)
+
+  function handleTabChange(next: string) {
+    const target: FinanceView = next === 'hpp' ? 'hpp' : 'pnl'
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev)
+        if (target === 'pnl') params.delete('tab')
+        else params.set('tab', target)
+        return params
+      },
+      { replace: true },
+    )
+  }
   const monthLabel = formatMonthIndonesian(yearMonth)
   const monthClose = useMonthCloseQuery(yearMonth)
   const expensesQuery = useExpensesQuery()
@@ -105,45 +124,59 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Label htmlFor={`finance-month-${view}`}>Periode</Label>
-          <div className="inline-flex items-center rounded-md border bg-background p-0.5">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setYearMonth((prev) => shiftYearMonth(prev, -1))}
-              aria-label="Bulan sebelumnya"
-            >
-              <ChevronLeft className="size-4" />
-            </Button>
-            <Button
-              type="button"
-              variant={yearMonth === currentMonth ? 'secondary' : 'ghost'}
-              size="sm"
-              className="h-7 px-2.5 text-xs"
-              onClick={() => setYearMonth(currentMonth)}
-            >
-              Bulan Ini
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setYearMonth((prev) => shiftYearMonth(prev, 1))}
-              aria-label="Bulan berikutnya"
-            >
-              <ChevronRight className="size-4" />
-            </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {!view && (
+            <Tabs value={activeView} onValueChange={handleTabChange}>
+              <TabsList className="h-10 md:h-9">
+                <TabsTrigger value="pnl" className="px-3">
+                  Laba Rugi
+                </TabsTrigger>
+                <TabsTrigger value="hpp" className="px-3">
+                  HPP &amp; Pemakaian
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <Label htmlFor={`finance-month-${activeView}`}>Periode</Label>
+            <div className="inline-flex items-center rounded-md border bg-background p-0.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setYearMonth((prev) => shiftYearMonth(prev, -1))}
+                aria-label="Bulan sebelumnya"
+              >
+                <ChevronLeft className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant={yearMonth === currentMonth ? 'secondary' : 'ghost'}
+                size="sm"
+                className="h-7 px-2.5 text-xs"
+                onClick={() => setYearMonth(currentMonth)}
+              >
+                Bulan Ini
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setYearMonth((prev) => shiftYearMonth(prev, 1))}
+                aria-label="Bulan berikutnya"
+              >
+                <ChevronRight className="size-4" />
+              </Button>
+            </div>
+            <Input
+              id={`finance-month-${activeView}`}
+              type="month"
+              value={yearMonth}
+              onChange={(e) => e.target.value && setYearMonth(e.target.value)}
+              className={`w-44 ${fieldInputClass}`}
+            />
           </div>
-          <Input
-            id={`finance-month-${view}`}
-            type="month"
-            value={yearMonth}
-            onChange={(e) => e.target.value && setYearMonth(e.target.value)}
-            className={`w-44 ${fieldInputClass}`}
-          />
         </div>
         {isAdmin && (
           <div className="flex flex-wrap items-center gap-2">

@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { Loader2 } from 'lucide-react'
+import { AlertTriangle, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
@@ -102,6 +102,27 @@ export function MonthlyPurchaseFormDialog({
   const computedBudget = priceInputsValid
     ? calculateBudget(parsedPlannedQty, parsedUnitPrice)
     : null
+
+  const estimatedBaseUnitCost =
+    Number.isFinite(parsedCost) &&
+    parsedCost > 0 &&
+    Number.isFinite(parsedActualQty) &&
+    parsedActualQty > 0
+      ? Math.round((parsedCost / parsedActualQty) * 100) / 100
+      : null
+
+  const normalizedUnit = (selectedItem?.unitSymbol ?? '').trim().toLowerCase()
+  const isSmallBaseUnit =
+    normalizedUnit === 'ml' ||
+    normalizedUnit === 'gr' ||
+    normalizedUnit === 'g' ||
+    normalizedUnit === 'gram'
+  const suspiciousBaseUnitQty =
+    isSmallBaseUnit &&
+    estimatedBaseUnitCost !== null &&
+    parsedActualQty > 0 &&
+    parsedActualQty < 50 &&
+    estimatedBaseUnitCost > 1000
 
   function syncDefaultCost(nextPlannedRaw: string, nextUnitPriceRaw: string) {
     if (costTouched) return
@@ -241,9 +262,17 @@ export function MonthlyPurchaseFormDialog({
 
             <FormField
               id="mp-planned-qty"
-              label="Rencana Pembelian"
+              label={
+                selectedItem
+                  ? `Rencana Pembelian (${selectedItem.unitSymbol})`
+                  : 'Rencana Pembelian'
+              }
               required
-              hint={selectedItem ? `Dalam ${selectedItem.unitSymbol}` : undefined}
+              hint={
+                selectedItem
+                  ? `Wajib dalam satuan dasar: ${selectedItem.unitSymbol}`
+                  : undefined
+              }
             >
               <Input
                 id="mp-planned-qty"
@@ -320,9 +349,17 @@ export function MonthlyPurchaseFormDialog({
 
             <FormField
               id="mp-actual-qty"
-              label="Realisasi Pembelian"
+              label={
+                selectedItem
+                  ? `Realisasi Pembelian (${selectedItem.unitSymbol})`
+                  : 'Realisasi Pembelian'
+              }
               required
-              hint={selectedItem ? `Dalam ${selectedItem.unitSymbol}` : undefined}
+              hint={
+                selectedItem
+                  ? `Wajib dalam satuan dasar: ${selectedItem.unitSymbol} (bukan dus/karton)`
+                  : undefined
+              }
             >
               <Input
                 id="mp-actual-qty"
@@ -350,6 +387,37 @@ export function MonthlyPurchaseFormDialog({
               />
             </FormField>
           </div>
+
+          {estimatedBaseUnitCost !== null && selectedItem && (
+            <div
+              className={
+                suspiciousBaseUnitQty
+                  ? 'flex items-start gap-2 rounded-md border border-warning-border bg-warning-soft px-3 py-2 text-xs text-warning-foreground'
+                  : 'flex items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground'
+              }
+            >
+              {suspiciousBaseUnitQty ? (
+                <>
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    Periksa satuan: estimasi HPP{' '}
+                    <strong className="font-semibold">
+                      {formatRupiah(estimatedBaseUnitCost)} / {selectedItem.unitSymbol}
+                    </strong>{' '}
+                    terlihat sangat tinggi. Pastikan Realisasi Pembelian diisi dalam satuan dasar (
+                    <strong>{selectedItem.unitSymbol}</strong>), bukan jumlah dus/karton.
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span>Estimasi harga satuan dasar (masuk HPP)</span>
+                  <span className="font-semibold text-foreground num">
+                    {formatRupiah(estimatedBaseUnitCost)} / {selectedItem.unitSymbol}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="mp-vendor" label="Vendor (opsional)">

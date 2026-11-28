@@ -89,9 +89,9 @@ export const PAGES: Record<PageId, PageMeta> = {
   },
   monthlyPurchase: {
     id: 'monthlyPurchase',
-    label: 'Belanja Bulanan',
-    title: 'Belanja Bulanan',
-    subtitle: 'Rencana pembelian, realisasi, budget, dan cost aktual per bulan',
+    label: 'Belanja & Pembelian',
+    title: 'Belanja & Pembelian',
+    subtitle: 'Belanja bulanan bahan baku (HPP & Gudang) serta catatan PO & pelunasan vendor',
     section: 'main',
     group: 'finance',
   },
@@ -129,9 +129,9 @@ export const PAGES: Record<PageId, PageMeta> = {
   },
   finance: {
     id: 'finance',
-    label: 'Laba Rugi',
-    title: 'Laba Rugi',
-    subtitle: 'Laporan laba kotor, HPP aktual, dan laba bersih',
+    label: 'Laba Rugi & HPP',
+    title: 'Laba Rugi & HPP',
+    subtitle: 'Laporan laba rugi, HPP aktual, pemakaian bahan, dan ekspor bulanan',
     section: 'main',
     group: 'finance',
   },
@@ -139,7 +139,7 @@ export const PAGES: Record<PageId, PageMeta> = {
     id: 'financialRecap',
     label: 'Rekapan Keuangan',
     title: 'Rekapan Keuangan',
-    subtitle: 'Input harian dan rekap bulanan otomatis Nett Income, Pengeluaran, Laba, dan Cash Balancing',
+    subtitle: 'Input arus kas harian, ringkasan pendapatan, pengeluaran, dan kategori biaya',
     section: 'main',
     group: 'finance',
   },
@@ -181,17 +181,12 @@ export const OPERATIONAL_NAV_ITEMS: PageId[] = [
 
 export const FINANCE_NAV_ITEMS: PageId[] = [
   'financialRecap',
-  'revenue',
-  'expense',
-  'hpp',
   'finance',
   'monthlyPurchase',
-  'purchase',
   'budget',
 ]
 
 export const SYSTEM_NAV_ITEMS: PageId[] = [
-  'settings',
-  'reports',
   'users',
+  'settings',
 ]

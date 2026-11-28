@@ -2,7 +2,9 @@ import { Banknote, Percent, Receipt, Wallet } from 'lucide-react'
 
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
+import { ExpenseCategoryManager } from '@/components/finance/ExpenseCategoryManager'
 import { Rupiah } from '@/components/finance/formParts'
+import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/states'
 import {
@@ -20,6 +22,7 @@ import type {
 } from '@/lib/finance/financialRecap'
 import { financeListEmpty } from '@/lib/finance/gaps'
 import { formatMonthIndonesian } from '@/lib/monthly/dateUtils'
+import { useExpenseCategoriesQuery } from '@/queries/finance'
 
 interface FinancialRecapExpenseTabProps {
   filteredOverall: OverallFinancialRecapTotal
@@ -34,6 +37,9 @@ export function FinancialRecapExpenseTab({
   selectedMonth,
   isLoading,
 }: FinancialRecapExpenseTabProps) {
+  const categoriesQuery = useExpenseCategoriesQuery()
+  const invalidateFinance = useInvalidateFinance()
+
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -45,9 +51,9 @@ export function FinancialRecapExpenseTab({
           tone="neutral"
         />
         <KpiCard
-          label="Operasional"
+          label="Operasional (Non-Bahan)"
           value={<Money value={filteredOverall.expenseOperasional} />}
-          hint="Belanja & operasional harian"
+          hint="Biaya operasional harian di luar bahan baku HPP"
           icon={Wallet}
           tone="neutral"
         />
@@ -187,6 +193,12 @@ export function FinancialRecapExpenseTab({
           )}
         </CardContent>
       </Card>
+
+      <ExpenseCategoryManager
+        categories={categoriesQuery.data ?? []}
+        isLoading={categoriesQuery.isPending}
+        onChanged={invalidateFinance}
+      />
     </>
   )
 }
