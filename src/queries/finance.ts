@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 
 import { EMPTY_HPP_ERROR, listBudgetLines, listExpenseCategories, listExpenses, loadMonthClose } from '@/lib/finance/api'
+import { listDailyFinancialRecaps } from '@/lib/finance/financialRecap'
 import { listMonthlyPurchaseItems, listMonthlyPurchases } from '@/lib/finance/monthlyPurchase'
 import { listMonthlyRevenues } from '@/lib/finance/revenue'
 import { listWarehouseStocks } from '@/lib/warehouse/warehouseStock'
@@ -12,6 +13,7 @@ export const financeKeys = {
   monthClose: (yearMonth: string) => ['finance', 'month-close', yearMonth] as const,
   expenses: () => ['finance', 'expenses'] as const,
   revenues: () => ['finance', 'revenues'] as const,
+  financialRecaps: () => ['finance', 'financial-recaps'] as const,
   monthlyPurchases: (yearMonth: string) => ['finance', 'monthly-purchases', yearMonth] as const,
   monthlyPurchaseItems: () => ['finance', 'monthly-purchase-items'] as const,
   warehouseStocks: (yearMonth: string) => ['finance', 'warehouse-stocks', yearMonth] as const,
@@ -107,6 +109,13 @@ export function useMonthlyRevenuesQuery() {
   return useQuery({
     queryKey: financeKeys.revenues(),
     queryFn: () => unwrap(listMonthlyRevenues(), 'Gagal memuat pendapatan bulanan'),
+  })
+}
+
+export function useDailyFinancialRecapsQuery() {
+  return useQuery({
+    queryKey: financeKeys.financialRecaps(),
+    queryFn: () => unwrap(listDailyFinancialRecaps(), 'Gagal memuat rekapan keuangan'),
   })
 }
 

@@ -1,6 +1,7 @@
 import {
   Banknote,
   BarChart3,
+  Calculator,
   CalendarDays,
   ClipboardList,
   Database,
@@ -40,6 +41,7 @@ export const PAGE_PATHS: Record<PageId, string> = {
   expense: '/pengeluaran',
   hpp: '/hpp',
   finance: '/laba-rugi',
+  financialRecap: '/rekapan-keuangan',
   settings: '/pengaturan',
   reports: '/laporan',
   users: '/pengguna',
@@ -59,6 +61,7 @@ export const PAGE_ICONS: Record<PageId, LucideIcon> = {
   expense: Receipt,
   hpp: Percent,
   finance: TrendingUp,
+  financialRecap: Calculator,
   settings: Settings,
   reports: FileText,
   users: UsersRound,

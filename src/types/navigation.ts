@@ -12,6 +12,7 @@ export type PageId =
   | 'expense'
   | 'hpp'
   | 'finance'
+  | 'financialRecap'
   | 'settings'
   | 'reports'
   | 'users'
@@ -134,6 +135,14 @@ export const PAGES: Record<PageId, PageMeta> = {
     section: 'main',
     group: 'finance',
   },
+  financialRecap: {
+    id: 'financialRecap',
+    label: 'Rekapan Keuangan',
+    title: 'Rekapan Keuangan',
+    subtitle: 'Input harian dan rekap bulanan otomatis Nett Income, Pengeluaran, Laba, dan Cash Balancing',
+    section: 'main',
+    group: 'finance',
+  },
   settings: {
     id: 'settings',
     label: 'Pengaturan & Backup',
@@ -178,6 +187,7 @@ export const FINANCE_NAV_ITEMS: PageId[] = [
   'expense',
   'hpp',
   'finance',
+  'financialRecap',
 ]
 
 export const SYSTEM_NAV_ITEMS: PageId[] = [

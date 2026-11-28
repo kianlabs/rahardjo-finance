@@ -42,12 +42,12 @@ describe('role-based access control', () => {
       expect(canAccess('ADMIN', 'monthlyPurchase')).toBe(true)
     })
 
-    it('memblokir role BARISTA dari modul keuangan dan pengaturan termasuk /keuangan, /hpp, dan /laba-rugi', () => {
+    it('memblokir role BARISTA dari modul keuangan dan pengaturan termasuk /keuangan, /hpp, /laba-rugi, dan /rekapan-keuangan', () => {
       expect(mainPages.length).toBeGreaterThan(0)
       for (const pageId of mainPages) {
         expect(canAccess('BARISTA', pageId)).toBe(false)
       }
-      for (const path of ['/keuangan', '/hpp', '/laba-rugi']) {
+      for (const path of ['/keuangan', '/hpp', '/laba-rugi', '/rekapan-keuangan']) {
         const pageId = pageIdFromPath(path)
         expect(pageId).toBeDefined()
         expect(canAccess('BARISTA', pageId!)).toBe(false)
