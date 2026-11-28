@@ -8,8 +8,8 @@ export interface PnlStatement {
   revenue: number
   hpp: number | null
   grossProfit: number | null
-  incentiveRate: number | null
-  incentive: number | null
+  /** Insentif manual per bulan (diinput ADMIN di halaman Laba Rugi). */
+  incentive: number
   /** Pajak manual dari Rekapan Keuangan (baris expenses kategori 'Pajak'). */
   tax: number
   /** Laba kotor − insentif − pajak. Pengeluaran lain tidak dipotong. */
@@ -27,7 +27,6 @@ export function buildPnlStatement(pnl: PnlView, mode: HppMode): PnlStatement {
       revenue,
       hpp: pnl.actualHpp,
       grossProfit: pnl.grossProfit,
-      incentiveRate: pnl.incentiveRate,
       incentive: pnl.incentive,
       tax: pnl.tax,
       afterIncentiveAndTax: pnl.profitAfterIncentiveAndTax,
@@ -35,16 +34,15 @@ export function buildPnlStatement(pnl: PnlView, mode: HppMode): PnlStatement {
   }
   const hpp = Math.round(revenue * 0.4)
   const grossProfit = revenue - hpp
-  const incentive = pnl.incentiveRate === null ? null : Math.round(grossProfit * pnl.incentiveRate)
+  const incentive = pnl.incentive
   const tax = pnl.tax
   return {
     revenue,
     hpp,
     grossProfit,
-    incentiveRate: pnl.incentiveRate,
     incentive,
     tax,
-    afterIncentiveAndTax: incentive === null ? null : roundMoney(grossProfit - incentive - tax),
+    afterIncentiveAndTax: roundMoney(grossProfit - incentive - tax),
   }
 }
 

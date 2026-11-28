@@ -43,9 +43,7 @@ export function PnlKpiRow({ pnl }: { pnl: PnlView }) {
         hint={
           gross === null
             ? INCOMPLETE_HINT
-            : net === null
-              ? 'Tarif insentif belum diatur'
-              : ratioHint(net, revenue, 'setelah biaya, insentif & pajak')
+            : ratioHint(net, revenue, 'setelah biaya, insentif & pajak')
         }
       />
     </div>

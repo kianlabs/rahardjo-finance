@@ -22,8 +22,8 @@ export interface PnlView {
   missingItemIds: string[]
   actualHpp: number | null
   grossProfit: number | null
-  incentiveRate: number | null
-  incentive: number | null
+  /** Insentif manual per bulan (diinput ADMIN di halaman Laba Rugi). 0 jika belum diisi. */
+  incentive: number
   /** Pajak manual dari Rekapan Keuangan (baris expenses kategori 'Pajak'). 0 jika tidak ada input. */
   tax: number
   profitAfterIncentiveAndTax: number | null
@@ -74,7 +74,7 @@ export function buildPnlView(input: {
   recordedRevenue: number
   comparison40: number
   items: HppItemView[]
-  incentiveRate: number | null
+  incentive?: number
   tax?: number
   otherExpenses: number
 }): PnlView {
@@ -93,11 +93,10 @@ export function buildPnlView(input: {
   }
 
   const grossProfit = actualHpp === null ? null : roundMoney(input.recordedRevenue - actualHpp)
-  const incentive =
-    grossProfit === null || input.incentiveRate === null ? null : roundMoney(grossProfit * input.incentiveRate)
+  const incentive = roundMoney(input.incentive ?? 0)
   const tax = roundMoney(input.tax ?? 0)
   const profitAfterIncentiveAndTax =
-    grossProfit === null || incentive === null ? null : roundMoney(grossProfit - incentive - tax)
+    grossProfit === null ? null : roundMoney(grossProfit - incentive - tax)
 
   return {
     recordedRevenue: input.recordedRevenue,
@@ -107,7 +106,6 @@ export function buildPnlView(input: {
     missingItemIds,
     actualHpp,
     grossProfit,
-    incentiveRate: input.incentiveRate,
     incentive,
     tax,
     profitAfterIncentiveAndTax,

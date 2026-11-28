@@ -94,7 +94,7 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
                 />
                 <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
                   <Settings2 />
-                  Atur tarif
+                  Atur insentif
                 </Button>
               </>
             )}
@@ -140,7 +140,9 @@ export function FinancePage({ onNavigate, view = 'pnl' }: FinancePageProps) {
         <RateSettingsDialog
           open={showSettings}
           onOpenChange={setShowSettings}
-          incentiveRate={pnl?.incentiveRate ?? null}
+          yearMonth={yearMonth}
+          monthLabel={monthLabel}
+          currentIncentive={pnl?.incentive ?? 0}
           onSaved={invalidateFinance}
         />
       )}

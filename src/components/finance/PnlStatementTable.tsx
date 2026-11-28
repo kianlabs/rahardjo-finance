@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { Money } from '@/components/common/Money'
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
 import { netProfit } from '@/lib/finance/calc'
-import { formatPercentFromRate } from '@/lib/finance/money'
 import { cn } from '@/lib/utils'
 import { MoneyOrPending } from './formParts'
 import { type ExpenseLine, type HppMode, type PnlStatement } from './pnlStatement'
@@ -40,10 +39,6 @@ function LineRow({ label, value, tone }: { label: ReactNode; value: ReactNode; t
   )
 }
 
-function rateLabel(prefix: string, rate: number | null) {
-  return `${prefix} ${rate === null ? '(tarif belum diatur)' : formatPercentFromRate(rate)} dari laba kotor`
-}
-
 export function PnlStatementTable({ statement, mode, expenseLines }: PnlStatementTableProps) {
   const expenseTotal = expenseLines.reduce((sum, line) => sum + line.total, 0)
   const net = netProfit(statement.afterIncentiveAndTax, expenseTotal)
@@ -74,7 +69,7 @@ export function PnlStatementTable({ statement, mode, expenseLines }: PnlStatemen
         <LineRow label="Total biaya operasional" value={<MoneyOrPending value={expenseTotal} negative />} tone="subtotal" />
 
         <SectionRow>Insentif dan pajak</SectionRow>
-        <LineRow label={rateLabel('Insentif', statement.incentiveRate)} value={<MoneyOrPending value={statement.incentive} negative />} />
+        <LineRow label="Insentif (manual)" value={<MoneyOrPending value={statement.incentive} negative />} />
         <LineRow label="Pajak (dari Rekapan Keuangan)" value={<MoneyOrPending value={statement.tax} negative />} />
 
         <LineRow label="Laba bersih" value={<MoneyOrPending value={net} />} tone="total" />

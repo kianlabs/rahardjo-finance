@@ -36,7 +36,7 @@ describe('buildPnlView', () => {
       recordedRevenue: 250000,
       comparison40: 100000,
       items: [],
-      incentiveRate: 0.05,
+      incentive: 0,
       tax: 0,
       otherExpenses: 40,
     })
@@ -44,7 +44,7 @@ describe('buildPnlView', () => {
     expect(view.hppStatus).toBe('empty')
     expect(view.actualHpp).toBeNull()
     expect(view.grossProfit).toBeNull()
-    expect(view.incentive).toBeNull()
+    expect(view.incentive).toBe(0)
     expect(view.tax).toBe(0)
     expect(view.profitAfterIncentiveAndTax).toBeNull()
     expect(view.comparison40).toBe(100000)
@@ -71,7 +71,7 @@ describe('buildPnlView', () => {
           actualHpp: null,
         },
       ],
-      incentiveRate: 0.05,
+      incentive: 0,
       tax: 0,
       otherExpenses: 0,
     })
@@ -82,7 +82,7 @@ describe('buildPnlView', () => {
     expect(view.missingItemIds).toEqual(['tanpa-biaya'])
   })
 
-  it('menghitung laba kotor, insentif otomatis, dan pajak manual (tanpa fallback 10%)', () => {
+  it('menghitung laba kotor, insentif manual, dan pajak manual (tanpa fallback 5% maupun 10%)', () => {
     const view = buildPnlView({
       recordedRevenue: 250000,
       comparison40: 100000,
@@ -95,7 +95,7 @@ describe('buildPnlView', () => {
           actualHpp: 7000,
         },
       ],
-      incentiveRate: 0.05,
+      incentive: 15000,
       tax: 20000,
       otherExpenses: 40,
     })
@@ -103,14 +103,15 @@ describe('buildPnlView', () => {
     expect(view.hppStatus).toBe('ready')
     expect(view.actualHpp).toBe(7000)
     expect(view.grossProfit).toBe(243000)
-    expect(view.incentive).toBe(12150)
+    // Insentif manual persis 15.000, bukan 5% dari laba kotor (12.150)
+    expect(view.incentive).toBe(15000)
     // Pajak manual persis 20.000, bukan 10% dari laba kotor (24.300)
     expect(view.tax).toBe(20000)
-    expect(view.profitAfterIncentiveAndTax).toBe(210850)
-    expect(pnlNetProfit(view)).toBe(210810)
+    expect(view.profitAfterIncentiveAndTax).toBe(208000)
+    expect(pnlNetProfit(view)).toBe(207960)
   })
 
-  it('menetapkan pajak 0 jika tidak ada input pajak di Rekapan (tanpa fallback 10%)', () => {
+  it('menetapkan insentif 0 dan pajak 0 jika tidak ada input (tanpa fallback 5% maupun 10%)', () => {
     const view = buildPnlView({
       recordedRevenue: 250000,
       comparison40: 100000,
@@ -123,15 +124,14 @@ describe('buildPnlView', () => {
           actualHpp: 7000,
         },
       ],
-      incentiveRate: 0.05,
       otherExpenses: 40,
     })
 
     expect(view.grossProfit).toBe(243000)
-    expect(view.incentive).toBe(12150)
+    expect(view.incentive).toBe(0)
     expect(view.tax).toBe(0)
-    expect(view.profitAfterIncentiveAndTax).toBe(230850)
-    expect(pnlNetProfit(view)).toBe(230810)
+    expect(view.profitAfterIncentiveAndTax).toBe(243000)
+    expect(pnlNetProfit(view)).toBe(242960)
   })
 
   it('menganggap biaya perolehan nol sebagai HPP aktual nol', () => {
@@ -147,7 +147,7 @@ describe('buildPnlView', () => {
           actualHpp: 0,
         },
       ],
-      incentiveRate: null,
+      incentive: 0,
       tax: 0,
       otherExpenses: 0,
     })
@@ -155,18 +155,19 @@ describe('buildPnlView', () => {
     expect(view.hppStatus).toBe('ready')
     expect(view.actualHpp).toBe(0)
     expect(view.grossProfit).toBe(100)
-    expect(view.incentive).toBeNull()
+    expect(view.incentive).toBe(0)
     expect(view.tax).toBe(0)
   })
 
-  it('menghitung Laba Kotor, Insentif 5%, Pajak manual, dan Laba Bersih persis sesuai referensi', () => {
+  it('menghitung Laba Kotor, Insentif manual, Pajak manual, dan Laba Bersih persis sesuai rumus', () => {
     // Pendapatan Kotor: 29.220.854
     // HPP Aktual: 16.777.700 -> Laba Kotor: 12.443.154
-    // Insentif 5% dari Laba Kotor: 622.157,70
+    // Insentif manual: 500.000
     // Pajak manual dari Rekapan: 1.000.000
     // Pengeluaran Tidak Langsung (selain Pajak): 8.725.531,00
-    // Laba Bersih = 12.443.154 - 8.725.531 - 622.157,70 - 1.000.000 = 2.095.465,30
+    // Laba Bersih = 12.443.154 - 8.725.531 - 500.000 - 1.000.000 = 2.217.623
     const indirectOperatingExpenses = 8725531
+    const manualIncentive = 500000
     const manualTax = 1000000
     const view = buildPnlView({
       recordedRevenue: 29220854,
@@ -180,7 +181,7 @@ describe('buildPnlView', () => {
           actualHpp: 16777700,
         },
       ],
-      incentiveRate: 0.05,
+      incentive: manualIncentive,
       tax: manualTax,
       otherExpenses: indirectOperatingExpenses,
     })
@@ -188,21 +189,21 @@ describe('buildPnlView', () => {
     expect(view.hppStatus).toBe('ready')
     expect(view.actualHpp).toBe(16777700)
     expect(view.grossProfit).toBe(12443154)
-    expect(view.incentive).toBe(622157.7)
+    expect(view.incentive).toBe(500000)
     expect(view.tax).toBe(1000000)
-    expect(view.otherExpenses + (view.incentive ?? 0) + view.tax).toBeCloseTo(10347688.7, 2)
-    expect(pnlNetProfit(view)).toBe(2095465.3)
+    expect(view.otherExpenses + view.incentive + view.tax).toBeCloseTo(10225531, 2)
+    expect(pnlNetProfit(view)).toBe(2217623)
     // Skenario 40% hanya pembanding, tidak mengubah HPP aktual maupun laba kotor
     expect(view.comparison40).toBeCloseTo(11688341.6, 2)
     expect(view.actualHpp).not.toBe(view.comparison40)
   })
 
-  it('menerapkan tarif insentif secara global untuk semua bulan dengan pajak manual per bulan', () => {
+  it('menerapkan insentif manual dan pajak manual secara independen per bulan', () => {
     const oct = buildPnlView({
       recordedRevenue: 20000000,
       comparison40: 8000000,
       items: [{ itemId: 'a', itemName: 'Kopi', consumedBaseQty: 10, weightedAverageCost: 1000000, actualHpp: 10000000 }],
-      incentiveRate: 0.06,
+      incentive: 600000,
       tax: 500000,
       otherExpenses: 2000000,
     })
@@ -210,7 +211,7 @@ describe('buildPnlView', () => {
       recordedRevenue: 30000000,
       comparison40: 12000000,
       items: [{ itemId: 'a', itemName: 'Kopi', consumedBaseQty: 15, weightedAverageCost: 1000000, actualHpp: 15000000 }],
-      incentiveRate: 0.06,
+      incentive: 0,
       tax: 0,
       otherExpenses: 3000000,
     })
@@ -219,9 +220,9 @@ describe('buildPnlView', () => {
     expect(oct.tax).toBe(500000)
     expect(pnlNetProfit(oct)).toBe(6900000)
 
-    expect(nov.incentive).toBe(900000)
+    expect(nov.incentive).toBe(0)
     expect(nov.tax).toBe(0)
-    expect(pnlNetProfit(nov)).toBe(11100000)
+    expect(pnlNetProfit(nov)).toBe(12000000)
   })
 
   it('mengenali kategori Pajak secara case-insensitive', () => {

@@ -17,12 +17,10 @@ import {
   budgetLineInputSchema,
   expenseCategoryInputSchema,
   expenseInputSchema,
+  monthlyIncentiveInputSchema,
   paymentInputSchema,
-  percentToRate,
   purchaseInputSchema,
   purchaseStatusSchema,
-  ratePercentSchema,
-  settingKeySchema,
 } from './schema'
 
 interface DbError {
@@ -512,20 +510,24 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
     return { data: null, error: 'Bulan laporan tidak valid.' }
   }
 
-  const [hppRes, expenseRes, settingsRes, grossRevenueRes] = await Promise.all([
+  const [hppRes, expenseRes, incentiveRes, grossRevenueRes] = await Promise.all([
     supabase.rpc('get_hpp_month', { p_month: range.startDate }),
     supabase
       .from('expenses')
       .select('amount, expense_categories(name)')
       .gte('expense_date', range.startDate)
       .lt('expense_date', range.endDateExclusive),
-    supabase.from('application_settings').select('key, numeric_value'),
+    supabase
+      .from('monthly_incentives')
+      .select('amount')
+      .eq('period_month', range.startDate)
+      .maybeSingle(),
     getGrossRevenue(yearMonth),
   ])
 
   if (hppRes.error) return { data: null, error: formatDbError(hppRes.error, 'Gagal memuat HPP bulan ini.') }
   if (expenseRes.error) return { data: null, error: formatDbError(expenseRes.error, 'Gagal memuat pengeluaran bulan ini.') }
-  if (settingsRes.error) return { data: null, error: formatDbError(settingsRes.error, 'Gagal memuat tarif insentif.') }
+  if (incentiveRes.error) return { data: null, error: formatDbError(incentiveRes.error, 'Gagal memuat insentif bulan ini.') }
   if (grossRevenueRes.error) return { data: null, error: grossRevenueRes.error }
 
   const hppRows = (hppRes.data ?? []) as HppRpcRow[]
@@ -614,14 +616,13 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
   otherExpenses = roundMoney(otherExpenses)
   tax = roundMoney(tax)
 
-  const settings = new Map<string, number>()
-  for (const setting of settingsRes.data ?? []) {
-    const key = settingKeySchema.safeParse(setting.key)
-    const value = requireNumber(setting.numeric_value)
-    if (!key.success || value === null) {
-      return { data: null, error: 'Tarif insentif dari database tidak bisa dibaca.' }
+  let incentive = 0
+  if (incentiveRes.data) {
+    const parsedIncentive = requireNumber(incentiveRes.data.amount)
+    if (parsedIncentive === null) {
+      return { data: null, error: 'Nominal insentif dari database tidak bisa dibaca.' }
     }
-    settings.set(key.data, value)
+    incentive = roundMoney(parsedIncentive)
   }
 
   return {
@@ -630,7 +631,7 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
         recordedRevenue,
         comparison40,
         items,
-        incentiveRate: settings.get('incentive_rate') ?? null,
+        incentive,
         tax,
         otherExpenses,
       }),
@@ -639,16 +640,46 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
   }
 }
 
-export async function updateRateSetting(key: 'incentive_rate' | 'tax_rate', percent: unknown): Promise<MutationResult> {
-  const parsedKey = settingKeySchema.safeParse(key)
-  const parsedPercent = ratePercentSchema.safeParse(percent)
-  if (!parsedKey.success || !parsedPercent.success) {
-    return { success: false, error: parsedPercent.success ? 'Kunci tarif tidak valid.' : parsedPercent.error.issues[0]?.message || 'Tarif tidak valid.' }
+export async function upsertMonthlyIncentive(periodMonth: string, amount: unknown): Promise<MutationResult> {
+  const parsed = monthlyIncentiveInputSchema.safeParse({ periodMonth, amount })
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || 'Nominal insentif tidak valid.' }
   }
-  const { error } = await supabase
-    .from('application_settings')
-    .update({ numeric_value: percentToRate(parsedPercent.data) })
-    .eq('key', parsedKey.data)
-  if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan tarif.') }
+
+  let range: { startDate: string }
+  try {
+    range = getMonthDateRange(parsed.data.periodMonth)
+  } catch {
+    return { success: false, error: 'Bulan insentif tidak valid.' }
+  }
+
+  const user = await currentUserId()
+  if ('error' in user) return { success: false, error: user.error }
+
+  const { data: existing, error: existingError } = await supabase
+    .from('monthly_incentives')
+    .select('id')
+    .eq('period_month', range.startDate)
+    .maybeSingle()
+  if (existingError) {
+    return { success: false, error: formatDbError(existingError, 'Gagal memuat insentif bulan ini.') }
+  }
+
+  if (existing?.id) {
+    const { error } = await supabase
+      .from('monthly_incentives')
+      .update({ amount: parsed.data.amount, updated_by: user.id })
+      .eq('id', existing.id)
+    if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan insentif.') }
+    return { success: true, error: null }
+  }
+
+  const { error } = await supabase.from('monthly_incentives').insert({
+    period_month: range.startDate,
+    amount: parsed.data.amount,
+    created_by: user.id,
+    updated_by: user.id,
+  })
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan insentif.') }
   return { success: true, error: null }
 }

@@ -41,7 +41,7 @@ describe('pnlStatement — pajak manual tanpa double-count', () => {
     expect(lines.reduce((s, l) => s + l.total, 0)).toBe(11_179_600)
   })
 
-  it('mempertahankan pajak manual di mode aktual dan skenario 40% (tidak menghitung 10% otomatis)', () => {
+  it('mempertahankan insentif manual dan pajak manual di mode aktual maupun skenario 40% (tanpa 5% atau 10% otomatis)', () => {
     const pnl = buildPnlView({
       recordedRevenue: 50_000_000,
       comparison40: 20_000_000,
@@ -54,19 +54,46 @@ describe('pnlStatement — pajak manual tanpa double-count', () => {
           actualHpp: 15_000_000,
         },
       ],
-      incentiveRate: 0.05,
+      incentive: 500_000,
       tax: 0,
       otherExpenses: 5_000_000,
     })
 
     const actual = buildPnlStatement(pnl, 'actual')
     expect(actual.tax).toBe(0)
-    expect(actual.incentive).toBe(1_750_000)
-    expect(netProfit(actual.afterIncentiveAndTax, 5_000_000)).toBe(28_250_000)
+    expect(actual.incentive).toBe(500_000)
+    // 50M - 15M = 35M gross; - 500k insentif - 0 pajak - 5M operasional = 29.5M
+    expect(netProfit(actual.afterIncentiveAndTax, 5_000_000)).toBe(29_500_000)
 
     const scenario = buildPnlStatement(pnl, 'scenario')
     expect(scenario.tax).toBe(0)
-    expect(scenario.incentive).toBe(1_500_000)
-    expect(netProfit(scenario.afterIncentiveAndTax, 5_000_000)).toBe(23_500_000)
+    expect(scenario.incentive).toBe(500_000)
+    // 50M - 20M = 30M gross; - 500k insentif - 0 pajak - 5M operasional = 24.5M
+    expect(netProfit(scenario.afterIncentiveAndTax, 5_000_000)).toBe(24_500_000)
+  })
+
+  it('menghasilkan insentif 0 di mode aktual dan skenario 40% bila bulan belum diisi insentif', () => {
+    const pnl = buildPnlView({
+      recordedRevenue: 50_000_000,
+      comparison40: 20_000_000,
+      items: [
+        {
+          itemId: 'i1',
+          itemName: 'Kopi',
+          consumedBaseQty: 100,
+          weightedAverageCost: 150_000,
+          actualHpp: 15_000_000,
+        },
+      ],
+      otherExpenses: 5_000_000,
+    })
+
+    const actual = buildPnlStatement(pnl, 'actual')
+    expect(actual.incentive).toBe(0)
+    expect(netProfit(actual.afterIncentiveAndTax, 5_000_000)).toBe(30_000_000)
+
+    const scenario = buildPnlStatement(pnl, 'scenario')
+    expect(scenario.incentive).toBe(0)
+    expect(netProfit(scenario.afterIncentiveAndTax, 5_000_000)).toBe(25_000_000)
   })
 })

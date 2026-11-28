@@ -101,8 +101,7 @@ describe('buildFinanceTables', () => {
     missingItemIds: ['i'],
     actualHpp: null,
     grossProfit: null,
-    incentiveRate: 0.05,
-    incentive: null,
+    incentive: 0,
     tax: 0,
     profitAfterIncentiveAndTax: null,
     otherExpenses: 0,
@@ -112,7 +111,7 @@ describe('buildFinanceTables', () => {
     const tables = buildFinanceTables(pnl, 'November 2026')
     expect(tables.map((t) => t.name)).toEqual(['Ringkasan', 'Rincian HPP Item'])
     expect(tables[0].rows[0]).toEqual(['Periode', 'November 2026', 'Bulan laporan'])
-    expect(tables[0].rows).toContainEqual(['Tarif Insentif', '5.0%', 'Persentase insentif dari laba kotor'])
+    expect(tables[0].rows).toContainEqual(['Insentif', 0, 'Nominal insentif manual bulan ini'])
     expect(tables[0].rows).toContainEqual(['Pajak', 0, 'Total pajak dari input Rekapan Keuangan'])
     expect(tables[1].rows[0]).toEqual([1, 'Susu', 2, 'Belum ada biaya', 'Belum dihitung'])
   })

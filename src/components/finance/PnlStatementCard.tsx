@@ -2,7 +2,6 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import type { PnlView } from '@/lib/finance/calc'
-import { formatPercentFromRate } from '@/lib/finance/money'
 import { todayIsoDate } from '@/lib/finance/presentation'
 import { formatDateIndonesian } from '@/lib/monthly/dateUtils'
 import { cn } from '@/lib/utils'
@@ -20,7 +19,6 @@ interface PnlStatementCardProps {
 
 export function PnlStatementCard({ pnl, monthLabel, mode, onModeChange, expenseLines, className }: PnlStatementCardProps) {
   const statement = buildPnlStatement(pnl, mode)
-  const ratesSet = pnl.incentiveRate !== null
   return (
     <Card className={cn('gap-4', className)}>
       <CardHeader>
@@ -59,9 +57,7 @@ export function PnlStatementCard({ pnl, monthLabel, mode, onModeChange, expenseL
         </div>
       </CardContent>
       <CardFooter className="text-xs text-muted-foreground">
-        {ratesSet
-          ? `Insentif ${formatPercentFromRate(pnl.incentiveRate ?? 0)} dihitung dari laba kotor (bisa diubah lewat Atur tarif). Pajak diambil dari input Rekapan Keuangan. Laba bersih = laba kotor − biaya operasional − insentif − pajak.`
-          : 'Tarif insentif belum diatur, jadi laba bersih belum bisa dihitung. Atur lewat tombol Atur tarif.'}
+        Insentif diisi manual per bulan lewat Atur insentif (kosong = Rp 0). Pajak diambil dari input Rekapan Keuangan. Laba bersih = laba kotor − biaya operasional − insentif − pajak.
       </CardFooter>
     </Card>
   )

@@ -142,10 +142,6 @@ export function buildMonthlyTable(items: MonthlyItemUsage[]): ExportTable {
   }
 }
 
-function ratePercent(rate: number | null): string {
-  return rate !== null ? `${(rate * 100).toFixed(1)}%` : 'Belum diatur'
-}
-
 export function buildFinanceSummaryTable(pnl: PnlView, monthLabel?: string): ExportTable {
   const rows: ExportCell[][] = []
   if (monthLabel) rows.push(['Periode', monthLabel, 'Bulan laporan'])
@@ -155,8 +151,7 @@ export function buildFinanceSummaryTable(pnl: PnlView, monthLabel?: string): Exp
     ['HPP Aktual', pnl.actualHpp ?? 'Belum dihitung', `Status HPP: ${pnl.hppStatus}`],
     ['Pengeluaran Tidak Langsung', pnl.otherExpenses, 'Total pengeluaran operasional tidak langsung'],
     ['Laba Kotor', pnl.grossProfit ?? 'Belum dihitung', 'Pendapatan kotor dikurangi HPP aktual'],
-    ['Tarif Insentif', ratePercent(pnl.incentiveRate), 'Persentase insentif dari laba kotor'],
-    ['Insentif', pnl.incentive ?? 'Belum dihitung', 'Nominal insentif'],
+    ['Insentif', pnl.incentive, 'Nominal insentif manual bulan ini'],
     ['Pajak', pnl.tax, 'Total pajak dari input Rekapan Keuangan'],
     [
       'Laba Setelah Insentif dan Pajak',

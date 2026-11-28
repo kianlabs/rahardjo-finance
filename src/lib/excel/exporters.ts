@@ -17,11 +17,6 @@ function round3(n: number): number {
   return Object.is(val, -0) ? 0 : val
 }
 
-function formatRateLabel(rate: number | null, fallbackPct: string): string {
-  if (rate === null) return `${fallbackPct} (belum diatur)`
-  return `${(rate * 100).toFixed(1)}%`
-}
-
 /** 1) Revenue Bulanan -> Sheet "Rekapan Bulanan" */
 export function buildRevenueExportSheets(
   rows: MonthlyRevenueRow[],
@@ -494,10 +489,10 @@ export function buildPnlExportSheets(
       'Total biaya operasional bulan ini',
     ],
     [
-      `Insentif (${formatRateLabel(pnl.incentiveRate, '5%')})`,
-      actual.incentive ?? 'Belum dihitung',
-      scenario.incentive ?? 'Belum dihitung',
-      'Dihitung dari Laba Kotor',
+      'Insentif',
+      actual.incentive,
+      scenario.incentive,
+      'Nominal insentif manual bulan ini',
     ],
     [
       'Pajak',

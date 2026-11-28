@@ -66,7 +66,7 @@ test.describe('Keuangan (ADMIN)', () => {
     await expect(page.getByRole('row', { name: /Biji Espresso/ })).toContainText(/Melewati|Melebihi/i)
   })
 
-  test('laba rugi: omzet, biaya operasional, skenario 40%, tarif, dan ekspor CSV', async ({ page }) => {
+  test('laba rugi: omzet, biaya operasional, skenario 40%, insentif manual, dan ekspor CSV', async ({ page }) => {
     await openPage(page, '/laba-rugi')
     await expect(page.locator('main')).toContainText('1.500.000')
     await expect(page.locator('main')).toContainText('350.000')
@@ -75,13 +75,12 @@ test.describe('Keuangan (ADMIN)', () => {
     await expect(page.locator('main')).toContainText('600.000')
     await expect(page.locator('main')).toContainText('900.000')
 
-    await page.getByRole('button', { name: 'Atur tarif' }).click()
+    await page.getByRole('button', { name: 'Atur insentif' }).click()
     const dialog = page.getByRole('dialog')
-    await dialog.locator('input').first().fill('6')
-    await dialog.getByRole('button', { name: 'Simpan' }).first().click()
-    await expect(page.getByText(/Insentif 6%/).first()).toBeVisible()
-    await page.keyboard.press('Escape')
+    await dialog.locator('#monthly-incentive-amount').fill('50000')
+    await dialog.getByRole('button', { name: 'Simpan' }).click()
     await expect(dialog).toBeHidden()
+    await expect(page.getByRole('row', { name: /Insentif \(manual\)/ })).toContainText('50.000')
 
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: /^Ekspor/ }).click()

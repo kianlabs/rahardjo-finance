@@ -378,10 +378,9 @@ describe('CSV Export Module', () => {
       missingItemIds: [],
       actualHpp: 11500000,
       grossProfit: 38500000,
-      incentiveRate: 0.05,
-      incentive: 1925000,
+      incentive: 500000,
       tax: 1000000,
-      profitAfterIncentiveAndTax: 35575000,
+      profitAfterIncentiveAndTax: 37000000,
       otherExpenses: 5000000,
     }
 
@@ -394,10 +393,10 @@ describe('CSV Export Module', () => {
       expect(csv).toContain('HPP Aktual,11500000,Status HPP: ready')
       expect(csv).toContain('Pengeluaran Tidak Langsung,5000000')
       expect(csv).toContain('Laba Kotor,38500000')
-      expect(csv).toContain('Tarif Insentif,5.0%')
-      expect(csv).toContain('Insentif,1925000')
+      expect(csv).not.toContain('Tarif Insentif')
+      expect(csv).toContain('Insentif,500000,Nominal insentif manual bulan ini')
       expect(csv).toContain('Pajak,1000000,Total pajak dari input Rekapan Keuangan')
-      expect(csv).toContain('Laba Setelah Insentif dan Pajak,35575000')
+      expect(csv).toContain('Laba Setelah Insentif dan Pajak,37000000')
 
       // Check itemized HPP section
       expect(csv).toContain('Rincian HPP Item')
@@ -429,8 +428,7 @@ describe('CSV Export Module', () => {
         missingItemIds: ['i-1'],
         actualHpp: null,
         grossProfit: null,
-        incentiveRate: null,
-        incentive: null,
+        incentive: 0,
         tax: 0,
         profitAfterIncentiveAndTax: null,
         otherExpenses: 0,
@@ -439,8 +437,8 @@ describe('CSV Export Module', () => {
       const csv = exportFinanceSummaryCsv(incompletePnl)
       expect(csv).toContain('HPP Aktual,Belum dihitung,Status HPP: missing_cost')
       expect(csv).toContain('Laba Kotor,Belum dihitung')
-      expect(csv).toContain('Tarif Insentif,Belum diatur')
-      expect(csv).toContain('Insentif,Belum dihitung')
+      expect(csv).not.toContain('Tarif Insentif')
+      expect(csv).toContain('Insentif,0,Nominal insentif manual bulan ini')
       expect(csv).toContain('Pajak,0,Total pajak dari input Rekapan Keuangan')
       expect(csv).toContain('Laba Setelah Insentif dan Pajak,Belum dihitung')
       expect(csv).toContain('1,Item Baru,10,Belum ada biaya,Belum dihitung')

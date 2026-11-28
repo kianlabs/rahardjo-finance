@@ -2,7 +2,6 @@ import { Banknote, Calculator, Coins, Percent, PiggyBank, Receipt, Scale, Trendi
 
 import { KpiCard } from '@/components/common/KpiCard'
 import { pnlNetProfit, type PnlView } from '@/lib/finance/calc'
-import { formatPercentFromRate } from '@/lib/finance/money'
 import { MoneyOrPending, Rupiah } from './formParts'
 import { HppItemsCard } from './HppItemsCard'
 
@@ -18,16 +17,11 @@ const HPP_HINT: Record<PnlView['hppStatus'], string> = {
   missing_cost: 'Ada konsumsi tanpa biaya perolehan dari penerimaan barang berstatus POSTED. Harga default item tidak dipakai.',
 }
 
-function rateValue(amount: number | null, rate: number | null, missing: string) {
-  if (amount === null || rate === null) return <span className="text-base font-medium text-muted-foreground">{missing}</span>
-  return <Rupiah value={amount} />
-}
-
 function ProfitCards({ pnl }: { pnl: PnlView }) {
   if (pnl.grossProfit === null) {
     return (
       <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-        Laba kotor dan insentif tidak ditampilkan karena HPP aktual belum lengkap. Laba bersih juga tidak ditampilkan.
+        Laba kotor dan laba bersih tidak ditampilkan karena HPP aktual belum lengkap.
       </p>
     )
   }
@@ -38,9 +32,9 @@ function ProfitCards({ pnl }: { pnl: PnlView }) {
       <KpiCard label="Laba kotor" value={<Rupiah value={pnl.grossProfit} />} icon={TrendingUp} tone={pnl.grossProfit < 0 ? 'bad' : 'good'} hint="Pendapatan kotor dikurangi HPP aktual." />
       <KpiCard
         label="Insentif"
-        value={rateValue(pnl.incentive, pnl.incentiveRate, 'Tarif insentif belum ada')}
+        value={<Rupiah value={pnl.incentive} />}
         icon={Coins}
-        hint={pnl.incentiveRate === null ? undefined : `${formatPercentFromRate(pnl.incentiveRate)} dari laba kotor`}
+        hint="Nominal insentif manual bulan ini."
       />
       <KpiCard
         label="Pajak"
