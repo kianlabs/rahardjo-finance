@@ -192,3 +192,73 @@ describe('buildImportPlan: categories created in the same file', () => {
     expect(plan.items.rows[0].data?.categoryId).toBe('cat-dairy')
   })
 })
+
+describe('buildImportPlan: skipping [CONTOH] example rows', () => {
+  it('should skip [CONTOH] rows before validation in Kategori, Vendor, and Item', () => {
+    const plan = buildImportPlan(
+      {
+        kategori: [['Nama'], ['[CONTOH] Bahan Baku'], ['Teh']],
+        vendor: [
+          ['Nama', 'Kontak', 'Telepon', 'Alamat'],
+          ['[CONTOH] Roastery Nusantara', 'Budi Santoso', '081234567890', 'Jl. Kemang Raya No. 12, Jakarta Selatan'],
+          ['Toko Teh', 'Siti'],
+        ],
+        item: [
+          ITEM_HEADER,
+          ['ESP01', '[CONTOH] Espresso Blend', 'Bahan Baku', 'gr', 500, 185000, 20000],
+          ['TEH01', 'Teh Melati', 'Teh', 'gr', 100, 50000, 5000],
+        ],
+      },
+      catalog,
+    )
+
+    expect(plan.categories.canImport).toBe(true)
+    expect(plan.categories.errorCount).toBe(0)
+    expect(plan.categories.rows.map((r) => ({ rowNumber: r.rowNumber, name: r.data?.name }))).toEqual([
+      { rowNumber: 3, name: 'Teh' },
+    ])
+
+    expect(plan.vendors.canImport).toBe(true)
+    expect(plan.vendors.errorCount).toBe(0)
+    expect(plan.vendors.rows.map((r) => ({ rowNumber: r.rowNumber, name: r.data?.name }))).toEqual([
+      { rowNumber: 3, name: 'Toko Teh' },
+    ])
+
+    // ESP01 already exists in catalog and 'Bahan Baku' is not in catalog, yet [CONTOH] must not fail the sheet.
+    expect(plan.items.canImport).toBe(true)
+    expect(plan.items.errorCount).toBe(0)
+    expect(plan.items.rows.map((r) => ({ rowNumber: r.rowNumber, code: r.data?.code }))).toEqual([
+      { rowNumber: 3, code: 'TEH01' },
+    ])
+  })
+
+  it('should not fail or import when a sheet only contains [CONTOH] rows', () => {
+    const plan = buildImportPlan(
+      {
+        kategori: [['Nama'], ['[CONTOH] Bahan Baku']],
+        vendor: [['Nama', 'Kontak', 'Telepon', 'Alamat'], ['[CONTOH] Roastery Nusantara', 'Budi', '0812', 'Jakarta']],
+        item: [ITEM_HEADER, ['ESP01', '[CONTOH] Espresso Blend', 'Bahan Baku', 'gr', 'tidak-valid', -1, 'x']],
+      },
+      catalog,
+    )
+
+    for (const sheet of [plan.categories, plan.vendors, plan.items]) {
+      expect(sheet.present).toBe(true)
+      expect(sheet.sheetErrors).toEqual([])
+      expect(sheet.rows).toEqual([])
+      expect(sheet.errorCount).toBe(0)
+      expect(sheet.canImport).toBe(false)
+    }
+  })
+
+  it('should not count [CONTOH] rows toward the 500-row sheet limit', () => {
+    const rows = [
+      ['ESP01', '[CONTOH] Espresso Blend', 'Bahan Baku', 'gr', 500, 185000, 20000],
+      ...Array.from({ length: 500 }, (_, i) => [`C${i}`, `Item ${i}`, 'Dairy', 'gr']),
+    ]
+    const sheet = itemPlan(rows)
+    expect(sheet.canImport).toBe(true)
+    expect(sheet.rows).toHaveLength(500)
+    expect(sheet.rows[0].rowNumber).toBe(3)
+  })
+})

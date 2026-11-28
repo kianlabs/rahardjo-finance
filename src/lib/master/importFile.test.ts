@@ -1,4 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import writeXlsxFile from 'write-excel-file/browser'
+import readXlsxFile from 'read-excel-file/browser'
+import { isExampleRow } from '@/lib/excel/parseUtils'
+import { buildSheets } from '@/lib/export/xlsx'
+import { buildImportPlan } from './import'
 import { parseCsv } from './importCsv'
 import { pickWorkbook, validateImportFile } from './importFile'
 import { buildTemplateTables } from './importTemplate'
@@ -66,6 +71,7 @@ describe('buildTemplateTables', () => {
   it('should provide Petunjuk, Kategori, Vendor and Item sheets with the exact column names', () => {
     const tables = buildTemplateTables(['gr', 'ml'])
     expect(tables.map((t) => t.name)).toEqual(['Petunjuk', 'Kategori', 'Vendor', 'Item'])
+    expect(tables[0].headers).toEqual(['No', 'Aturan'])
     expect(tables[1].headers).toEqual(['Nama'])
     expect(tables[2].headers).toEqual(['Nama', 'Kontak', 'Telepon', 'Alamat'])
     expect(tables[3].headers).toEqual([
@@ -78,6 +84,72 @@ describe('buildTemplateTables', () => {
       'Batas pemakaian per bulan',
     ])
     expect(tables.slice(1).every((t) => t.rows.length === 1)).toBe(true)
-    expect(JSON.stringify(tables[0].rows)).toContain('gr, ml')
+  })
+
+  it('should provide 2-column grouped numbered instructions with required/optional columns and number format', () => {
+    const petunjuk = buildTemplateTables(['gr', 'ml'])[0]
+    expect(petunjuk.rows.every((row) => row.length === 2)).toBe(true)
+
+    const numbered = petunjuk.rows.filter((row) => typeof row[0] === 'number').map((row) => row[0])
+    expect(numbered).toEqual(Array.from({ length: numbered.length }, (_, i) => i + 1))
+
+    const text = petunjuk.rows.map((row) => String(row[1] ?? '')).join('\n')
+    expect(text).toContain('CARA PAKAI')
+    expect(text).toContain('ATURAN PER SHEET')
+    expect(text).toContain('FORMAT ANGKA')
+    expect(text).toContain('BATAS')
+    expect(text).toContain('Kategori — Wajib: Nama')
+    expect(text).toContain('Vendor — Wajib: Nama')
+    expect(text).toContain('Item — Wajib: Kode, Nama, Kategori, Satuan')
+    expect(text).toContain('gr, ml')
+    expect(text).toContain('150000')
+    expect(text).toContain('1.500,5')
+    expect(text).toContain('[CONTOH]')
+  })
+
+  it('should include realistic, consistent [CONTOH] example rows recognized by isExampleRow', () => {
+    const [, kategori, vendor, item] = buildTemplateTables(['gr', 'ml'])
+
+    expect(kategori.rows).toEqual([['[CONTOH] Bahan Baku']])
+    expect(vendor.rows[0][0]).toBe('[CONTOH] Roastery Nusantara')
+    expect(vendor.rows[0]).toHaveLength(4)
+    expect(item.rows).toEqual([['ESP01', '[CONTOH] Espresso Blend', 'Bahan Baku', 'gr', 500, 185000, 20000]])
+
+    for (const sheet of [kategori, vendor, item]) {
+      expect(isExampleRow(sheet.rows[0])).toBe(true)
+    }
+  })
+
+  it('should generate a valid .xlsx workbook whose readback preserves sheets, headers, [CONTOH] rows and skips them on import', async () => {
+    const tables = buildTemplateTables(['gr', 'ml', 'pcs'])
+    const blob = await writeXlsxFile(buildSheets(tables)).toBlob()
+    const sheets = await readXlsxFile(blob)
+
+    expect(sheets.map((s) => s.sheet)).toEqual(['Petunjuk', 'Kategori', 'Vendor', 'Item'])
+    expect(sheets[0].data[0]).toEqual(['No', 'Aturan'])
+    expect(sheets[0].data[1]).toEqual([null, 'CARA PAKAI'])
+    expect(sheets[0].data.some((row) => row[0] === 1 && String(row[1]).includes('[CONTOH]'))).toBe(true)
+    expect(sheets[1].data).toEqual([['Nama'], ['[CONTOH] Bahan Baku']])
+    expect(sheets[2].data).toEqual([
+      ['Nama', 'Kontak', 'Telepon', 'Alamat'],
+      ['[CONTOH] Roastery Nusantara', 'Budi Santoso', '081234567890', 'Jl. Kemang Raya No. 12, Jakarta Selatan'],
+    ])
+    expect(sheets[3].data).toEqual([
+      ['Kode', 'Nama', 'Kategori', 'Satuan', 'Stok minimum', 'Harga acuan', 'Batas pemakaian per bulan'],
+      ['ESP01', '[CONTOH] Espresso Blend', 'Bahan Baku', 'gr', 500, 185000, 20000],
+    ])
+
+    const plan = buildImportPlan(pickWorkbook(sheets), {
+      categories: [{ id: 'c1', name: 'Bahan Baku' }],
+      units: [{ id: 'u1', name: 'Gram', symbol: 'gr' }],
+      vendors: [{ name: 'Roastery Nusantara' }],
+      items: [{ code: 'ESP01' }],
+    })
+    expect(plan.categories.rows).toEqual([])
+    expect(plan.categories.errorCount).toBe(0)
+    expect(plan.vendors.rows).toEqual([])
+    expect(plan.vendors.errorCount).toBe(0)
+    expect(plan.items.rows).toEqual([])
+    expect(plan.items.errorCount).toBe(0)
   })
 })

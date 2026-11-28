@@ -1,3 +1,4 @@
+import { isExampleRow } from '@/lib/excel/parseUtils'
 import { cellToText, normalizeKey } from './importCells'
 import { IMPORT_DATASETS, IMPORT_LIMITS, type ImportDataset, type RawTable } from './importTypes'
 
@@ -40,8 +41,8 @@ function isBlankRow(row: unknown[]): boolean {
 }
 
 /**
- * Reads a raw table using its header row. Tolerates header case/spacing, extra columns
- * and empty rows. Enforces the row limit (counted over non-empty data rows).
+ * Reads a raw table using its header row. Tolerates header case/spacing, extra columns,
+ * empty rows and [CONTOH] example rows. Enforces the row limit (counted over non-empty data rows).
  */
 export function readTable(table: RawTable, specs: ColumnSpec[]): ReadTableResult {
   const [header, ...body] = table
@@ -57,7 +58,7 @@ export function readTable(table: RawTable, specs: ColumnSpec[]): ReadTableResult
 
   const rows: TableRow[] = []
   body.forEach((row, index) => {
-    if (!Array.isArray(row) || isBlankRow(row)) return
+    if (!Array.isArray(row) || isBlankRow(row) || isExampleRow(row)) return
     const cells: Record<string, unknown> = {}
     for (const [key, columnIndex] of columns) cells[key] = row[columnIndex]
     rows.push({ rowNumber: index + 2, cells })
