@@ -6,7 +6,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ui/states'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { setItemActive, setVendorActive } from '@/lib/master/data'
 import { financeKeys } from '@/queries/finance'
 import { CategoryTab } from './CategoryTab'
 import { ConversionTab } from './ConversionTab'
@@ -24,11 +23,6 @@ const TABS = [
   { value: 'conversions', label: 'Konversi', icon: ArrowLeftRight },
 ] as const
 
-// Batas edit per section (doc 03 + keputusan Kyan 2026-11-18):
-// - Barista + Admin boleh edit Kategori, Satuan, Vendor, Item (betulkan salah
-//   ketik). RLS + trigger DB membatasi kolom keuangan untuk barista.
-// - Konversi satuan TETAP Admin-only (doc 03: Finance/ADMIN-controlled).
-// - Harga acuan + batas pemakaian item TETAP Admin-only (kolom keuangan).
 export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
   const queryClient = useQueryClient()
   const { catalog, loading, error, setError, busy, run, reload } = useMasterCatalog(isAdmin)
@@ -42,23 +36,12 @@ export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
   const canEditBasic = true
   const canEditConversion = isAdmin
 
-  // Mirrors the old panel: every new action clears the previous message.
   const runAction: RunMasterAction = useCallback(
-    (action, success) => {
+    async (action, success) => {
       setActionError(null)
-      return run(action, success)
-    },
-    [run],
-  )
-  const toggleVendor = useCallback(
-    async (id: string, isActive: boolean) => {
-      setActionError(await run(() => setVendorActive(id, isActive), 'Status vendor diperbarui.'))
-    },
-    [run],
-  )
-  const toggleItem = useCallback(
-    async (id: string, isActive: boolean) => {
-      setActionError(await run(() => setItemActive(id, isActive), 'Status item diperbarui.'))
+      const err = await run(action, success)
+      if (err) setActionError(err)
+      return err
     },
     [run],
   )
@@ -81,8 +64,8 @@ export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
         <Alert>
           <Info />
           <AlertDescription>
-            Barista dapat mengedit kategori, satuan, vendor, dan item. Konversi satuan, harga acuan, dan batas pemakaian
-            hanya diubah Admin.
+            Barista dapat mengedit kategori, satuan, vendor, dan item. Konversi satuan, harga acuan, batas pemakaian, dan
+            penghapusan data hanya dapat dilakukan Admin.
           </AlertDescription>
         </Alert>
       )}
@@ -107,16 +90,16 @@ export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
           ))}
         </TabsList>
         <TabsContent value="items">
-          <ItemTab catalog={catalog} busy={busy} canEdit={canEditBasic} isAdmin={isAdmin} run={runAction} onToggle={toggleItem} />
+          <ItemTab catalog={catalog} busy={busy} canEdit={canEditBasic} canDelete={isAdmin} isAdmin={isAdmin} run={runAction} />
         </TabsContent>
         <TabsContent value="categories">
           <CategoryTab categories={catalog.categories} busy={busy} canEdit={canEditBasic} canDelete={isAdmin} run={runAction} />
         </TabsContent>
         <TabsContent value="units">
-          <UnitTab units={catalog.units} busy={busy} canEdit={canEditBasic} run={runAction} />
+          <UnitTab units={catalog.units} busy={busy} canEdit={canEditBasic} canDelete={isAdmin} run={runAction} />
         </TabsContent>
         <TabsContent value="vendors">
-          <VendorTab vendors={catalog.vendors} busy={busy} canEdit={canEditBasic} run={runAction} onToggle={toggleVendor} />
+          <VendorTab vendors={catalog.vendors} busy={busy} canEdit={canEditBasic} canDelete={isAdmin} run={runAction} />
         </TabsContent>
         <TabsContent value="conversions">
           <ConversionTab catalog={catalog} busy={busy} canEdit={canEditConversion} run={runAction} />

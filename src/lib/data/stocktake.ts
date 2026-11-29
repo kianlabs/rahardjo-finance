@@ -301,3 +301,31 @@ export async function postStocktake(stocktakeId: string): Promise<StocktakeMutat
     return { success: false, error: message }
   }
 }
+
+export async function deleteStocktake(stocktakeId: string): Promise<StocktakeMutationResult> {
+  if (!stocktakeId) {
+    return { success: false, error: 'Stok opname tidak ditemukan.' }
+  }
+
+  try {
+    const { error: lineError } = await supabase
+      .from('stocktake_lines')
+      .delete()
+      .eq('stocktake_id', stocktakeId)
+    if (lineError) {
+      return { success: false, error: formatDbError(lineError, 'Gagal menghapus rincian stok opname.') }
+    }
+    const { error } = await supabase
+      .from('stocktakes')
+      .delete()
+      .eq('id', stocktakeId)
+      .eq('status', 'DRAFT')
+    if (error) {
+      return { success: false, error: formatDbError(error, 'Gagal menghapus draf stok opname.') }
+    }
+    return { success: true, error: null, stocktakeId }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Terjadi kegagalan jaringan saat menghapus stok opname.'
+    return { success: false, error: message }
+  }
+}

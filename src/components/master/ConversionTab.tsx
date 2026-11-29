@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Lock, Plus } from 'lucide-react'
 
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { DataTable } from '@/components/data-table/DataTable'
 import { dataColumnHelper, type DataTableColumn } from '@/components/data-table/features'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { ConversionRow, MasterCatalog } from '@/lib/master/data'
+import { deleteConversion, type ConversionRow, type MasterCatalog } from '@/lib/master/data'
 import { ConversionFormDialog } from './ConversionFormDialog'
+import { ActionHeader, RowActions } from './masterCells'
 import type { RunMasterAction } from './useMasterCatalog'
 
 interface ConversionTabProps {
@@ -19,24 +21,50 @@ interface ConversionTabProps {
 
 const helper = dataColumnHelper<ConversionRow>()
 
-const columns = [
-  helper.accessor('itemName', { header: 'Item', cell: ({ getValue }) => <span className="font-medium">{getValue()}</span> }),
-  helper.accessor('fromUnitSymbol', { header: 'Satuan pembelian', cell: ({ getValue }) => `1 ${getValue()}` }),
-  helper.accessor('multiplier', {
-    header: 'Setara satuan dasar',
-    meta: { align: 'right' },
-    cell: ({ row }) => `${row.original.multiplier.toLocaleString('id-ID')} ${row.original.toUnitSymbol}`,
-  }),
-] as DataTableColumn<ConversionRow>[]
-
 export function ConversionTab({ catalog, busy, canEdit, run }: ConversionTabProps) {
   const [open, setOpen] = useState(false)
+  const [deleting, setDeleting] = useState<ConversionRow | null>(null)
   const [formKey, setFormKey] = useState(0)
 
   function openForm() {
     setFormKey((key) => key + 1)
     setOpen(true)
   }
+
+  async function confirmDelete() {
+    if (!deleting) return
+    await run(() => deleteConversion(deleting.id), 'Konversi satuan dihapus.')
+    setDeleting(null)
+  }
+
+  const columns = useMemo(
+    () =>
+      [
+        helper.accessor('itemName', { header: 'Item', cell: ({ getValue }) => <span className="font-medium">{getValue()}</span> }),
+        helper.accessor('fromUnitSymbol', { header: 'Satuan pembelian', cell: ({ getValue }) => `1 ${getValue()}` }),
+        helper.accessor('multiplier', {
+          header: 'Setara satuan dasar',
+          meta: { align: 'right' },
+          cell: ({ row }) => `${row.original.multiplier.toLocaleString('id-ID')} ${row.original.toUnitSymbol}`,
+        }),
+        ...(canEdit
+          ? [
+              helper.display({
+                id: 'action',
+                header: ActionHeader,
+                cell: ({ row }) => (
+                  <RowActions
+                    label={`${row.original.itemName} (${row.original.fromUnitSymbol})`}
+                    busy={busy}
+                    onDelete={() => setDeleting(row.original)}
+                  />
+                ),
+              }),
+            ]
+          : []),
+      ] as DataTableColumn<ConversionRow>[],
+    [busy, canEdit],
+  )
 
   return (
     <Card>
@@ -70,6 +98,18 @@ export function ConversionTab({ catalog, busy, canEdit, run }: ConversionTabProp
       {canEdit && (
         <ConversionFormDialog key={formKey} open={open} onOpenChange={setOpen} catalog={catalog} busy={busy} run={run} />
       )}
+      <ConfirmDeleteDialog
+        open={deleting !== null}
+        title={`Hapus konversi ${deleting?.itemName ?? ''}?`}
+        description={
+          deleting
+            ? `Konversi 1 ${deleting.fromUnitSymbol} = ${deleting.multiplier.toLocaleString('id-ID')} ${deleting.toUnitSymbol} akan dihapus permanen.`
+            : ''
+        }
+        busy={busy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </Card>
   )
 }

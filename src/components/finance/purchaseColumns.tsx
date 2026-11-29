@@ -1,4 +1,4 @@
-import { MoreHorizontal, Wallet } from 'lucide-react'
+import { MoreHorizontal, Trash2, Wallet } from 'lucide-react'
 
 import { dataColumnHelper, type DataTableColumn } from '@/components/data-table/features'
 import { Badge } from '@/components/ui/badge'
@@ -22,6 +22,7 @@ const helper = dataColumnHelper<PurchaseRow>()
 interface PurchaseColumnActions {
   onStatusChange: (purchaseId: string, status: string) => void
   onOpenPayment: (purchase: PurchaseRow) => void
+  onDelete: (purchase: PurchaseRow) => void
 }
 
 function itemsSummary(purchase: PurchaseRow): string {
@@ -30,7 +31,11 @@ function itemsSummary(purchase: PurchaseRow): string {
   return `${names.slice(0, 2).join(', ')} +${names.length - 2} lainnya`
 }
 
-export function buildPurchaseColumns({ onStatusChange, onOpenPayment }: PurchaseColumnActions): DataTableColumn<PurchaseRow>[] {
+export function buildPurchaseColumns({
+  onStatusChange,
+  onOpenPayment,
+  onDelete,
+}: PurchaseColumnActions): DataTableColumn<PurchaseRow>[] {
   return [
     helper.accessor('purchasedOn', {
       header: 'Tanggal',
@@ -97,6 +102,16 @@ export function buildPurchaseColumns({ onStatusChange, onOpenPayment }: Purchase
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={() => onDelete(row.original)}
+            aria-label={`Hapus pembelian ${row.original.vendorName}`}
+          >
+            <Trash2 className="size-4" />
+          </Button>
         </div>
       ),
     }),

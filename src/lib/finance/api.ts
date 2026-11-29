@@ -11,12 +11,14 @@ export {
 } from './api/expenses'
 export {
   createBudgetLine,
+  deleteBudgetLine,
   listBudgetLines,
   type BudgetLineRow,
 } from './api/budgets'
 export {
   createPayment,
   createPurchase,
+  deletePurchase,
   listPurchaseOptions,
   listPurchases,
   updatePurchaseStatus,

@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
 
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { DataTable } from '@/components/data-table/DataTable'
 import { dataColumnHelper, type DataTableColumn } from '@/components/data-table/features'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { createUnit, updateUnit, type UnitRow } from '@/lib/master/data'
+import { createUnit, deleteUnit, updateUnit, type UnitRow } from '@/lib/master/data'
 import { TextField } from './fields'
 import { ActionHeader, RowActions } from './masterCells'
 import { MasterFormDialog } from './MasterFormDialog'
@@ -15,14 +16,16 @@ interface UnitTabProps {
   units: UnitRow[]
   busy: boolean
   canEdit: boolean
+  canDelete?: boolean
   run: RunMasterAction
 }
 
 const helper = dataColumnHelper<UnitRow>()
 
-export function UnitTab({ units, busy, canEdit, run }: UnitTabProps) {
+export function UnitTab({ units, busy, canEdit, canDelete = false, run }: UnitTabProps) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<UnitRow | null>(null)
+  const [deleting, setDeleting] = useState<UnitRow | null>(null)
   const [name, setName] = useState('')
   const [symbol, setSymbol] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
@@ -45,6 +48,12 @@ export function UnitTab({ units, busy, canEdit, run }: UnitTabProps) {
     if (!error) setOpen(false)
   }
 
+  async function confirmDelete() {
+    if (!deleting) return
+    await run(() => deleteUnit(deleting.id), 'Satuan dihapus.')
+    setDeleting(null)
+  }
+
   const columns = useMemo(
     () =>
       [
@@ -55,12 +64,19 @@ export function UnitTab({ units, busy, canEdit, run }: UnitTabProps) {
               helper.display({
                 id: 'action',
                 header: ActionHeader,
-                cell: ({ row }) => <RowActions label={row.original.name} busy={busy} onEdit={() => openForm(row.original)} />,
+                cell: ({ row }) => (
+                  <RowActions
+                    label={row.original.name}
+                    busy={busy}
+                    onEdit={() => openForm(row.original)}
+                    onDelete={canDelete ? () => setDeleting(row.original) : undefined}
+                  />
+                ),
               }),
             ]
           : []),
       ] as DataTableColumn<UnitRow>[],
-    [busy, canEdit, openForm],
+    [busy, canDelete, canEdit, openForm],
   )
 
   return (
@@ -101,6 +117,14 @@ export function UnitTab({ units, busy, canEdit, run }: UnitTabProps) {
           <TextField id="unit-symbol" label="Simbol" value={symbol} onChange={setSymbol} required helper="Maksimal 12 karakter." />
         </div>
       </MasterFormDialog>
+      <ConfirmDeleteDialog
+        open={deleting !== null}
+        title={`Hapus satuan "${deleting?.name ?? ''}"?`}
+        description="Satuan akan dihapus permanen. Jika masih digunakan oleh item atau konversi, penghapusan akan ditolak otomatis."
+        busy={busy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </Card>
   )
 }

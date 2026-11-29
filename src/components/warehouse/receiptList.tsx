@@ -1,4 +1,4 @@
-import { Loader2, PackageOpen } from 'lucide-react'
+import { Loader2, PackageOpen, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/states'
@@ -9,7 +9,9 @@ import { formatDate } from './receiptFormat'
 interface ReceiptListProps {
   receipts: ReceiptSummary[]
   postingId: string | null
+  deletingId: string | null
   onAskPost: (receiptId: string) => void
+  onAskDelete: (receipt: ReceiptSummary) => void
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -25,10 +27,12 @@ function ReceiptStatusBadge({ status }: { status: string }) {
   return <Badge variant="neutral">{label}</Badge>
 }
 
-export function ReceiptList({ receipts, postingId, onAskPost }: ReceiptListProps) {
+export function ReceiptList({ receipts, postingId, deletingId, onAskPost, onAskDelete }: ReceiptListProps) {
   if (receipts.length === 0) {
     return <EmptyState icon={<PackageOpen />} title="Belum ada penerimaan barang." />
   }
+
+  const busy = postingId !== null || deletingId !== null
 
   return (
     <div className="rounded-lg border">
@@ -60,10 +64,23 @@ export function ReceiptList({ receipts, postingId, onAskPost }: ReceiptListProps
               </TableCell>
               <TableCell className="text-right">
                 {receipt.status === 'DRAFT' && (
-                  <Button size="sm" onClick={() => onAskPost(receipt.id)} disabled={postingId !== null}>
-                    {postingId === receipt.id && <Loader2 className="animate-spin" />}
-                    Posting
-                  </Button>
+                  <div className="flex justify-end gap-1">
+                    <Button size="sm" onClick={() => onAskPost(receipt.id)} disabled={busy}>
+                      {postingId === receipt.id && <Loader2 className="animate-spin" />}
+                      Posting
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      className="text-muted-foreground hover:text-destructive"
+                      disabled={busy}
+                      onClick={() => onAskDelete(receipt)}
+                      aria-label={`Hapus draf penerimaan ${receipt.receiptNumber}`}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
                 )}
               </TableCell>
             </TableRow>

@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ClipboardList } from 'lucide-react'
 import { toast } from 'sonner'
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ui/states'
-import { postStocktake } from '@/lib/data/stocktake'
+import { deleteStocktake, postStocktake } from '@/lib/data/stocktake'
 import type { StocktakeSummary } from '@/lib/data/stocktake'
 import { errorMessage } from '@/queries/unwrap'
 import { useStocktakeOptionsQuery, useStocktakesQuery, warehouseKeys } from '@/queries/warehouse'
@@ -30,6 +31,8 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
   const [actionError, setActionError] = useState<string | null>(null)
   const [postingId, setPostingId] = useState<string | null>(null)
   const [confirmId, setConfirmId] = useState<string | null>(null)
+  const [deletingTarget, setDeletingTarget] = useState<StocktakeSummary | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const stocktakesQuery = useStocktakesQuery(!canManage)
   const optionsQuery = useStocktakeOptionsQuery(formOpen)
@@ -72,6 +75,21 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
     onPosted?.()
   }
 
+  async function handleDelete() {
+    if (!deletingTarget) return
+    setActionError(null)
+    setDeletingId(deletingTarget.id)
+    const result = await deleteStocktake(deletingTarget.id)
+    setDeletingId(null)
+    setDeletingTarget(null)
+    if (!result.success) {
+      setActionError(result.error || 'Gagal menghapus draf stok opname.')
+      return
+    }
+    toast.success(`Draf stok opname ${deletingTarget.locationName} dihapus.`)
+    void queryClient.invalidateQueries({ queryKey: warehouseKeys.stocktakes() })
+  }
+
   const confirmRow = rows.find((row) => row.id === confirmId)
   const confirmLabel = confirmRow ? ` ${confirmRow.locationName} (${formatDate(confirmRow.countedOn)})` : ''
 
@@ -81,7 +99,7 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
         <CardTitle>Stok opname</CardTitle>
         <CardDescription>
           {canManage
-            ? 'Hitung fisik di satu lokasi. Selisih diposting sebagai mutasi.'
+            ? 'Hitung fisik di satu lokasi. Draf dapat dihapus sebelum diposting; selisih diposting sebagai mutasi.'
             : 'Daftar stok opname yang sudah diposting. Pencatatan dilakukan admin.'}
         </CardDescription>
         {canManage && (
@@ -98,7 +116,14 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
         {loading ? (
           <Skeleton className="h-48 rounded-lg" />
         ) : (
-          <StocktakeList rows={rows} canManage={canManage} postingId={postingId} onAskPost={setConfirmId} />
+          <StocktakeList
+            rows={rows}
+            canManage={canManage}
+            postingId={postingId}
+            deletingId={deletingId}
+            onAskPost={setConfirmId}
+            onAskDelete={setDeletingTarget}
+          />
         )}
       </CardContent>
 
@@ -113,6 +138,14 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
             onConfirm={() => {
               if (confirmId) void handlePost(confirmId)
             }}
+          />
+          <ConfirmDeleteDialog
+            open={deletingTarget !== null}
+            title={`Hapus draf stok opname ${deletingTarget?.locationName ?? ''}?`}
+            description="Draf stok opname beserta seluruh rincian hitungnya akan dihapus permanen."
+            busy={deletingId !== null}
+            onCancel={() => setDeletingTarget(null)}
+            onConfirm={() => void handleDelete()}
           />
           <StocktakeForm
             open={sheetOpen}

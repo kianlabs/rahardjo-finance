@@ -1,7 +1,7 @@
 import { Money } from '@/components/common/Money'
 import { dataColumnHelper, type DataTableColumn } from '@/components/data-table/features'
 import type { ItemRow } from '@/lib/master/data'
-import { ActionHeader, ActiveBadge, RowActions } from './masterCells'
+import { ActionHeader, RowActions } from './masterCells'
 
 const helper = dataColumnHelper<ItemRow>()
 const qty = (value: number) => value.toLocaleString('id-ID')
@@ -9,12 +9,20 @@ const qty = (value: number) => value.toLocaleString('id-ID')
 interface ItemColumnOptions {
   busy: boolean
   canEdit: boolean
+  canDelete: boolean
   isAdmin: boolean
   onEdit: (row: ItemRow) => void
-  onToggle: (id: string, isActive: boolean) => void
+  onDelete: (row: ItemRow) => void
 }
 
-export function buildItemColumns({ busy, canEdit, isAdmin, onEdit, onToggle }: ItemColumnOptions): DataTableColumn<ItemRow>[] {
+export function buildItemColumns({
+  busy,
+  canEdit,
+  canDelete,
+  isAdmin,
+  onEdit,
+  onDelete,
+}: ItemColumnOptions): DataTableColumn<ItemRow>[] {
   const base = [
     helper.accessor('code', { header: 'Kode', cell: ({ getValue }) => <span className="font-mono text-xs">{getValue()}</span> }),
     helper.accessor('name', { header: 'Nama', cell: ({ getValue }) => <span className="font-medium">{getValue()}</span> }),
@@ -42,12 +50,6 @@ export function buildItemColumns({ busy, canEdit, isAdmin, onEdit, onToggle }: I
     }),
   ] as DataTableColumn<ItemRow>[]
 
-  const status = helper.accessor((row) => (row.isActive ? 'Aktif' : 'Nonaktif'), {
-    id: 'status',
-    header: 'Status',
-    cell: ({ row }) => <ActiveBadge isActive={row.original.isActive} />,
-  }) as DataTableColumn<ItemRow>
-
   const action = helper.display({
     id: 'action',
     header: ActionHeader,
@@ -56,11 +58,10 @@ export function buildItemColumns({ busy, canEdit, isAdmin, onEdit, onToggle }: I
         label={row.original.name}
         busy={busy}
         onEdit={() => onEdit(row.original)}
-        isActive={row.original.isActive}
-        onToggle={() => onToggle(row.original.id, !row.original.isActive)}
+        onDelete={canDelete ? () => onDelete(row.original) : undefined}
       />
     ),
   }) as DataTableColumn<ItemRow>
 
-  return [...base, ...(isAdmin ? finance : []), status, ...(canEdit ? [action] : [])]
+  return [...base, ...(isAdmin ? finance : []), ...(canEdit ? [action] : [])]
 }

@@ -208,3 +208,17 @@ export async function createPayment(input: unknown): Promise<MutationResult> {
   if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan pembayaran.') }
   return { success: true, error: null }
 }
+
+export async function deletePurchase(purchaseId: string): Promise<MutationResult> {
+  const { error: paymentError } = await supabase.from('payments').delete().eq('purchase_id', purchaseId)
+  if (paymentError) {
+    return { success: false, error: formatDbError(paymentError, 'Gagal menghapus riwayat pembayaran pembelian.') }
+  }
+  const { error: lineError } = await supabase.from('purchase_lines').delete().eq('purchase_id', purchaseId)
+  if (lineError) {
+    return { success: false, error: formatDbError(lineError, 'Gagal menghapus rincian pembelian.') }
+  }
+  const { error } = await supabase.from('purchases').delete().eq('id', purchaseId)
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menghapus pembelian.') }
+  return { success: true, error: null }
+}

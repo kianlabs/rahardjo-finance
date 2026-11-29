@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { PackagePlus } from 'lucide-react'
 import { toast } from 'sonner'
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ui/states'
-import { postGoodsReceipt } from '@/lib/data/receipts'
+import { deleteGoodsReceipt, postGoodsReceipt } from '@/lib/data/receipts'
 import type { ReceiptSummary } from '@/lib/data/receipts'
 import { errorMessage } from '@/queries/unwrap'
 import { useReceiptOptionsQuery, useReceiptsQuery, warehouseKeys } from '@/queries/warehouse'
@@ -29,6 +30,8 @@ export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps)
   const [formOpen, setFormOpen] = useState(false)
   const [postingId, setPostingId] = useState<string | null>(null)
   const [confirmId, setConfirmId] = useState<string | null>(null)
+  const [deletingTarget, setDeletingTarget] = useState<ReceiptSummary | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const receipts = receiptsQuery.data ?? EMPTY_RECEIPTS
   const options = optionsQuery.data ?? null
@@ -59,6 +62,21 @@ export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps)
     onPosted?.()
   }
 
+  async function handleDelete() {
+    if (!deletingTarget) return
+    setActionError(null)
+    setDeletingId(deletingTarget.id)
+    const result = await deleteGoodsReceipt(deletingTarget.id)
+    setDeletingId(null)
+    setDeletingTarget(null)
+    if (!result.success) {
+      setActionError(result.error || 'Gagal menghapus draf penerimaan barang.')
+      return
+    }
+    toast.success(`Draf ${deletingTarget.receiptNumber} dihapus.`)
+    void queryClient.invalidateQueries({ queryKey: warehouseKeys.receipts() })
+  }
+
   const confirmReceipt = receipts.find((receipt) => receipt.id === confirmId)
 
   return (
@@ -66,7 +84,7 @@ export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps)
       <CardHeader>
         <CardTitle>Penerimaan barang</CardTitle>
         <CardDescription>
-          Supplier ke Gudang Utama. Dokumen yang sudah diposting tidak diubah dari halaman ini.
+          Supplier ke Gudang Utama. Draf dapat dihapus sebelum diposting; dokumen yang sudah diposting tidak diubah.
         </CardDescription>
         <CardAction>
           <Button
@@ -86,7 +104,13 @@ export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps)
         {loading ? (
           <Skeleton className="h-48 rounded-lg" />
         ) : (
-          <ReceiptList receipts={receipts} postingId={postingId} onAskPost={setConfirmId} />
+          <ReceiptList
+            receipts={receipts}
+            postingId={postingId}
+            deletingId={deletingId}
+            onAskPost={setConfirmId}
+            onAskDelete={setDeletingTarget}
+          />
         )}
       </CardContent>
 
@@ -99,6 +123,15 @@ export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps)
         onConfirm={() => {
           if (confirmId) void handlePost(confirmId)
         }}
+      />
+
+      <ConfirmDeleteDialog
+        open={deletingTarget !== null}
+        title={`Hapus draf ${deletingTarget?.receiptNumber ?? 'penerimaan'}?`}
+        description="Draf penerimaan barang beserta seluruh rincian itemnya akan dihapus permanen."
+        busy={deletingId !== null}
+        onCancel={() => setDeletingTarget(null)}
+        onConfirm={() => void handleDelete()}
       />
 
       {options && (

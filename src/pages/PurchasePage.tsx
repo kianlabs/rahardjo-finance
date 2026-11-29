@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Info, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { DataTable } from '@/components/data-table/DataTable'
 import { buildPurchaseColumns } from '@/components/finance/purchaseColumns'
 import { PurchaseCreateSheet } from '@/components/finance/PurchaseCreateSheet'
@@ -11,7 +12,7 @@ import { useInvalidateFinance } from '@/components/finance/useInvalidateFinance'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ErrorState, Skeleton } from '@/components/ui/states'
-import { updatePurchaseStatus, type NamedOption, type PurchaseRow } from '@/lib/finance/api'
+import { deletePurchase, updatePurchaseStatus, type NamedOption, type PurchaseRow } from '@/lib/finance/api'
 import { financeListEmpty } from '@/lib/finance/gaps'
 import { usePurchaseOptionsQuery, usePurchasesQuery } from '@/queries/finance'
 import { errorMessage } from '@/queries/unwrap'
@@ -22,6 +23,8 @@ const EMPTY_PURCHASES: PurchaseRow[] = []
 export function PurchasePage() {
   const [createOpen, setCreateOpen] = useState(false)
   const [paymentId, setPaymentId] = useState<string | null>(null)
+  const [deletingTarget, setDeletingTarget] = useState<PurchaseRow | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   const optionsQuery = usePurchaseOptionsQuery()
   const purchasesQuery = usePurchasesQuery()
   const invalidateFinance = useInvalidateFinance()
@@ -42,10 +45,25 @@ export function PurchasePage() {
     invalidateFinance()
   }
 
+  async function confirmDelete() {
+    if (!deletingTarget) return
+    setIsDeleting(true)
+    const result = await deletePurchase(deletingTarget.id)
+    setIsDeleting(false)
+    setDeletingTarget(null)
+    if (!result.success) {
+      toast.error(result.error || 'Gagal menghapus pembelian.')
+      return
+    }
+    toast.success('Pembelian dihapus')
+    invalidateFinance()
+  }
+
   const columns = useMemo(
     () =>
       buildPurchaseColumns({
         onOpenPayment: (purchase) => setPaymentId(purchase.id),
+        onDelete: setDeletingTarget,
         onStatusChange: async (purchaseId, status) => {
           const result = await updatePurchaseStatus(purchaseId, status)
           if (!result.success) {
@@ -127,6 +145,14 @@ export function PurchasePage() {
           setPaymentId(null)
           handleChanged()
         }}
+      />
+      <ConfirmDeleteDialog
+        open={deletingTarget !== null}
+        title={`Hapus pembelian dari ${deletingTarget?.vendorName ?? ''}?`}
+        description="Data pembelian beserta rincian item dan riwayat pembayarannya akan dihapus permanen."
+        busy={isDeleting}
+        onCancel={() => setDeletingTarget(null)}
+        onConfirm={() => void confirmDelete()}
       />
     </div>
   )

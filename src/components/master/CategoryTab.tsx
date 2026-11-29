@@ -1,18 +1,9 @@
 import { useCallback, useMemo, useState, type FormEvent } from 'react'
-import { Loader2, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { DataTable } from '@/components/data-table/DataTable'
 import { dataColumnHelper, type DataTableColumn } from '@/components/data-table/features'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { createCategory, deleteCategory, updateCategory, type CategoryRow } from '@/lib/master/data'
@@ -59,9 +50,8 @@ export function CategoryTab({ categories, busy, canEdit, canDelete = false, run 
 
   async function confirmDelete() {
     if (!deleting) return
-    const error = await run(() => deleteCategory(deleting.id), 'Kategori dihapus.')
-    if (!error) setDeleting(null)
-    else setDeleting(null)
+    await run(() => deleteCategory(deleting.id), 'Kategori dihapus.')
+    setDeleting(null)
   }
 
   const columns = useMemo(
@@ -125,36 +115,14 @@ export function CategoryTab({ categories, busy, canEdit, canDelete = false, run 
         <TextField id="category-name" label="Nama" value={name} onChange={setName} required autoFocus />
         <TextField id="category-description" label="Keterangan" value={description} onChange={setDescription} helper="Opsional, maksimal 200 karakter." />
       </MasterFormDialog>
-
-      <AlertDialog
+      <ConfirmDeleteDialog
         open={deleting !== null}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen && !busy) setDeleting(null)
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Hapus kategori &ldquo;{deleting?.name}&rdquo;?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Kategori akan dihapus permanen. Jika masih digunakan oleh item bahan baku, penghapusan akan ditolak otomatis.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={busy}>Batal</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={busy}
-              onClick={(event) => {
-                event.preventDefault()
-                void confirmDelete()
-              }}
-            >
-              {busy && <Loader2 className="animate-spin" />}
-              Hapus
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title={`Hapus kategori "${deleting?.name ?? ''}"?`}
+        description="Kategori akan dihapus permanen. Jika masih digunakan oleh item bahan baku, penghapusan akan ditolak otomatis."
+        busy={busy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </Card>
   )
 }

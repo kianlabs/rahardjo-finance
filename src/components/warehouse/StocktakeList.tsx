@@ -1,4 +1,4 @@
-import { ClipboardList, Loader2 } from 'lucide-react'
+import { ClipboardList, Loader2, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/states'
@@ -10,7 +10,9 @@ interface StocktakeListProps {
   rows: StocktakeSummary[]
   canManage: boolean
   postingId: string | null
+  deletingId: string | null
   onAskPost: (stocktakeId: string) => void
+  onAskDelete: (row: StocktakeSummary) => void
 }
 
 function StocktakeStatusBadge({ status }: { status: string }) {
@@ -19,7 +21,14 @@ function StocktakeStatusBadge({ status }: { status: string }) {
   return <Badge variant="neutral">{label}</Badge>
 }
 
-export function StocktakeList({ rows, canManage, postingId, onAskPost }: StocktakeListProps) {
+export function StocktakeList({
+  rows,
+  canManage,
+  postingId,
+  deletingId,
+  onAskPost,
+  onAskDelete,
+}: StocktakeListProps) {
   if (rows.length === 0) {
     return (
       <EmptyState
@@ -28,6 +37,8 @@ export function StocktakeList({ rows, canManage, postingId, onAskPost }: Stockta
       />
     )
   }
+
+  const busy = postingId !== null || deletingId !== null
 
   return (
     <div className="rounded-lg border">
@@ -57,10 +68,23 @@ export function StocktakeList({ rows, canManage, postingId, onAskPost }: Stockta
               {canManage && (
                 <TableCell className="text-right">
                   {row.status === 'DRAFT' && (
-                    <Button size="sm" onClick={() => onAskPost(row.id)} disabled={postingId !== null}>
-                      {postingId === row.id && <Loader2 className="animate-spin" />}
-                      Posting
-                    </Button>
+                    <div className="flex justify-end gap-1">
+                      <Button size="sm" onClick={() => onAskPost(row.id)} disabled={busy}>
+                        {postingId === row.id && <Loader2 className="animate-spin" />}
+                        Posting
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-muted-foreground hover:text-destructive"
+                        disabled={busy}
+                        onClick={() => onAskDelete(row)}
+                        aria-label={`Hapus draf stok opname ${row.locationName}`}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </div>
                   )}
                 </TableCell>
               )}

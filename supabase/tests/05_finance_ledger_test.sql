@@ -222,11 +222,11 @@ BEGIN
     BEGIN
         DELETE FROM public.expense_categories WHERE id = v_category;
         v_op_succeeded := true;
-    EXCEPTION WHEN insufficient_privilege THEN
+    EXCEPTION WHEN foreign_key_violation THEN
         v_error_caught := true;
     END;
     IF v_op_succeeded OR NOT v_error_caught THEN
-        RAISE EXCEPTION 'UJI DELETE GAGAL: DELETE kategori tidak ditolak.';
+        RAISE EXCEPTION 'UJI DELETE GAGAL: DELETE kategori yang masih dipakai tidak ditolak FK.';
     END IF;
 
     UPDATE public.application_settings SET numeric_value = 0.07 WHERE key = 'incentive_rate';

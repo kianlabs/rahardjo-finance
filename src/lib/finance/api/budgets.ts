@@ -119,3 +119,9 @@ export async function createBudgetLine(input: unknown): Promise<MutationResult> 
   if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan baris anggaran.') }
   return { success: true, error: null }
 }
+
+export async function deleteBudgetLine(lineId: string): Promise<MutationResult> {
+  const { error } = await supabase.from('budget_lines').delete().eq('id', lineId)
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menghapus baris anggaran.') }
+  return { success: true, error: null }
+}

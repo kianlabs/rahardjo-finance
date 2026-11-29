@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { DataTable } from '@/components/data-table/DataTable'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import type { ItemRow, MasterCatalog } from '@/lib/master/data'
+import { deleteItem, type ItemRow, type MasterCatalog } from '@/lib/master/data'
 import { buildItemColumns } from './itemColumns'
 import { ItemFormDialog } from './ItemFormDialog'
 import type { RunMasterAction } from './useMasterCatalog'
@@ -13,14 +14,15 @@ interface ItemTabProps {
   catalog: MasterCatalog
   busy: boolean
   canEdit: boolean
+  canDelete?: boolean
   isAdmin: boolean
   run: RunMasterAction
-  onToggle: (id: string, isActive: boolean) => void
 }
 
-export function ItemTab({ catalog, busy, canEdit, isAdmin, run, onToggle }: ItemTabProps) {
+export function ItemTab({ catalog, busy, canEdit, canDelete = false, isAdmin, run }: ItemTabProps) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<ItemRow | null>(null)
+  const [deleting, setDeleting] = useState<ItemRow | null>(null)
   const [formKey, setFormKey] = useState(0)
 
   const openForm = useCallback((row: ItemRow | null) => {
@@ -29,9 +31,15 @@ export function ItemTab({ catalog, busy, canEdit, isAdmin, run, onToggle }: Item
     setOpen(true)
   }, [])
 
+  async function confirmDelete() {
+    if (!deleting) return
+    await run(() => deleteItem(deleting.id), 'Item dihapus.')
+    setDeleting(null)
+  }
+
   const columns = useMemo(
-    () => buildItemColumns({ busy, canEdit, isAdmin, onEdit: openForm, onToggle }),
-    [busy, canEdit, isAdmin, openForm, onToggle],
+    () => buildItemColumns({ busy, canEdit, canDelete, isAdmin, onEdit: openForm, onDelete: setDeleting }),
+    [busy, canDelete, canEdit, isAdmin, openForm],
   )
 
   return (
@@ -60,7 +68,6 @@ export function ItemTab({ catalog, busy, canEdit, isAdmin, run, onToggle }: Item
           emptyTitle="Belum ada item."
           pageSize={15}
           initialSorting={[{ id: 'code', desc: false }]}
-          getRowClassName={(row) => (row.isActive ? undefined : 'text-muted-foreground')}
         />
       </CardContent>
       {canEdit && (
@@ -75,6 +82,14 @@ export function ItemTab({ catalog, busy, canEdit, isAdmin, run, onToggle }: Item
           run={run}
         />
       )}
+      <ConfirmDeleteDialog
+        open={deleting !== null}
+        title={`Hapus item "${deleting?.name ?? ''}"?`}
+        description="Item akan dihapus permanen. Jika masih digunakan pada transaksi stok, shift, atau pembelian, penghapusan akan ditolak otomatis."
+        busy={busy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </Card>
   )
 }

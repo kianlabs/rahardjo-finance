@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
 
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { DataTable } from '@/components/data-table/DataTable'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { createVendor, updateVendor, type VendorRow } from '@/lib/master/data'
+import { createVendor, deleteVendor, updateVendor, type VendorRow } from '@/lib/master/data'
 import { TextField } from './fields'
 import { MasterFormDialog } from './MasterFormDialog'
 import type { RunMasterAction } from './useMasterCatalog'
@@ -14,13 +15,14 @@ interface VendorTabProps {
   vendors: VendorRow[]
   busy: boolean
   canEdit: boolean
+  canDelete?: boolean
   run: RunMasterAction
-  onToggle: (id: string, isActive: boolean) => void
 }
 
-export function VendorTab({ vendors, busy, canEdit, run, onToggle }: VendorTabProps) {
+export function VendorTab({ vendors, busy, canEdit, canDelete = false, run }: VendorTabProps) {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<VendorRow | null>(null)
+  const [deleting, setDeleting] = useState<VendorRow | null>(null)
   const [name, setName] = useState('')
   const [contactPerson, setContactPerson] = useState('')
   const [phone, setPhone] = useState('')
@@ -47,9 +49,15 @@ export function VendorTab({ vendors, busy, canEdit, run, onToggle }: VendorTabPr
     if (!error) setOpen(false)
   }
 
+  async function confirmDelete() {
+    if (!deleting) return
+    await run(() => deleteVendor(deleting.id), 'Vendor dihapus.')
+    setDeleting(null)
+  }
+
   const columns = useMemo(
-    () => buildVendorColumns({ busy, canEdit, onEdit: openForm, onToggle }),
-    [busy, canEdit, openForm, onToggle],
+    () => buildVendorColumns({ busy, canEdit, canDelete, onEdit: openForm, onDelete: setDeleting }),
+    [busy, canDelete, canEdit, openForm],
   )
 
   return (
@@ -73,7 +81,6 @@ export function VendorTab({ vendors, busy, canEdit, run, onToggle }: VendorTabPr
           searchPlaceholder="Cari vendor, kontak, atau telepon…"
           emptyTitle="Belum ada vendor."
           initialSorting={[{ id: 'name', desc: false }]}
-          getRowClassName={(row) => (row.isActive ? undefined : 'text-muted-foreground')}
         />
       </CardContent>
       <MasterFormDialog
@@ -93,6 +100,14 @@ export function VendorTab({ vendors, busy, canEdit, run, onToggle }: VendorTabPr
           <TextField id="vendor-address" label="Alamat" value={address} onChange={setAddress} />
         </div>
       </MasterFormDialog>
+      <ConfirmDeleteDialog
+        open={deleting !== null}
+        title={`Hapus vendor "${deleting?.name ?? ''}"?`}
+        description="Vendor akan dihapus permanen. Jika masih digunakan pada data penerimaan atau pembelian, penghapusan akan ditolak otomatis."
+        busy={busy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </Card>
   )
 }

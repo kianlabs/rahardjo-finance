@@ -1,17 +1,24 @@
 import { dataColumnHelper, type DataTableColumn } from '@/components/data-table/features'
 import type { VendorRow } from '@/lib/master/data'
-import { ActionHeader, ActiveBadge, RowActions } from './masterCells'
+import { ActionHeader, RowActions } from './masterCells'
 
 const helper = dataColumnHelper<VendorRow>()
 
 interface VendorColumnOptions {
   busy: boolean
   canEdit: boolean
+  canDelete: boolean
   onEdit: (row: VendorRow) => void
-  onToggle: (id: string, isActive: boolean) => void
+  onDelete: (row: VendorRow) => void
 }
 
-export function buildVendorColumns({ busy, canEdit, onEdit, onToggle }: VendorColumnOptions): DataTableColumn<VendorRow>[] {
+export function buildVendorColumns({
+  busy,
+  canEdit,
+  canDelete,
+  onEdit,
+  onDelete,
+}: VendorColumnOptions): DataTableColumn<VendorRow>[] {
   const base = [
     helper.accessor('name', { header: 'Nama', cell: ({ getValue }) => <span className="font-medium">{getValue()}</span> }),
     helper.accessor((row) => row.contactPerson ?? '', { id: 'contactPerson', header: 'Kontak', cell: ({ getValue }) => getValue() || '—' }),
@@ -20,11 +27,6 @@ export function buildVendorColumns({ busy, canEdit, onEdit, onToggle }: VendorCo
       id: 'address',
       header: 'Alamat',
       cell: ({ getValue }) => <span className="block max-w-xs truncate" title={getValue()}>{getValue() || '—'}</span>,
-    }),
-    helper.accessor((row) => (row.isActive ? 'Aktif' : 'Nonaktif'), {
-      id: 'status',
-      header: 'Status',
-      cell: ({ row }) => <ActiveBadge isActive={row.original.isActive} />,
     }),
   ] as DataTableColumn<VendorRow>[]
 
@@ -38,8 +40,7 @@ export function buildVendorColumns({ busy, canEdit, onEdit, onToggle }: VendorCo
         label={row.original.name}
         busy={busy}
         onEdit={() => onEdit(row.original)}
-        isActive={row.original.isActive}
-        onToggle={() => onToggle(row.original.id, !row.original.isActive)}
+        onDelete={canDelete ? () => onDelete(row.original) : undefined}
       />
     ),
   }) as DataTableColumn<VendorRow>

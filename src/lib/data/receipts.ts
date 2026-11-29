@@ -329,3 +329,24 @@ export async function postGoodsReceipt(receiptId: string): Promise<ReceiptMutati
     return { success: false, error: message }
   }
 }
+
+export async function deleteGoodsReceipt(receiptId: string): Promise<ReceiptMutationResult> {
+  if (!receiptId) {
+    return { success: false, error: 'Penerimaan barang tidak ditemukan.' }
+  }
+
+  try {
+    const { error } = await supabase
+      .from('goods_receipts')
+      .delete()
+      .eq('id', receiptId)
+      .eq('status', 'DRAFT')
+    if (error) {
+      return { success: false, error: formatDbError(error, 'Gagal menghapus draf penerimaan barang.') }
+    }
+    return { success: true, error: null, receiptId }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Terjadi kegagalan jaringan saat menghapus penerimaan.'
+    return { success: false, error: message }
+  }
+}

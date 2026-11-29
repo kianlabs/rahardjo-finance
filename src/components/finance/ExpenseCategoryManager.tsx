@@ -2,17 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
+import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -20,7 +10,6 @@ import { EmptyState, Skeleton } from '@/components/ui/states'
 import {
   createExpenseCategory,
   deleteExpenseCategory,
-  setExpenseCategoryActive,
   type ExpenseCategoryRow,
 } from '@/lib/finance/api'
 import { financeListEmpty } from '@/lib/finance/gaps'
@@ -38,7 +27,6 @@ export function ExpenseCategoryManager({ categories, isLoading, onChanged, class
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
-  const [togglingId, setTogglingId] = useState<string | null>(null)
   const [deletingTarget, setDeletingTarget] = useState<ExpenseCategoryRow | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const empty = financeListEmpty.expenseCategories
@@ -63,18 +51,6 @@ export function ExpenseCategoryManager({ categories, isLoading, onChanged, class
     onChanged()
   }
 
-  async function toggle(category: ExpenseCategoryRow) {
-    setTogglingId(category.id)
-    const result = await setExpenseCategoryActive(category.id, !category.isActive)
-    setTogglingId(null)
-    if (!result.success) {
-      setError(result.error)
-      return
-    }
-    setError(null)
-    onChanged()
-  }
-
   async function confirmDelete() {
     if (!deletingTarget) return
     setIsDeleting(true)
@@ -95,7 +71,7 @@ export function ExpenseCategoryManager({ categories, isLoading, onChanged, class
       <CardHeader>
         <CardTitle>Kategori pengeluaran</CardTitle>
         <CardDescription>
-          Kelola daftar kategori biaya operasional. Kategori yang belum dipakai dapat dihapus; yang sudah memiliki transaksi dapat dinonaktifkan.
+          Kelola daftar kategori biaya operasional. Kategori yang belum dipakai dapat dihapus permanen.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
@@ -117,65 +93,32 @@ export function ExpenseCategoryManager({ categories, isLoading, onChanged, class
           <ul className="divide-y rounded-lg border">
             {categories.map((category) => (
               <li key={category.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                <span className={category.isActive ? undefined : 'text-muted-foreground'}>{category.name}</span>
-                <div className="flex items-center gap-1.5">
-                  {!category.isActive && <Badge variant="secondary">Nonaktif</Badge>}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    disabled={togglingId === category.id || isDeleting}
-                    onClick={() => toggle(category)}
-                  >
-                    {category.isActive ? 'Nonaktifkan' : 'Aktifkan'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-muted-foreground hover:text-destructive"
-                    disabled={togglingId === category.id || isDeleting}
-                    onClick={() => setDeletingTarget(category)}
-                    aria-label={`Hapus kategori ${category.name}`}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
+                <span>{category.name}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-muted-foreground hover:text-destructive"
+                  disabled={isDeleting}
+                  onClick={() => setDeletingTarget(category)}
+                  aria-label={`Hapus kategori ${category.name}`}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
               </li>
             ))}
           </ul>
         )}
       </CardContent>
 
-      <AlertDialog
+      <ConfirmDeleteDialog
         open={deletingTarget !== null}
-        onOpenChange={(nextOpen) => {
-          if (!nextOpen && !isDeleting) setDeletingTarget(null)
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Hapus kategori &ldquo;{deletingTarget?.name}&rdquo;?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Kategori akan dihapus permanen. Jika masih digunakan pada data pengeluaran atau budget, penghapusan akan ditolak otomatis.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Batal</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={isDeleting}
-              onClick={(event) => {
-                event.preventDefault()
-                void confirmDelete()
-              }}
-            >
-              {isDeleting && <Loader2 className="animate-spin" />}
-              Hapus
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title={`Hapus kategori "${deletingTarget?.name ?? ''}"?`}
+        description="Kategori akan dihapus permanen. Jika masih digunakan pada data pengeluaran atau budget, penghapusan akan ditolak otomatis."
+        busy={isDeleting}
+        onCancel={() => setDeletingTarget(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </Card>
   )
 }

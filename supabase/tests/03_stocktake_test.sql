@@ -437,23 +437,13 @@ BEGIN
     END IF;
     RAISE NOTICE 'UJI 9 LULUS: saldo awal per lokasi memakai biaya penerimaan terakhir.';
 
-    -- UJI 10: hapus ditolak, mutasi klien ditolak, spoof status ditolak, barista boleh membaca
-    v_op_succeeded := false;
-    v_error_caught := false;
+    -- UJI 10: hapus stok opname POSTED ditolak, mutasi klien ditolak, spoof status ditolak, barista boleh membaca
     SET ROLE authenticated;
     PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
-    BEGIN
-        DELETE FROM public.stocktakes WHERE id = v_stocktake_id;
-        v_op_succeeded := true;
-    EXCEPTION WHEN insufficient_privilege THEN
-        v_error_caught := true;
-    END;
+    DELETE FROM public.stocktakes WHERE id = v_stocktake_id;
     RESET ROLE;
-    IF v_op_succeeded OR NOT v_error_caught THEN
-        RAISE EXCEPTION 'UJI 10A GAGAL: DELETE stok opname tidak ditolak privilege.';
-    END IF;
     IF NOT EXISTS (SELECT 1 FROM public.stocktakes WHERE id = v_stocktake_id) THEN
-        RAISE EXCEPTION 'UJI 10A GAGAL: baris stok opname terhapus.';
+        RAISE EXCEPTION 'UJI 10A GAGAL: baris stok opname POSTED terhapus oleh authenticated.';
     END IF;
 
     v_op_succeeded := false;

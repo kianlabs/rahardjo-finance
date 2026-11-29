@@ -189,6 +189,18 @@ export async function updateUnit(id: string, input: UnitInput): Promise<MasterMu
   return { success: true, error: null }
 }
 
+export async function deleteUnit(id: string): Promise<MasterMutation> {
+  const { error } = await supabase.from('units').delete().eq('id', id)
+  if (error?.code === '23503') {
+    return {
+      success: false,
+      error: 'Satuan tidak dapat dihapus karena masih digunakan oleh item atau konversi.',
+    }
+  }
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menghapus satuan.') }
+  return { success: true, error: null }
+}
+
 export async function createVendor(input: VendorInput): Promise<MasterMutation> {
   const parsed = vendorInputSchema.safeParse(input)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Vendor tidak valid' }
@@ -218,6 +230,18 @@ export async function updateVendor(id: string, input: VendorInput): Promise<Mast
 export async function setVendorActive(id: string, isActive: boolean): Promise<MasterMutation> {
   const { error } = await supabase.from('vendors').update({ is_active: isActive }).eq('id', id)
   if (error) return { success: false, error: formatDbError(error, 'Gagal mengubah status vendor.') }
+  return { success: true, error: null }
+}
+
+export async function deleteVendor(id: string): Promise<MasterMutation> {
+  const { error } = await supabase.from('vendors').delete().eq('id', id)
+  if (error?.code === '23503') {
+    return {
+      success: false,
+      error: 'Vendor tidak dapat dihapus karena masih digunakan pada data penerimaan atau pembelian.',
+    }
+  }
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menghapus vendor.') }
   return { success: true, error: null }
 }
 
@@ -293,6 +317,18 @@ export async function setItemActive(id: string, isActive: boolean): Promise<Mast
   return { success: true, error: null }
 }
 
+export async function deleteItem(id: string): Promise<MasterMutation> {
+  const { error } = await supabase.from('items').delete().eq('id', id)
+  if (error?.code === '23503') {
+    return {
+      success: false,
+      error: 'Item tidak dapat dihapus karena masih digunakan pada transaksi stok, shift, atau pembelian.',
+    }
+  }
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menghapus item.') }
+  return { success: true, error: null }
+}
+
 export async function createConversion(input: ConversionInput): Promise<MasterMutation> {
   const parsed = conversionInputSchema.safeParse(input)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Konversi tidak valid' }
@@ -303,5 +339,11 @@ export async function createConversion(input: ConversionInput): Promise<MasterMu
     multiplier: parsed.data.multiplier,
   })
   if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan konversi satuan.') }
+  return { success: true, error: null }
+}
+
+export async function deleteConversion(id: string): Promise<MasterMutation> {
+  const { error } = await supabase.from('item_unit_conversions').delete().eq('id', id)
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menghapus konversi satuan.') }
   return { success: true, error: null }
 }

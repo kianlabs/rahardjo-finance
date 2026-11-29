@@ -56,7 +56,7 @@ export function BudgetPage() {
         />
       </div>
 
-      <BudgetLinesCard lines={lines} monthLabel={monthLabel} isLoading={isLoading} />
+      <BudgetLinesCard lines={lines} monthLabel={monthLabel} isLoading={isLoading} onChanged={invalidateFinance} />
     </div>
   )
 }
