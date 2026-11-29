@@ -101,19 +101,9 @@ export function DataTable<TData extends RowData>({
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody>
-            {rows.length === 0 ? (
-              <TableRow className="hover:bg-transparent">
-                <TableCell colSpan={columns.length} className="p-4">
-                  <EmptyState
-                    title={globalFilter ? 'Tidak ada hasil' : emptyTitle}
-                    description={globalFilter ? `Tidak ada data yang cocok dengan "${globalFilter}".` : emptyDescription}
-                    className="border-0"
-                  />
-                </TableCell>
-              </TableRow>
-            ) : (
-              rows.map((row) => (
+          {rows.length > 0 && (
+            <TableBody>
+              {rows.map((row) => (
                 <TableRow key={row.id} className={getRowClassName?.(row.original)}>
                   {row.getAllCells().map((cell) => {
                     const align = (cell.column.columnDef.meta as { align?: 'right' } | undefined)?.align
@@ -124,10 +114,19 @@ export function DataTable<TData extends RowData>({
                     )
                   })}
                 </TableRow>
-              ))
-            )}
-          </TableBody>
+              ))}
+            </TableBody>
+          )}
         </Table>
+        {rows.length === 0 && (
+          <div className="p-4">
+            <EmptyState
+              title={globalFilter ? 'Tidak ada hasil' : emptyTitle}
+              description={globalFilter ? `Tidak ada data yang cocok dengan "${globalFilter}".` : emptyDescription}
+              className="border-0 whitespace-normal"
+            />
+          </div>
+        )}
       </div>
 
       <DataTablePagination
