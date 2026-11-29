@@ -278,11 +278,21 @@ export function parseExcelDate(
       if (isValidCalendarDate(y, m, d)) {
         isoDate = `${y}-${pad2(m)}-${pad2(d)}`
       }
+    } else {
+      const dmyMatch = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(raw)
+      if (dmyMatch) {
+        const d = Number(dmyMatch[1])
+        const m = Number(dmyMatch[2])
+        const y = Number(dmyMatch[3])
+        if (isValidCalendarDate(y, m, d)) {
+          isoDate = `${y}-${pad2(m)}-${pad2(d)}`
+        }
+      }
     }
   }
 
   if (!isoDate) {
-    return { value: null, error: `${label} tidak valid (gunakan format YYYY-MM-DD)` }
+    return { value: null, error: `${label} tidak valid (gunakan format YYYY-MM-DD atau DD/MM/YYYY)` }
   }
 
   if (expectedYearMonth && isoDate.slice(0, 7) !== expectedYearMonth) {

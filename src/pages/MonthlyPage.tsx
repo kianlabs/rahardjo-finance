@@ -193,7 +193,7 @@ export function MonthlyPage({ canEditLimits = false, onNavigate }: MonthlyPagePr
               : 'Total pemakaian dari laporan shift bulan ini'}
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4">
+        <CardContent className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as MonthlyPageTab)}>
             <TabsList className="h-11 w-full justify-start overflow-x-auto sm:w-fit md:h-9">
               {TABS.map((tab) => (

@@ -160,10 +160,10 @@ export function FinancialRecapPage() {
       <Tabs
         value={activeTab}
         onValueChange={handleTabChange}
-        className="grid gap-4 md:gap-6"
+        className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <TabsList className="h-10 w-full justify-start sm:w-fit md:h-9">
+          <TabsList className="h-10 w-full justify-start overflow-x-auto sm:w-fit md:h-9">
             <TabsTrigger value="daily" className="px-3">
               Input Harian
             </TabsTrigger>
@@ -234,7 +234,7 @@ export function FinancialRecapPage() {
           </div>
         </div>
 
-        <TabsContent value="daily" className="grid gap-4 md:gap-6">
+        <TabsContent value="daily" className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
           <FinancialRecapDailyTab
             overall={overall}
             monthlySummaries={monthlySummaries}
@@ -264,7 +264,7 @@ export function FinancialRecapPage() {
           />
         </TabsContent>
 
-        <TabsContent value="revenue" className="grid gap-4 md:gap-6">
+        <TabsContent value="revenue" className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
           <FinancialRecapRevenueTab
             filteredOverall={filteredOverall}
             filteredMonthlySummaries={filteredMonthlySummaries}
@@ -273,7 +273,7 @@ export function FinancialRecapPage() {
           />
         </TabsContent>
 
-        <TabsContent value="expense" className="grid gap-4 md:gap-6">
+        <TabsContent value="expense" className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
           <FinancialRecapExpenseTab
             filteredOverall={filteredOverall}
             filteredMonthlySummaries={filteredMonthlySummaries}

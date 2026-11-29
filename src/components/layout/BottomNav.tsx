@@ -7,13 +7,14 @@ import { canAccess, type UserRole } from '@/lib/auth/access'
 import { cn } from '@/lib/utils'
 import type { PageId } from '@/types/navigation'
 
-// The four modules a barista uses during a shift; everything else stays in the menu.
-const PRIMARY_ITEMS: PageId[] = ['dashboard', 'shift', 'warehouse', 'daily']
+const ADMIN_PRIMARY_ITEMS: PageId[] = ['dashboard', 'shift', 'warehouse', 'daily']
+const BARISTA_PRIMARY_ITEMS: PageId[] = ['dashboard', 'shift', 'daily', 'monthly']
 
 const SHORT_LABEL: Partial<Record<PageId, string>> = {
   shift: 'Shift',
   warehouse: 'Gudang',
   daily: 'Harian',
+  monthly: 'Bulanan',
 }
 
 interface BottomNavProps {
@@ -23,7 +24,8 @@ interface BottomNavProps {
 
 export function BottomNav({ role, activePage }: BottomNavProps) {
   const { toggleSidebar } = useSidebar()
-  const items = PRIMARY_ITEMS.filter((id) => canAccess(role, id))
+  const sourceItems = role === 'BARISTA' ? BARISTA_PRIMARY_ITEMS : ADMIN_PRIMARY_ITEMS
+  const items = sourceItems.filter((id) => canAccess(role, id))
   const itemClass = 'flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-medium'
 
   return (
