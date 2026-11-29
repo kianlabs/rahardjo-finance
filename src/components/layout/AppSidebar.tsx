@@ -73,7 +73,7 @@ export function AppSidebar({ role, activePage }: AppSidebarProps) {
                         asChild
                         isActive={id === activePage}
                         tooltip={pageLabel(id)}
-                        className="h-10 data-[active=true]:font-semibold md:h-8 [&[data-active=true]>svg]:text-primary"
+                        className="h-10 md:h-8"
                       >
                         <NavLink
                           to={PAGE_PATHS[id]}
