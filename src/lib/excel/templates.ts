@@ -50,7 +50,7 @@ function buildItemReferenceSheet(items?: TemplateReferenceItem[]): ExcelSheetSpe
 
 /** 0) Template Master Data (Kategori, Vendor, Item + Referensi Satuan) */
 export function buildMasterDataTemplateSheets(catalog?: MasterTemplateCatalog): ExcelSheetSpec[] {
-  const sampleUnit = catalog?.units[0]?.symbol || 'gr'
+  const sampleUnit = catalog?.units[0]?.symbol || 'pack'
   const sampleCategory = catalog?.categories[0]?.name || 'Biji Kopi'
   const unitRows = (catalog?.units ?? []).map((u) => [u.symbol, u.name])
   const categoryRows = (catalog?.categories ?? []).map((c) => [c.name])
@@ -59,14 +59,17 @@ export function buildMasterDataTemplateSheets(catalog?: MasterTemplateCatalog): 
     {
       name: 'Kategori',
       headers: ['Nama'],
-      rows: [['[CONTOH] Biji Kopi']],
+      rows: [['[CONTOH] Biji Kopi'], ['[CONTOH] Susu & Dairy']],
       columnFormats: ['text'],
       columnWidths: [32],
     },
     {
       name: 'Vendor',
       headers: ['Nama', 'Kontak', 'Telepon', 'Alamat'],
-      rows: [['[CONTOH] Roastery Nusantara', 'Budi', '081234567890', 'Jl. Sudirman No. 10']],
+      rows: [
+        ['[CONTOH] Pinara', 'Admin Pinara', '081234567890', 'Bandung'],
+        ['[CONTOH] Barsol', 'Admin Barsol', '081298765432', 'Bandung'],
+      ],
       columnFormats: ['text', 'text', 'text', 'text'],
       columnWidths: [28, 20, 18, 36],
     },
@@ -81,7 +84,10 @@ export function buildMasterDataTemplateSheets(catalog?: MasterTemplateCatalog): 
         'Harga Acuan',
         'Batas Pemakaian per Bulan',
       ],
-      rows: [['[CONTOH] ESP01', 'Espresso Blend', sampleCategory, sampleUnit, 500, 185000, 5000]],
+      rows: [
+        ['[CONTOH] A0027', 'Reguler Beans Baru', sampleCategory, sampleUnit, 2, 350000, 20],
+        ['[CONTOH] A0024', 'Freshmilk Greenfield', 'Susu & Dairy', 'pcs', 10, 21250, 100],
+      ],
       columnFormats: ['text', 'text', 'text', 'text', 'number', 'currency', 'number'],
       columnWidths: [16, 28, 22, 16, 16, 18, 26],
     },
@@ -166,15 +172,15 @@ export function buildMonthlyPurchaseTemplateSheets(
       ],
       rows: [
         [
-          sampleItem?.code || 'ESP01',
-          sampleItem?.name || 'Espresso Blend',
+          sampleItem?.code || 'A0027',
+          sampleItem?.name || 'Reguler Beans Baru',
           '1 kg / pack',
-          10,
-          185000,
-          1850000,
+          20,
+          350000,
+          3500000,
           10,
           sampleDate,
-          'Roastery Nusantara',
+          'Pinara',
           'Kas Toko',
           '[CONTOH] Baris contoh — tidak ikut ter-import',
         ],
@@ -227,13 +233,13 @@ export function buildWarehouseStockTemplateSheets(
       ],
       rows: [
         [
-          sampleItem?.code || 'ESP01',
-          sampleItem?.name || 'Espresso Blend',
-          15,
-          0,
-          185000,
+          sampleItem?.code || 'A0001',
+          sampleItem?.name || 'Coklat',
+          3,
+          4,
+          215000,
           sampleExpiry,
-          'Roastery Nusantara',
+          'Zacky',
           '[CONTOH] Baris contoh — tidak ikut ter-import',
         ],
       ],
@@ -277,12 +283,12 @@ export function buildDailyShiftTemplateSheets(
         [
           sampleDate,
           'SHIFT_1',
-          sampleItem?.code || 'ESP01',
-          sampleItem?.name || 'Espresso Blend',
-          1000,
-          500,
-          420,
-          30,
+          sampleItem?.code || 'A0027',
+          sampleItem?.name || 'Reguler Beans Baru',
+          10,
+          2,
+          3,
+          0.5,
           0,
           '[CONTOH] Baris contoh — tidak ikut ter-import',
         ],
