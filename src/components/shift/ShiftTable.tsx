@@ -26,12 +26,19 @@ const isLineFilled = (l: ShiftLineInput) =>
   l.calibration_qty > 0 ||
   l.waste_qty > 0
 
-function matchesLine(line: ShiftLineInput, query: string, filter: ShiftLineFilter): boolean {
+function matchesLine(
+  line: ShiftLineInput,
+  query: string,
+  filter: ShiftLineFilter,
+  category: string,
+): boolean {
+  if (category !== 'all' && (line.category_name || '') !== category) return false
   const q = query.trim().toLowerCase()
   const matchSearch =
     q === '' ||
     (line.item_name || '').toLowerCase().includes(q) ||
     (line.item_code || '').toLowerCase().includes(q) ||
+    (line.category_name || '').toLowerCase().includes(q) ||
     (line.unit_symbol || '').toLowerCase().includes(q)
   if (!matchSearch) return false
   if (filter === 'filled') return isLineFilled(line)
@@ -56,10 +63,23 @@ export function ShiftTable({
   const [viewMode, setViewMode] = useState<ShiftViewMode>(isTouch ? 'card' : 'table')
   const [searchQuery, setSearchQuery] = useState('')
   const [filter, setFilter] = useState<ShiftLineFilter>('all')
+  const [selectedCategory, setSelectedCategory] = useState<string>('all')
+
+  const categories = useMemo(() => {
+    const countsByCat = new Map<string, number>()
+    for (const line of lines) {
+      if (line.category_name) {
+        countsByCat.set(line.category_name, (countsByCat.get(line.category_name) ?? 0) + 1)
+      }
+    }
+    return Array.from(countsByCat.entries())
+      .sort(([a], [b]) => a.localeCompare(b, 'id'))
+      .map(([name, count]) => ({ name, count }))
+  }, [lines])
 
   const filteredLines = useMemo(
-    () => lines.filter((l) => matchesLine(l, searchQuery, filter)),
-    [lines, searchQuery, filter],
+    () => lines.filter((l) => matchesLine(l, searchQuery, filter, selectedCategory)),
+    [lines, searchQuery, filter, selectedCategory],
   )
   const counts = useMemo(() => {
     const filled = lines.filter(isLineFilled).length
@@ -95,6 +115,9 @@ export function ShiftTable({
         filter={filter}
         onFilterChange={setFilter}
         counts={counts}
+        categories={categories}
+        selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         showViewToggle={isDesktop}

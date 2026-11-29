@@ -99,9 +99,17 @@ export function FinancialRecapFormDialog({
     onOpenChange(nextOpen)
   }
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault()
+  function nextDateString(isoDate: string): string {
+    const [y, m, d] = isoDate.split('-').map(Number)
+    if (!y || !m || !d) return isoDate
+    const next = new Date(Date.UTC(y, m - 1, d + 1))
+    const ny = next.getUTCFullYear()
+    const nm = String(next.getUTCMonth() + 1).padStart(2, '0')
+    const nd = String(next.getUTCDate()).padStart(2, '0')
+    return `${ny}-${nm}-${nd}`
+  }
 
+  async function saveRecap(keepOpen: boolean) {
     const parsed = dailyFinancialRecapInputSchema.safeParse({
       entryDate,
       ...parsedValues,
@@ -137,8 +145,30 @@ export function FinancialRecapFormDialog({
         ? `Rekapan tanggal ${parsed.data.entryDate} diperbarui`
         : `Rekapan tanggal ${parsed.data.entryDate} disimpan`,
     )
-    onOpenChange(false)
     onSaved()
+    if (keepOpen && !editing) {
+      setEntryDate(nextDateString(parsed.data.entryDate))
+      setOmzetMoka('0')
+      setTax('0')
+      setGofood('0')
+      setShopeeFood('0')
+      setExpenseOperasional('0')
+      setExpenseListrikAir('0')
+      setExpenseWifi('0')
+      setExpensePajak('0')
+      setExpenseIuran('0')
+      setExpenseGaji('0')
+      setExpenseSewa('0')
+      setSaldoCash('0')
+      setNotes('')
+    } else {
+      onOpenChange(false)
+    }
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    await saveRecap(false)
   }
 
   return (
@@ -428,6 +458,16 @@ export function FinancialRecapFormDialog({
               >
                 Batal
               </Button>
+              {!editing && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isSaving}
+                  onClick={() => void saveRecap(true)}
+                >
+                  Simpan &amp; Tambah Lagi
+                </Button>
+              )}
               <Button type="submit" disabled={isSaving}>
                 {isSaving && <Loader2 className="animate-spin" />}
                 {isSaving ? 'Menyimpan…' : editing ? 'Simpan perubahan' : 'Simpan rekapan'}

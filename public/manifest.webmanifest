@@ -1,0 +1,20 @@
+{
+  "name": "Rahardjo Coffee — Finance & Inventory",
+  "short_name": "Rahardjo",
+  "description": "Sistem pencatatan stok bar, gudang, belanja, dan keuangan Rahardjo Coffee",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#18181b",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

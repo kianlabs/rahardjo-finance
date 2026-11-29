@@ -42,6 +42,7 @@ export interface ActiveItemWithUnit {
   name: string
   base_unit_id: string
   unit_symbol: string
+  category_name?: string
 }
 
 export interface CalcLineInput {
@@ -59,6 +60,7 @@ export interface ShiftLineInput extends CalcLineInput {
   item_id: string
   item_code?: string
   item_name?: string
+  category_name?: string
   unit_symbol?: string
   waste_reason?: string | null
   closing_qty: number

@@ -147,9 +147,7 @@ export function MonthlyPurchaseFormDialog({
     onOpenChange(nextOpen)
   }
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-
+  async function savePurchase(keepOpen: boolean) {
     const parsed = monthlyPurchaseInputSchema.safeParse({
       periodMonth,
       itemId,
@@ -187,8 +185,24 @@ export function MonthlyPurchaseFormDialog({
         ? `Belanja ${itemName} (${formatMonthIndonesian(parsed.data.periodMonth)}) diperbarui`
         : `Belanja ${itemName} (${formatMonthIndonesian(parsed.data.periodMonth)}) disimpan`,
     )
-    onOpenChange(false)
     onSaved(parsed.data.periodMonth)
+    if (keepOpen && !editing) {
+      setItemId('')
+      setQtyProduct('')
+      setPlannedQty('0')
+      setUnitPrice('')
+      setCost('0')
+      setCostTouched(false)
+      setActualQty('0')
+      setNotes('')
+    } else {
+      onOpenChange(false)
+    }
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    await savePurchase(false)
   }
 
   const unitHint = selectedItem
@@ -469,6 +483,16 @@ export function MonthlyPurchaseFormDialog({
             >
               Batal
             </Button>
+            {!editing && (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={isSaving || selectableItems.length === 0}
+                onClick={() => void savePurchase(true)}
+              >
+                Simpan &amp; Tambah Lagi
+              </Button>
+            )}
             <Button type="submit" disabled={isSaving || selectableItems.length === 0}>
               {isSaving && <Loader2 className="animate-spin" />}
               {isSaving ? 'Menyimpan…' : editing ? 'Simpan perubahan' : 'Simpan belanja'}

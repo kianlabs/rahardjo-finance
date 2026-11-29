@@ -63,6 +63,7 @@ export function buildInitialLines(
       item_id: item.id,
       item_code: item.code,
       item_name: item.name,
+      category_name: item.category_name,
       unit_symbol: item.unit_symbol,
       opening_qty: existing?.opening_qty ?? 0,
       incoming_1_qty: existing?.incoming_1_qty ?? 0,

@@ -23,19 +23,27 @@ export async function fetchShifts(): Promise<{ data: ShiftRow[] | null; error: s
 }
 
 export async function fetchActiveItems(): Promise<{ data: ActiveItemWithUnit[] | null; error: string | null }> {
-  const { data: items, error: itemsError } = await supabase.from('items').select('id, code, name, base_unit_id, is_active').eq('is_active', true).order('name', { ascending: true })
-  if (itemsError) return { data: null, error: `Gagal memuat daftar item: ${itemsError.message}` }
+  const [itemsRes, unitsRes, categoriesRes] = await Promise.all([
+    supabase
+      .from('items')
+      .select('id, code, name, base_unit_id, category_id, is_active')
+      .eq('is_active', true)
+      .order('name', { ascending: true }),
+    supabase.from('units').select('id, symbol'),
+    supabase.from('categories').select('id, name'),
+  ])
+  if (itemsRes.error) return { data: null, error: `Gagal memuat daftar item: ${itemsRes.error.message}` }
+  if (unitsRes.error) return { data: null, error: `Gagal memuat daftar satuan: ${unitsRes.error.message}` }
 
-  const { data: units, error: unitsError } = await supabase.from('units').select('id, symbol')
-  if (unitsError) return { data: null, error: `Gagal memuat daftar satuan: ${unitsError.message}` }
-
-  const unitMap = new Map((units || []).map((u) => [u.id, u.symbol]))
-  const mapped: ActiveItemWithUnit[] = (items || []).map((i) => ({
+  const unitMap = new Map((unitsRes.data || []).map((u) => [u.id, u.symbol]))
+  const categoryMap = new Map((categoriesRes.data || []).map((c) => [c.id, c.name]))
+  const mapped: ActiveItemWithUnit[] = (itemsRes.data || []).map((i) => ({
     id: i.id,
     code: i.code,
     name: i.name,
     base_unit_id: i.base_unit_id,
     unit_symbol: unitMap.get(i.base_unit_id) || '-',
+    category_name: i.category_id ? categoryMap.get(i.category_id) : undefined,
   }))
   return { data: mapped, error: null }
 }
