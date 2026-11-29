@@ -1,4 +1,5 @@
 export {
+  buildFinancialRecapExportSheets,
   buildMonthlyPurchaseExportSheets,
   buildPnlExportSheets,
   buildRevenueExportSheets,

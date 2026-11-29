@@ -110,7 +110,7 @@ export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
           <ItemTab catalog={catalog} busy={busy} canEdit={canEditBasic} isAdmin={isAdmin} run={runAction} onToggle={toggleItem} />
         </TabsContent>
         <TabsContent value="categories">
-          <CategoryTab categories={catalog.categories} busy={busy} canEdit={canEditBasic} run={runAction} />
+          <CategoryTab categories={catalog.categories} busy={busy} canEdit={canEditBasic} canDelete={isAdmin} run={runAction} />
         </TabsContent>
         <TabsContent value="units">
           <UnitTab units={catalog.units} busy={busy} canEdit={canEditBasic} run={runAction} />

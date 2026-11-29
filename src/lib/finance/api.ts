@@ -2,6 +2,7 @@ export type { MutationResult } from './api/shared'
 export {
   createExpense,
   createExpenseCategory,
+  deleteExpenseCategory,
   listExpenseCategories,
   listExpenses,
   setExpenseCategoryActive,

@@ -155,6 +155,18 @@ export async function updateCategory(id: string, input: CategoryInput): Promise<
   return { success: true, error: null }
 }
 
+export async function deleteCategory(id: string): Promise<MasterMutation> {
+  const { error } = await supabase.from('categories').delete().eq('id', id)
+  if (error?.code === '23503') {
+    return {
+      success: false,
+      error: 'Kategori tidak dapat dihapus karena masih digunakan oleh item bahan baku.',
+    }
+  }
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menghapus kategori.') }
+  return { success: true, error: null }
+}
+
 export async function createUnit(input: UnitInput): Promise<MasterMutation> {
   const parsed = unitInputSchema.safeParse(input)
   if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Satuan tidak valid' }

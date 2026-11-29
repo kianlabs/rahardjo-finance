@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 
+import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
 import { createFinancialRecapColumns } from '@/components/finance/financialRecapColumns'
 import { FinancialRecapDailyTab } from '@/components/finance/FinancialRecapDailyTab'
 import { FinancialRecapDeleteDialog } from '@/components/finance/FinancialRecapDeleteDialog'
@@ -13,6 +14,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ErrorState } from '@/components/ui/states'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { buildFinancialRecapExportSheets } from '@/lib/excel/exporters'
+import { commitFinancialRecapImport, parseFinancialRecapImport } from '@/lib/excel/importers'
+import { buildFinancialRecapTemplateSheets } from '@/lib/excel/templates'
+import { downloadWorkbook } from '@/lib/excel/workbook'
 import {
   aggregateMonthlyFinancialRecaps,
   calculateOverallFinancialRecapTotal,
@@ -20,7 +25,7 @@ import {
   type DailyFinancialRecapRow,
 } from '@/lib/finance/financialRecap'
 import { currentJakartaYearMonth } from '@/lib/finance/revenue'
-import { getPreviousYearMonth } from '@/lib/monthly/dateUtils'
+import { formatMonthIndonesian, getPreviousYearMonth } from '@/lib/monthly/dateUtils'
 import { useDailyFinancialRecapsQuery } from '@/queries/finance'
 import { errorMessage } from '@/queries/unwrap'
 
@@ -61,6 +66,7 @@ export function FinancialRecapPage() {
 
   const [selectedMonth, setSelectedMonth] = useState<string>('')
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [editing, setEditing] = useState<DailyFinancialRecapRow | null>(null)
   const [deleting, setDeleting] = useState<DailyFinancialRecapRow | null>(null)
 
@@ -127,6 +133,15 @@ export function FinancialRecapPage() {
   function toggleMonth(periodMonth: string) {
     setSelectedMonth((prev) => (prev === periodMonth ? '' : periodMonth))
   }
+
+  const existingDates = useMemo(
+    () => new Set(dailyRows.map((row) => row.entryDate)),
+    [dailyRows],
+  )
+  const exportMonth = selectedMonth || currentMonth
+  const exportPeriodLabel = selectedMonth
+    ? formatMonthIndonesian(selectedMonth)
+    : 'Semua Periode Tercatat'
 
   const defaultFormDate = selectedMonth
     ? `${selectedMonth}-01`
@@ -229,6 +244,23 @@ export function FinancialRecapPage() {
             isLoading={isLoading}
             onToggleMonth={toggleMonth}
             onOpenCreate={openCreate}
+            onExportExcel={() =>
+              downloadWorkbook(
+                selectedMonth ? `rekapan-keuangan-${selectedMonth}` : 'rekapan-keuangan-semua',
+                buildFinancialRecapExportSheets(
+                  filteredDailyRows,
+                  filteredMonthlySummaries,
+                  exportPeriodLabel,
+                ),
+              )
+            }
+            onDownloadTemplate={() =>
+              downloadWorkbook(
+                `template-rekapan-keuangan-${exportMonth}`,
+                buildFinancialRecapTemplateSheets(exportMonth),
+              )
+            }
+            onOpenImport={() => setImportOpen(true)}
           />
         </TabsContent>
 
@@ -270,6 +302,30 @@ export function FinancialRecapPage() {
           if (!nextOpen) setDeleting(null)
         }}
         onDeleted={invalidateFinance}
+      />
+
+      <ExcelImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        title="Impor Rekapan Keuangan (Input Harian)"
+        description="Unggah file Excel sesuai template Rekapan Keuangan (atau ekspor sheet harian klien). Baris subtotal/TOTAL dan baris [CONTOH] otomatis dilewati."
+        previewColumns={[
+          'Tanggal',
+          'Omzet Moka',
+          'GoFood',
+          'Shopee Food',
+          'Total Pengeluaran',
+          'Saldo Cash',
+        ]}
+        parseWorkbook={(wb) => parseFinancialRecapImport(wb, existingDates)}
+        onCommit={commitFinancialRecapImport}
+        onCompleted={invalidateFinance}
+        onDownloadTemplate={() =>
+          downloadWorkbook(
+            `template-rekapan-keuangan-${exportMonth}`,
+            buildFinancialRecapTemplateSheets(exportMonth),
+          )
+        }
       />
     </div>
   )

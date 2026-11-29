@@ -1,6 +1,7 @@
 export type { ImportExecutionSummary } from './importers/shared'
 export {
   parseDailyShiftImport,
+  parseFinancialRecapImport,
   parseMonthlyPurchaseImport,
   parsePnlExpenseImport,
   parseRevenueImport,
@@ -10,6 +11,7 @@ export {
 } from './parsers'
 export {
   commitDailyShiftImport,
+  commitFinancialRecapImport,
   commitMonthlyPurchaseImport,
   commitPnlExpenseImport,
   commitRevenueImport,

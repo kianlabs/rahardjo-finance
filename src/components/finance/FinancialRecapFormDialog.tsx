@@ -168,7 +168,7 @@ export function FinancialRecapFormDialog({
 
           <div className="grid gap-3">
             <p className="text-sm font-medium">Pendapatan Harian</p>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid items-start gap-4 sm:grid-cols-2">
               <FormField id="recap-omzet-moka" label="Omzet Moka (Rp)" required>
                 <CurrencyInput
                   id="recap-omzet-moka"
@@ -231,7 +231,7 @@ export function FinancialRecapFormDialog({
 
           <div className="grid gap-3">
             <p className="text-sm font-medium">Pengeluaran Harian</p>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid items-start gap-4 sm:grid-cols-2">
               <FormField
                 id="recap-exp-operasional"
                 label="Operasional Non-Bahan (Rp)"

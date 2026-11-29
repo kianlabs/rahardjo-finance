@@ -216,3 +216,69 @@ export function buildPnlExpenseTemplateSheets(defaultYearMonth: string): ExcelSh
     ]),
   ]
 }
+
+export function buildFinancialRecapTemplateSheets(defaultYearMonth: string): ExcelSheetSpec[] {
+  const sampleDate = `${defaultYearMonth}-01`
+  return [
+    {
+      name: 'Rekapan Keuangan',
+      headers: [
+        'Tanggal',
+        'Omzet Moka',
+        'Tax',
+        'GoFood',
+        'Shopee Food',
+        'Operasional',
+        'Listrik/Air',
+        'My Republik',
+        'Pajak',
+        'Iuran',
+        'Gaji',
+        'Sewa Tempat',
+        'Saldo Uang Cash',
+        'Catatan',
+      ],
+      rows: [
+        [
+          sampleDate,
+          1250000,
+          0,
+          150000,
+          0,
+          50000,
+          0,
+          0,
+          0,
+          0,
+          90000,
+          0,
+          450000,
+          '[CONTOH] Baris contoh — tidak ikut ter-import',
+        ],
+      ],
+      columnFormats: [
+        'date',
+        'currency',
+        'currency',
+        'currency',
+        'currency',
+        'currency',
+        'currency',
+        'currency',
+        'currency',
+        'currency',
+        'currency',
+        'currency',
+        'currency',
+        'text',
+      ],
+      columnWidths: [14, 16, 14, 14, 14, 15, 14, 14, 14, 14, 14, 15, 16, 40],
+    },
+    buildGuideSheet('Rekapan Keuangan (Input Harian)', [
+      'Kolom wajib: Tanggal (format YYYY-MM-DD, unik per tanggal) dan Omzet Moka (>= 0). Kolom lain boleh dikosongkan atau diisi 0.',
+      'Tax = khusus PB1 titipan pelanggan di Omzet Moka. Pajak = khusus PPh/pajak pemilik di luar PB1.',
+      'Operasional = biaya harian non-bahan baku (bahan baku dicatat di Belanja Bulanan agar HPP tidak dobel).',
+      'Nett Income, Total Pengeluaran, Surplus Kas, Cash Balancing, Selisih Cash, dan Presentase Profit dihitung otomatis oleh sistem.',
+    ]),
+  ]
+}

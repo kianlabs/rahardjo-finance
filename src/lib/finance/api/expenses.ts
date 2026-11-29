@@ -64,6 +64,18 @@ export async function setExpenseCategoryActive(id: string, isActive: boolean): P
   return { success: true, error: null }
 }
 
+export async function deleteExpenseCategory(id: string): Promise<MutationResult> {
+  const { error } = await supabase.from('expense_categories').delete().eq('id', id)
+  if (error?.code === '23503') {
+    return {
+      success: false,
+      error: 'Kategori tidak dapat dihapus karena masih digunakan oleh data pengeluaran atau budget. Gunakan tombol Nonaktifkan sebagai gantinya.',
+    }
+  }
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menghapus kategori.') }
+  return { success: true, error: null }
+}
+
 const EXPENSES_PAGE_SIZE = 1000
 
 export async function listExpenses(): Promise<{ data: ExpenseRow[] | null; error: string | null }> {

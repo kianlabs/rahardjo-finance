@@ -6,6 +6,7 @@ import { fieldInputClass, FormAlert, FormField } from '@/components/finance/form
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { CurrencyInput } from '@/components/ui/currency-input'
 import {
   Dialog,
   DialogContent,
@@ -208,7 +209,7 @@ export function WarehouseStockFormDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             <FormField
               id="ws-period"
               label="Periode Bulan"
@@ -258,7 +259,7 @@ export function WarehouseStockFormDialog({
             </FormField>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid items-start gap-4 sm:grid-cols-3">
             <FormField
               id="ws-opening"
               label={`Stok Awal (${unitLabel})`}
@@ -374,18 +375,16 @@ export function WarehouseStockFormDialog({
             </div>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid items-start gap-4 sm:grid-cols-3">
             <FormField
               id="ws-unit-price"
               label="Harga per Unit (Rp)"
               hint="Boleh kosong"
             >
-              <Input
+              <CurrencyInput
                 id="ws-unit-price"
-                type="text"
-                inputMode="decimal"
                 value={unitPrice}
-                onChange={(e) => setUnitPrice(e.target.value)}
+                onValueChange={setUnitPrice}
                 placeholder="Kosongkan jika belum ada"
                 className={fieldInputClass}
               />

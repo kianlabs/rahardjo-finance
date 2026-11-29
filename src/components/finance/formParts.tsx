@@ -21,8 +21,8 @@ interface FormFieldProps {
 
 export function FormField({ id, label, required, hint, className, children }: FormFieldProps) {
   return (
-    <div className={cn('grid gap-2', className)}>
-      <Label htmlFor={id}>
+    <div className={cn('flex flex-col items-stretch justify-start gap-1.5 self-start', className)}>
+      <Label htmlFor={id} className="leading-snug">
         {label}
         {required && (
           <span className="text-danger-foreground" aria-hidden="true">
@@ -31,7 +31,7 @@ export function FormField({ id, label, required, hint, className, children }: Fo
         )}
       </Label>
       {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}
     </div>
   )
 }

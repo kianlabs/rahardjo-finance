@@ -6,6 +6,8 @@ import {
   type ActiveItemWithUnit,
 } from '../../data/shiftReports'
 import { createExpense } from '../../finance/api'
+import { createDailyFinancialRecap } from '../../finance/financialRecap'
+import type { DailyFinancialRecapInput } from '../../finance/financialRecapModel'
 import { createMonthlyPurchase } from '../../finance/monthlyPurchase'
 import type { MonthlyPurchaseInput } from '../../finance/monthlyPurchaseModel'
 import { createMonthlyRevenue } from '../../finance/revenue'
@@ -147,4 +149,10 @@ export function commitPnlExpenseImport(
       notes: data.notes,
     }),
   )
+}
+
+export function commitFinancialRecapImport(
+  validRows: ImportPreviewRow<DailyFinancialRecapInput>[],
+): Promise<ImportExecutionSummary> {
+  return runRowCommits(validRows, createDailyFinancialRecap)
 }

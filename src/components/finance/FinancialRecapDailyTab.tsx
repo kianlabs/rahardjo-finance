@@ -5,6 +5,7 @@ import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
 import { DataTable } from '@/components/data-table/DataTable'
 import type { DataTableColumn } from '@/components/data-table/features'
+import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { Rupiah } from '@/components/finance/formParts'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -37,6 +38,9 @@ interface FinancialRecapDailyTabProps {
   isLoading: boolean
   onToggleMonth: (periodMonth: string) => void
   onOpenCreate: () => void
+  onExportExcel: () => Promise<void>
+  onDownloadTemplate: () => Promise<void>
+  onOpenImport: () => void
 }
 
 export function FinancialRecapDailyTab({
@@ -48,6 +52,9 @@ export function FinancialRecapDailyTab({
   isLoading,
   onToggleMonth,
   onOpenCreate,
+  onExportExcel,
+  onDownloadTemplate,
+  onOpenImport,
 }: FinancialRecapDailyTabProps) {
   return (
     <>
@@ -248,6 +255,13 @@ export function FinancialRecapDailyTab({
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <ExcelToolbar
+              onExport={onExportExcel}
+              exportDisabled={isLoading || filteredDailyRows.length === 0}
+              canImport
+              onDownloadTemplate={onDownloadTemplate}
+              onOpenImport={onOpenImport}
+            />
             <Button type="button" onClick={onOpenCreate}>
               <Plus />
               Tambah Input Harian
