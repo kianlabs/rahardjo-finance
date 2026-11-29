@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeftRight, Info, Package, Ruler, Tags, Truck } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -40,7 +41,10 @@ export function MasterDataPanel({ isAdmin = false }: { isAdmin?: boolean }) {
     async (action, success) => {
       setActionError(null)
       const err = await run(action, success)
-      if (err) setActionError(err)
+      if (err) {
+        setActionError(err)
+        toast.error(err)
+      }
       return err
     },
     [run],
