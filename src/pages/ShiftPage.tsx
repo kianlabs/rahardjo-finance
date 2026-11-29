@@ -67,11 +67,17 @@ export function ShiftPage({ userId }: ShiftPageProps) {
     await downloadWorkbook(`daily-report-${selectedYearMonth}`, sheets)
   }
 
-  function handleDownloadTemplate() {
+  async function handleDownloadTemplate() {
     if (!isAdmin) return
+    const itemsRes = await fetchActiveItems()
+    const refItems = (itemsRes.data ?? []).map((item) => ({
+      code: item.code,
+      name: item.name,
+      unitSymbol: item.unit_symbol,
+    }))
     return downloadWorkbook(
       `template-daily-report-${selectedYearMonth}`,
-      buildDailyShiftTemplateSheets(selectedYearMonth),
+      buildDailyShiftTemplateSheets(selectedYearMonth, refItems),
     )
   }
 

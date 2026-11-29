@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 
+import { CurrencyInput } from '@/components/ui/currency-input'
+import { Label } from '@/components/ui/label'
 import {
   createItem,
   createItemBasic,
@@ -109,7 +111,18 @@ export function ItemFormDialog({ open, onOpenChange, editing, catalog, isAdmin, 
         <TextField id="item-min-stock" label="Stok minimum" value={minStock} onChange={setMinStock} inputMode="decimal" required />
         {isAdmin && (
           <>
-            <TextField id="item-cost" label="Harga acuan" value={cost} onChange={setCost} inputMode="decimal" required />
+            <div className="grid content-start gap-1.5">
+              <Label htmlFor="item-cost">
+                Harga acuan<span className="ml-0.5 text-destructive">*</span>
+              </Label>
+              <CurrencyInput
+                id="item-cost"
+                value={cost}
+                onValueChange={setCost}
+                required
+                className="h-11 text-base md:h-9 md:text-sm"
+              />
+            </div>
             <TextField
               id="item-limit"
               label="Batas pemakaian / bulan"

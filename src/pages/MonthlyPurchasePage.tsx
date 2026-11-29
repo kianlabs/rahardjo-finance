@@ -207,7 +207,7 @@ export function MonthlyPurchasePage() {
                 onDownloadTemplate={() =>
                   downloadWorkbook(
                     `template-belanja-bulanan-${yearMonth}`,
-                    buildMonthlyPurchaseTemplateSheets(yearMonth),
+                    buildMonthlyPurchaseTemplateSheets(yearMonth, items),
                   )
                 }
                 onOpenImport={() => setImportOpen(true)}
@@ -282,7 +282,7 @@ export function MonthlyPurchasePage() {
           onDownloadTemplate={() =>
             downloadWorkbook(
               `template-belanja-bulanan-${yearMonth}`,
-              buildMonthlyPurchaseTemplateSheets(yearMonth),
+              buildMonthlyPurchaseTemplateSheets(yearMonth, items),
             )
           }
         />

@@ -152,6 +152,27 @@ export function ExcelImportDialog<T>({
 
         {step === 'select' && (
           <div className="grid gap-4">
+            {onDownloadTemplate && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm">
+                <div className="grid gap-0.5">
+                  <span className="font-medium text-foreground">Belum punya format kolom yang sesuai?</span>
+                  <span className="text-xs text-muted-foreground">
+                    Unduh template siap isi (sudah dilengkapi sheet Petunjuk &amp; Referensi Master Data).
+                  </span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void onDownloadTemplate()}
+                  disabled={isReading}
+                >
+                  <FileDown />
+                  Download Template
+                </Button>
+              </div>
+            )}
+
             <div className="grid gap-2">
               <Label htmlFor="excel-import-file">Pilih file Excel (.xlsx)</Label>
               <input
@@ -163,28 +184,25 @@ export function ExcelImportDialog<T>({
                 disabled={isReading}
                 className="block w-full rounded-md border bg-card p-2 text-base file:mr-3 file:rounded file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-sm md:text-sm"
               />
-              <p className="text-xs text-muted-foreground">
-                Maksimal {MAX_MB} MB dan {EXCEL_IMPORT_LIMITS.maxRows} baris. Baris bertanda{' '}
-                <code className="rounded bg-muted px-1">[CONTOH]</code> akan dilewati otomatis.
-              </p>
             </div>
 
-            {onDownloadTemplate && (
-              <div className="flex items-center justify-between rounded-lg border bg-muted/40 px-3 py-2 text-sm">
-                <span className="text-muted-foreground">
-                  Belum punya format kolom yang sesuai? Unduh template kosong siap isi.
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void onDownloadTemplate()}
-                >
-                  <FileDown />
-                  Download Template
-                </Button>
-              </div>
-            )}
+            <div className="rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground">
+              <p className="mb-1.5 font-medium text-foreground">Panduan singkat pengisian banyak data:</p>
+              <ul className="list-disc space-y-1 pl-4">
+                <li>
+                  Isi mulai di bawah baris <code className="rounded bg-muted px-1">[CONTOH]</code> tanpa mengubah nama kolom header. Baris <code className="rounded bg-muted px-1">[CONTOH]</code> dilewati otomatis.
+                </li>
+                <li>
+                  Format tanggal <code className="rounded bg-muted px-1">YYYY-MM-DD</code> (contoh: <code className="rounded bg-muted px-1">2026-11-15</code>) dan angka tanpa huruf (contoh: <code className="rounded bg-muted px-1">150000</code>).
+                </li>
+                <li>
+                  Jika template menyertakan sheet <strong>Referensi Master Data</strong>, copy-paste Kode/Nama item dari sana agar tidak gagal cocok.
+                </li>
+                <li>
+                  Maksimal {MAX_MB} MB dan {EXCEL_IMPORT_LIMITS.maxRows} baris per file. Anda akan melihat pratinjau validasi sebelum data disimpan.
+                </li>
+              </ul>
+            </div>
           </div>
         )}
 

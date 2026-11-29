@@ -256,7 +256,7 @@ export function WarehouseStockLedgerTab() {
                 onDownloadTemplate={() =>
                   downloadWorkbook(
                     `template-stok-gudang-${yearMonth}`,
-                    buildWarehouseStockTemplateSheets(yearMonth),
+                    buildWarehouseStockTemplateSheets(yearMonth, items),
                   )
                 }
                 onOpenImport={() => setImportOpen(true)}
@@ -372,7 +372,7 @@ export function WarehouseStockLedgerTab() {
           onDownloadTemplate={() =>
             downloadWorkbook(
               `template-stok-gudang-${yearMonth}`,
-              buildWarehouseStockTemplateSheets(yearMonth),
+              buildWarehouseStockTemplateSheets(yearMonth, items),
             )
           }
         />
