@@ -49,29 +49,29 @@ export function ShiftTableToolbar({
           </button>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+      <div className="flex items-center gap-2 overflow-x-auto pb-0.5 lg:ml-auto lg:overflow-visible lg:pb-0">
         <ToggleGroup
           type="single"
           variant="outline"
           value={filter}
           onValueChange={(v) => v && onFilterChange(v as ShiftLineFilter)}
           aria-label="Filter bahan"
-          className="flex-wrap"
+          className="flex-nowrap"
         >
-          <ToggleGroupItem value="all" className="h-11 md:h-9">
+          <ToggleGroupItem value="all" className="h-10 shrink-0 whitespace-nowrap md:h-9">
             Semua <span className="num text-muted-foreground">{counts.all}</span>
           </ToggleGroupItem>
-          <ToggleGroupItem value="filled" className="h-11 md:h-9">
-            Sudah diisi <span className="num text-muted-foreground">{counts.filled}</span>
-          </ToggleGroupItem>
-          <ToggleGroupItem value="unfilled" className="h-11 md:h-9">
+          <ToggleGroupItem value="unfilled" className="h-10 shrink-0 whitespace-nowrap md:h-9">
             Belum diisi <span className="num text-muted-foreground">{counts.unfilled}</span>
           </ToggleGroupItem>
-          <ToggleGroupItem value="waste" className="h-11 md:h-9">
-            Kalibrasi & rusak <span className="num text-muted-foreground">{counts.waste}</span>
+          <ToggleGroupItem value="filled" className="h-10 shrink-0 whitespace-nowrap md:h-9">
+            Sudah diisi <span className="num text-muted-foreground">{counts.filled}</span>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="waste" className="h-10 shrink-0 whitespace-nowrap md:h-9">
+            Kalibrasi &amp; rusak <span className="num text-muted-foreground">{counts.waste}</span>
           </ToggleGroupItem>
           {counts.negative > 0 && (
-            <ToggleGroupItem value="negative" className="h-11 text-danger-foreground md:h-9">
+            <ToggleGroupItem value="negative" className="h-10 shrink-0 whitespace-nowrap text-danger-foreground md:h-9">
               <AlertTriangle aria-hidden="true" />
               Minus <span className="num">{counts.negative}</span>
             </ToggleGroupItem>

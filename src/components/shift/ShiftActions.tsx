@@ -84,58 +84,88 @@ export function ShiftActions({
   const isSubmitted = reportStatus === 'SUBMITTED'
 
   if (isDraft && isOwner) {
-    // On touch devices the save/submit bar stays reachable above the bottom navigation.
+    const statusBadge = isAutoSaving ? (
+      <Badge variant="neutral" role="status" aria-live="polite" className="gap-1.5 font-normal">
+        <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+        Menyimpan…
+      </Badge>
+    ) : autoSaveFailed ? (
+      <Badge variant="warn" role="status" aria-live="polite" className="gap-1.5 font-normal">
+        <CloudOff className="size-3" aria-hidden="true" />
+        Tertunda
+      </Badge>
+    ) : lastSavedAt ? (
+      <Badge variant="good" role="status" aria-live="polite" className="gap-1.5 font-normal">
+        <Check className="size-3" aria-hidden="true" />
+        Tersimpan {wibTimeFormatter.format(lastSavedAt)} WIB
+      </Badge>
+    ) : null
+
     return (
       <>
-        <Card className={isTouch ? 'sticky bottom-20 z-20 shadow-lg lg:bottom-4' : undefined}>
-          <CardHeader>
-            <CardTitle>Simpan atau kirim laporan</CardTitle>
-            <CardDescription>Simpan draf selama shift berjalan. Kirim laporan setelah shift selesai.</CardDescription>
-            {(isAutoSaving || autoSaveFailed || lastSavedAt) && (
-              <CardAction>
-                {isAutoSaving ? (
-                  <Badge variant="neutral" role="status" aria-live="polite" className="gap-1.5 font-normal">
-                    <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-                    Menyimpan draft…
-                  </Badge>
-                ) : autoSaveFailed ? (
-                  <Badge variant="warn" role="status" aria-live="polite" className="gap-1.5 font-normal">
-                    <CloudOff className="size-3" aria-hidden="true" />
-                    Simpan otomatis tertunda
-                  </Badge>
-                ) : lastSavedAt ? (
-                  <Badge variant="good" role="status" aria-live="polite" className="gap-1.5 font-normal">
-                    <Check className="size-3" aria-hidden="true" />
-                    Draft tersimpan {wibTimeFormatter.format(lastSavedAt)} WIB
-                  </Badge>
-                ) : null}
-              </CardAction>
-            )}
-          </CardHeader>
-          <CardContent className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-            {canDelete && onDeleteReport && (
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={() => setShowDeleteConfirm(true)}
-                disabled={isBusy}
-                className="text-danger-foreground hover:text-danger-foreground sm:mr-auto"
-              >
-                {isDeleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
-                Hapus draf
+        {isTouch ? (
+          <div className="sticky bottom-18 z-20 rounded-xl border bg-background/95 p-2.5 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:bottom-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                {canDelete && onDeleteReport && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setShowDeleteConfirm(true)}
+                    disabled={isBusy}
+                    aria-label="Hapus draf"
+                    className="size-10 text-muted-foreground hover:text-danger-foreground"
+                  >
+                    {isDeleting ? <Loader2 className="animate-spin" /> : <Trash2 className="size-4" />}
+                  </Button>
+                )}
+                {statusBadge}
+              </div>
+              <div className="ml-auto flex items-center gap-2">
+                <Button type="button" variant="outline" size="default" className="h-10" onClick={onSaveDraft} disabled={isBusy}>
+                  {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+                  Simpan
+                </Button>
+                <Button type="button" size="default" className="h-10" onClick={() => setShowConfirm(true)} disabled={isBusy}>
+                  {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
+                  {isSubmitting ? 'Mengirim…' : 'Kirim'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Simpan atau kirim laporan</CardTitle>
+              <CardDescription>Simpan draf selama shift berjalan. Kirim laporan setelah shift selesai.</CardDescription>
+              {statusBadge && <CardAction>{statusBadge}</CardAction>}
+            </CardHeader>
+            <CardContent className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
+              {canDelete && onDeleteReport && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => setShowDeleteConfirm(true)}
+                  disabled={isBusy}
+                  className="text-danger-foreground hover:text-danger-foreground sm:mr-auto"
+                >
+                  {isDeleting ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                  Hapus draf
+                </Button>
+              )}
+              <Button type="button" variant="outline" size="lg" onClick={onSaveDraft} disabled={isBusy}>
+                {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+                Simpan draf
               </Button>
-            )}
-            <Button type="button" variant="outline" size="lg" onClick={onSaveDraft} disabled={isBusy}>
-              {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
-              Simpan draf
-            </Button>
-            <Button type="button" size="lg" onClick={() => setShowConfirm(true)} disabled={isBusy}>
-              {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
-              {isSubmitting ? 'Mengirim...' : 'Periksa & kirim laporan'}
-            </Button>
-          </CardContent>
-        </Card>
+              <Button type="button" size="lg" onClick={() => setShowConfirm(true)} disabled={isBusy}>
+                {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
+                {isSubmitting ? 'Mengirim...' : 'Periksa & kirim laporan'}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
         <ShiftSubmitDialog
           open={showConfirm}
           onOpenChange={setShowConfirm}
