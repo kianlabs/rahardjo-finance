@@ -24,7 +24,7 @@ function setupSupabaseMocks(options: {
   expenses: Array<{ amount: number; expense_categories: { name: string } | null }>
   revenue?: number
   hpp?: number
-  monthlyIncentive?: { amount: number } | null
+  monthlyIncentive?: { amount: number; tax_amount?: number | null } | null
 }) {
   const revenue = options.revenue ?? 30_000_000
   const hpp = options.hpp ?? 10_000_000
@@ -126,5 +126,27 @@ describe('loadMonthClose — insentif & pajak manual tanpa fallback persen', () 
     expect(pnl.otherExpenses).toBe(6_000_000)
     // Laba Bersih = 20M - 0 (insentif) - 0 (pajak) - 6M (operasional) = 14.000.000
     expect(pnlNetProfit(pnl)).toBe(14_000_000)
+  })
+
+  it('memakai tax_amount manual dari Laba Rugi tanpa double-count saat diisi bersama insentif', async () => {
+    setupSupabaseMocks({
+      revenue: 30_000_000,
+      hpp: 10_000_000,
+      monthlyIncentive: { amount: 500_000, tax_amount: 300_000 },
+      expenses: [
+        { amount: 5_000_000, expense_categories: { name: 'Gaji' } },
+        { amount: 750_000, expense_categories: { name: 'Pajak' } },
+      ],
+    })
+
+    const res = await loadMonthClose('2026-11')
+    expect(res.error).toBeNull()
+    expect(res.data?.manualTaxAmount).toBe(300_000)
+    expect(res.data?.recapTaxAmount).toBe(750_000)
+    expect(res.data?.pnl.incentive).toBe(500_000)
+    expect(res.data?.pnl.tax).toBe(300_000)
+    expect(res.data?.pnl.otherExpenses).toBe(5_000_000)
+    // Laba Bersih = 20M - 500k - 300k - 5M = 14.200.000
+    expect(pnlNetProfit(res.data!.pnl)).toBe(14_200_000)
   })
 })

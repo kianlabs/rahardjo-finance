@@ -68,6 +68,12 @@ export const monthlyIncentiveInputSchema = z.object({
   amount: moneySchema('Nominal insentif', true),
 })
 
+export const monthlyAdjustmentsInputSchema = z.object({
+  periodMonth: z.string().regex(/^\d{4}-\d{2}$/, 'Bulan laporan tidak valid'),
+  incentive: moneySchema('Nominal insentif', true),
+  taxAmount: moneySchema('Nominal pajak / PPh', true).nullable(),
+})
+
 export const purchaseLineInputSchema = z.object({
   itemId: z.string().uuid('Pilih item'),
   quantity: z

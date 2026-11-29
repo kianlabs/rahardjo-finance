@@ -27,6 +27,7 @@ export {
 export {
   EMPTY_HPP_ERROR,
   loadMonthClose,
+  upsertMonthlyAdjustments,
   upsertMonthlyIncentive,
   type MonthClose,
 } from './api/monthClose'

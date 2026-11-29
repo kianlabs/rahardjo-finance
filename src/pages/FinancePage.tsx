@@ -208,7 +208,7 @@ export function FinancePage({ onNavigate, view }: FinancePageProps) {
             {sections.showToolbar && (
               <Button type="button" variant="outline" onClick={() => setShowSettings(true)}>
                 <Settings2 />
-                Atur insentif
+                Atur insentif &amp; pajak
               </Button>
             )}
           </div>
@@ -256,6 +256,8 @@ export function FinancePage({ onNavigate, view }: FinancePageProps) {
           yearMonth={yearMonth}
           monthLabel={monthLabel}
           currentIncentive={pnl?.incentive ?? 0}
+          currentManualTax={monthClose.data?.manualTaxAmount ?? null}
+          recapTax={monthClose.data?.recapTaxAmount ?? 0}
           onSaved={invalidateFinance}
         />
       )}

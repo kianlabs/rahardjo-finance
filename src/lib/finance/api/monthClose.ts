@@ -9,7 +9,7 @@ import {
 } from '../calc'
 import { applyMonthlyWacFallback, computeMonthlyWacSnapshot, type PurchaseCostEntry } from '../hpp'
 import { getGrossRevenue, periodDateToYearMonth } from '../revenue'
-import { monthlyIncentiveInputSchema } from '../schema'
+import { monthlyAdjustmentsInputSchema, monthlyIncentiveInputSchema } from '../schema'
 import {
   currentUserId,
   formatDbError,
@@ -20,6 +20,10 @@ import {
 
 export interface MonthClose {
   pnl: PnlView
+  /** Nominal pajak manual dari dialog Laba Rugi (null bila memakai otomatis dari Rekapan). */
+  manualTaxAmount?: number | null
+  /** Total pajak dari Rekapan Keuangan (kategori 'Pajak') untuk bulan ini. */
+  recapTaxAmount?: number
 }
 
 interface HppRpcRow {
@@ -52,7 +56,7 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
       .lt('expense_date', range.endDateExclusive),
     supabase
       .from('monthly_incentives')
-      .select('amount')
+      .select('amount, tax_amount')
       .eq('period_month', range.startDate)
       .maybeSingle(),
     getGrossRevenue(yearMonth),
@@ -142,7 +146,7 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
   }
 
   let otherExpenses = 0
-  let tax = 0
+  let recapTaxAmount = 0
   for (const expense of expenseRes.data ?? []) {
     const amount = requireNumber(expense.amount)
     if (amount === null) return { data: null, error: 'Jumlah pengeluaran dari database tidak bisa dibaca.' }
@@ -150,22 +154,34 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
       expense.expense_categories as { name: string } | { name: string }[] | null,
     )
     if (isTaxExpenseCategory(categoryName)) {
-      tax += amount
+      recapTaxAmount += amount
     } else {
       otherExpenses += amount
     }
   }
   otherExpenses = roundMoney(otherExpenses)
-  tax = roundMoney(tax)
+  recapTaxAmount = roundMoney(recapTaxAmount)
 
   let incentive = 0
+  let manualTaxAmount: number | null = null
   if (incentiveRes.data) {
     const parsedIncentive = requireNumber(incentiveRes.data.amount)
     if (parsedIncentive === null) {
       return { data: null, error: 'Nominal insentif dari database tidak bisa dibaca.' }
     }
     incentive = roundMoney(parsedIncentive)
+
+    const rawTax = (incentiveRes.data as { tax_amount?: unknown }).tax_amount
+    if (rawTax !== null && rawTax !== undefined) {
+      const parsedTax = requireNumber(rawTax)
+      if (parsedTax === null) {
+        return { data: null, error: 'Nominal pajak manual dari database tidak bisa dibaca.' }
+      }
+      manualTaxAmount = roundMoney(parsedTax)
+    }
   }
+
+  const effectiveTax = manualTaxAmount !== null ? manualTaxAmount : recapTaxAmount
 
   return {
     data: {
@@ -174,12 +190,54 @@ export async function loadMonthClose(yearMonth: string): Promise<{ data: MonthCl
         comparison40,
         items,
         incentive,
-        tax,
+        tax: effectiveTax,
         otherExpenses,
       }),
+      manualTaxAmount,
+      recapTaxAmount,
     },
     error: null,
   }
+}
+
+export async function upsertMonthlyAdjustments(
+  periodMonth: string,
+  input: { incentive: unknown; taxAmount: unknown },
+): Promise<MutationResult> {
+  const parsed = monthlyAdjustmentsInputSchema.safeParse({
+    periodMonth,
+    incentive: input.incentive,
+    taxAmount: input.taxAmount,
+  })
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message || 'Nominal insentif atau pajak tidak valid.',
+    }
+  }
+
+  let range: { startDate: string }
+  try {
+    range = getMonthDateRange(parsed.data.periodMonth)
+  } catch {
+    return { success: false, error: 'Bulan laporan tidak valid.' }
+  }
+
+  const user = await currentUserId()
+  if ('error' in user) return { success: false, error: user.error }
+
+  const { error } = await supabase.from('monthly_incentives').upsert(
+    {
+      period_month: range.startDate,
+      amount: parsed.data.incentive,
+      tax_amount: parsed.data.taxAmount,
+      created_by: user.id,
+      updated_by: user.id,
+    },
+    { onConflict: 'period_month' },
+  )
+  if (error) return { success: false, error: formatDbError(error, 'Gagal menyimpan insentif & pajak.') }
+  return { success: true, error: null }
 }
 
 export async function upsertMonthlyIncentive(periodMonth: string, amount: unknown): Promise<MutationResult> {
