@@ -69,13 +69,14 @@ export function ShiftSelector({
             onChange={handleDateChange}
             className="h-11 text-base md:text-sm"
           />
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-muted-foreground">{formatDisplayDate(selectedDate)}</p>
             <div className="flex gap-1">
               {quickDates.map((q) => (
                 <Button
                   key={q.value}
                   type="button"
+                  size="sm"
                   variant={selectedDate === q.value ? 'secondary' : 'ghost'}
                   aria-pressed={selectedDate === q.value}
                   onClick={() => onChangeDate(q.value)}

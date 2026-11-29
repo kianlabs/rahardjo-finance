@@ -104,7 +104,7 @@ export function ShiftActions({
     return (
       <>
         {isTouch ? (
-          <div className="sticky bottom-18 z-20 rounded-xl border bg-background/95 p-2.5 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:bottom-4">
+          <div className="sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-20 rounded-xl border bg-background/95 p-2.5 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:bottom-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 {canDelete && onDeleteReport && (

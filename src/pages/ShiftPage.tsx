@@ -106,7 +106,7 @@ export function ShiftPage({ userId }: ShiftPageProps) {
   ]
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-4 pb-12 md:gap-6">
+    <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] gap-4 pb-24 md:gap-6 lg:pb-12">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-sm text-muted-foreground">
           {isAdmin

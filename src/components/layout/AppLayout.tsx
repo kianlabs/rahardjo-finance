@@ -33,7 +33,7 @@ function LayoutShell({ role, activePage, title, subtitle, children }: AppLayoutP
   return (
     <SidebarProvider defaultOpen={initialSidebarOpen(isTouch)}>
       <AppSidebar role={role} activePage={activePage} />
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="min-w-0 overflow-x-clip">
         <Header
           title={title}
           subtitle={subtitle}

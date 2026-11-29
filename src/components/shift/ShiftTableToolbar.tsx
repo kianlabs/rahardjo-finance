@@ -27,8 +27,8 @@ export function ShiftTableToolbar({
   showViewToggle,
 }: ShiftTableToolbarProps) {
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-      <div className="relative flex-1 lg:max-w-sm">
+    <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="relative min-w-0 flex-1 lg:max-w-sm">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="search"
@@ -49,7 +49,7 @@ export function ShiftTableToolbar({
           </button>
         )}
       </div>
-      <div className="flex items-center gap-2 overflow-x-auto pb-0.5 lg:ml-auto lg:overflow-visible lg:pb-0">
+      <div className="flex w-full min-w-0 items-center gap-2 overflow-x-auto pb-0.5 lg:ml-auto lg:w-auto lg:overflow-visible lg:pb-0">
         <ToggleGroup
           type="single"
           variant="outline"

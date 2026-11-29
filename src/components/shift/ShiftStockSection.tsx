@@ -23,8 +23,8 @@ export function ShiftStockSection({
   onChangeLine,
 }: ShiftStockSectionProps) {
   return (
-    <Card>
-      <CardHeader>
+    <Card className="min-w-0 overflow-hidden">
+      <CardHeader className="px-4 sm:px-6">
         <CardTitle>Pemakaian stok bar</CardTitle>
         <CardDescription>
           Stok akhir = stok awal + masuk − terjual − kalibrasi − rusak/kedaluwarsa. Stok awal hanya bisa diisi di awal
@@ -38,7 +38,7 @@ export function ShiftStockSection({
           </CardAction>
         )}
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-3 sm:px-6">
         <ShiftTable
           lines={lines}
           isReadOnly={isReadOnly}

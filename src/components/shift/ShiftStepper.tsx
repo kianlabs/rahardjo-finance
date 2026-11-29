@@ -20,7 +20,7 @@ export function ShiftStepper({ steps }: ShiftStepperProps) {
         <span className="num font-medium text-foreground">{doneCount}</span> dari{' '}
         <span className="num">{steps.length}</span> langkah selesai
       </p>
-      <ol className="grid grid-cols-5 gap-1">
+      <ol className={cn('grid gap-1', steps.length === 4 ? 'grid-cols-4' : 'grid-cols-5')}>
         {steps.map((step, i) => {
           const isCurrent = i === currentIndex
           return (
