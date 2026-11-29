@@ -1,10 +1,11 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { Info, ListChecks, Plus, Receipt, Scale, Wallet } from 'lucide-react'
+import { ListChecks, Plus, Receipt, Scale, Wallet } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 
 import { loadPurchasePage } from '@/app/pageChunks'
 import { KpiCard } from '@/components/common/KpiCard'
 import { Money } from '@/components/common/Money'
+import { FeatureGuide } from '@/components/common/FeatureGuide'
 import { DataTable } from '@/components/data-table/DataTable'
 import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
 import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
@@ -134,12 +135,17 @@ export function MonthlyPurchasePage() {
       </div>
 
       <TabsContent value="monthly" className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
-        <p className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground sm:text-sm">
-          <Info className="size-4 shrink-0 text-primary" />
-          <span>
-            <strong className="font-medium text-foreground">Belanja Bulanan</strong> mencatat budget &amp; realisasi belanja bahan baku (dalam satuan dasar) yang masuk ke HPP &amp; Stok Gudang.
-          </span>
-        </p>
+        <FeatureGuide
+          title="Cara pakai Belanja Bulanan"
+          summary="Mencatat budget & realisasi belanja bahan baku yang otomatis mengisi Stok Gudang & HPP."
+          steps={[
+            'Pilih bulan belanja di kanan atas, lalu klik "Tambah Belanja" (atau "Impor Excel" untuk upload banyak transaksi sekaligus).',
+            'Pilih Item dari Master Data, isi Rencana Pembelian & Harga Satuan (Budget otomatis terhitung), lalu isi Realisasi Pembelian & Cost aktual.',
+            'Gunakan tombol "Simpan & Tambah Lagi" saat mencatat banyak barang dari satu struk belanja.',
+            'Realisasi Pembelian otomatis mengalir ke kolom Barang Masuk di menu Gudang (kecuali Buah & Es Batu yang langsung ke Bar).',
+          ]}
+          tip="Tab PO & Pelunasan Vendor di sebelahnya khusus untuk melacak hutang/pembayaran bertahap ke supplier dan tidak menambah stok gudang."
+        />
 
       {error && (
         <ErrorState

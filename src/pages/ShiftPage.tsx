@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FileSpreadsheet } from 'lucide-react'
 import { toast } from 'sonner'
 
+import { FeatureGuide } from '@/components/common/FeatureGuide'
 import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
 import { ExcelToolbar } from '@/components/excel/ExcelToolbar'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -121,6 +122,17 @@ export function ShiftPage({ userId }: ShiftPageProps) {
           onOpenImport={isAdmin ? () => void handleOpenImport() : undefined}
         />
       </div>
+      <FeatureGuide
+        title="Cara isi Laporan Shift"
+        summary="Panduan cepat pengisian stok harian meja bar di HP atau tablet."
+        steps={[
+          'Pilih tanggal dan giliran Shift (Shift 1 Pagi atau Shift 2 Sore), lalu tekan "Mulai buat draf shift".',
+          'Gunakan tombol kategori (Biji Kopi, Susu & Dairy, dll.) atau kotak cari untuk menemukan bahan dengan cepat.',
+          'Isi kolom Masuk (jika ambil bahan dari gudang) dan Terjual (pemakaian shift). Tap "+ Kalibrasi / Rusak" bila ada bahan kalibrasi atau rusak.',
+          'Draf tersimpan otomatis setiap selesai mengetik. Di akhir shift, tekan "Kirim" agar stok akhir diteruskan ke shift berikutnya.',
+        ]}
+        tip="Stok awal hanya diisi manual pada Shift 1 tanggal 1 tiap bulan; hari-hari berikutnya otomatis ditarik dari stok akhir shift sebelumnya."
+      />
       <ShiftProgressCard fullName={profile?.fullName} isAdmin={isAdmin} steps={steps} />
       <ShiftBanner
         status={shift.report?.status}

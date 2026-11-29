@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Lock, Plus } from 'lucide-react'
 
 import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
+import { FeatureGuide } from '@/components/common/FeatureGuide'
 import { DataTable } from '@/components/data-table/DataTable'
 import { dataColumnHelper, type DataTableColumn } from '@/components/data-table/features'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -81,6 +82,16 @@ export function ConversionTab({ catalog, busy, canEdit, run }: ConversionTabProp
         )}
       </CardHeader>
       <CardContent className="grid gap-4">
+        <FeatureGuide
+          title="Cara pakai Konversi Satuan"
+          summary="Mengubah satuan beli (dari supplier) menjadi satuan pakai (oleh barista) secara otomatis."
+          steps={[
+            'Pilih item yang satuan belinya berbeda dengan satuan catat barista (misal beli Kopi per pack, tapi barista timbang per gr).',
+            'Isi 1 satuan pembelian setara berapa satuan dasar (contoh: 1 pack = 1000 gr, atau 1 pcs Susu UHT = 1000 ml).',
+            'Saat Admin mencatat Penerimaan Barang dalam satuan beli, sistem otomatis mengonversi stok ke satuan dasar dan menghitung modal per satuan dasar.',
+          ]}
+          tip="Jika satuan beli dan satuan pakai sudah sama (contoh: Cup Plastik dibeli per pcs dan dihitung per pcs), Anda tidak perlu membuat konversi."
+        />
         {!canEdit && (
           <Alert>
             <Lock />

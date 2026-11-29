@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ClipboardList } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
+import { FeatureGuide } from '@/components/common/FeatureGuide'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -112,6 +113,17 @@ export function StocktakePanel({ showCosts = false, onPosted }: StocktakePanelPr
         )}
       </CardHeader>
       <CardContent className="grid gap-4">
+        <FeatureGuide
+          title="Cara pakai Stock Opname"
+          summary="Hitung fisik barang di Gudang/Bar lalu samakan stok sistem dengan kondisi nyata."
+          steps={[
+            'Klik "Catat stok opname", pilih tanggal, lokasi (Gudang Utama atau Bar), dan isi alasan (misal: Opname rutin akhir bulan).',
+            'Masukkan jumlah fisik hasil hitungan nyata pada barang yang dicek — sistem otomatis menghitung selisih (Fisik − Sistem).',
+            'Simpan sebagai Draf terlebih dahulu untuk memeriksa ulang angka (draf masih bisa dihapus bila salah input).',
+            'Klik "Posting" jika angka sudah yakin benar. Stok sistem otomatis disesuaikan ke angka fisik dan selisihnya tercatat sebagai mutasi.',
+          ]}
+          tip="Dokumen Stock Opname yang sudah di-Posting tidak dapat diubah lagi agar riwayat penyesuaian stok tetap akurat."
+        />
         {error && <ErrorState message={error} onRetry={reload} />}
         {loading ? (
           <Skeleton className="h-48 rounded-lg" />

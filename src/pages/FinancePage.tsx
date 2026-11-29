@@ -12,6 +12,7 @@ import {
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 
+import { FeatureGuide } from '@/components/common/FeatureGuide'
 import { FinanceHppSection } from '@/components/finance/FinanceHppSection'
 import { FinancePnlSection } from '@/components/finance/FinancePnlSection'
 import { fieldInputClass } from '@/components/finance/formParts'
@@ -214,6 +215,18 @@ export function FinancePage({ onNavigate, view }: FinancePageProps) {
           </div>
         )}
       </div>
+
+      <FeatureGuide
+        title="Cara membaca Laba Rugi & HPP"
+        summary="Laporan otomatis yang menggabungkan omzet, HPP bahan baku, biaya operasional, insentif, dan pajak."
+        steps={[
+          'Pendapatan Kotor dan Pengeluaran Tidak Langsung (Listrik, Wifi, Gaji, Iuran, Sewa, dll.) ditarik otomatis dari menu Rekapan Keuangan.',
+          'HPP Aktual (Weighted Average) dihitung otomatis dari pemakaian bahan di Laporan Shift dikalikan biaya rata-rata tertimbang.',
+          'Klik tombol "Atur insentif & pajak" untuk mengisi nominal Insentif dan PPh bulan terpilih (kosongkan PPh jika ingin mengikuti angka dari Rekapan Keuangan).',
+          'Gunakan tombol "Ekspor" untuk mengunduh laporan Laba Rugi & HPP ke format Excel atau CSV.',
+        ]}
+        tip="Pastikan seluruh Laporan Shift bulan terpilih sudah berstatus Submitted agar angka HPP Aktual akurat."
+      />
 
       {isLoading && (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">

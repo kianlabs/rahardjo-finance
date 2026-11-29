@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 
+import { FeatureGuide } from '@/components/common/FeatureGuide'
 import { ExcelImportDialog } from '@/components/excel/ExcelImportDialog'
 import { createFinancialRecapColumns } from '@/components/finance/financialRecapColumns'
 import { FinancialRecapDailyTab } from '@/components/finance/FinancialRecapDailyTab'
@@ -149,6 +150,17 @@ export function FinancialRecapPage() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:gap-6">
+      <FeatureGuide
+        title="Cara pakai Rekapan Keuangan"
+        summary="Mencatat omzet harian (Moka, GoFood, ShopeeFood) dan biaya operasional non-bahan baku."
+        steps={[
+          'Klik "Tambah Input Harian" untuk mencatat 1 baris per tanggal (atau gunakan tombol "Simpan & Tambah Lagi" untuk input beruntun).',
+          'Isi Omzet Moka (termasuk Tax PB1 bila ada), GoFood, dan ShopeeFood. Nett Income dihitung otomatis.',
+          'Isi pengeluaran non-bahan baku (Operasional, Listrik/Air, Wifi, Pajak PPh, Iuran, Gaji, Sewa) dan Saldo Cash harian.',
+          'Untuk input banyak hari sekaligus, klik "Download Template" lalu unggah lewat "Impor Excel".',
+        ]}
+        tip="Pembelian bahan baku dicatat di menu Belanja Bulanan (bukan di kolom Operasional) agar HPP tidak terhitung dobel."
+      />
       {error && (
         <ErrorState
           title="Rekapan keuangan gagal dimuat"

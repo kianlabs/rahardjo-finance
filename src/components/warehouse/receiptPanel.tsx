@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { PackagePlus } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDeleteDialog } from '@/components/common/ConfirmDeleteDialog'
+import { FeatureGuide } from '@/components/common/FeatureGuide'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -100,6 +101,17 @@ export function ReceiptPanel({ showCosts = false, onPosted }: ReceiptPanelProps)
         </CardAction>
       </CardHeader>
       <CardContent className="grid gap-4">
+        <FeatureGuide
+          title="Cara pakai Penerimaan Barang"
+          summary="Mencatat barang datang dari supplier ke Gudang Utama sekaligus memperbarui biaya modal (WAC)."
+          steps={[
+            'Klik "Catat penerimaan", pilih vendor, tanggal terima, dan nomor faktur (opsional).',
+            'Tambahkan item yang datang beserta jumlah, satuan beli, dan harga beli per satuan.',
+            'Simpan sebagai Draf dulu untuk cek ulang (draf bisa dihapus bila ada kesalahan).',
+            'Klik "Posting" agar stok Gudang Utama langsung bertambah dan biaya modal HPP (Weighted Average) ikut terhitung.',
+          ]}
+          tip="Gunakan Konversi Satuan di Master Data jika satuan beli berbeda dengan satuan dasar item."
+        />
         {error && <ErrorState message={error} onRetry={reload} />}
         {loading ? (
           <Skeleton className="h-48 rounded-lg" />
